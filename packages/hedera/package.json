@@ -15,7 +15,7 @@
     "accounts:create": "node --experimental-strip-types scripts/create-accounts.ts"
   },
   "dependencies": {
-    "@hiero-ledger/sdk": "2.91.0",
+    "@hiero-ledger/sdk": "2.90.1",
     "@sinon/shared": "workspace:*"
   },
   "devDependencies": {
