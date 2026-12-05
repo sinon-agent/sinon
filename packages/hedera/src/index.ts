@@ -25,3 +25,12 @@ export {
   mirrorNodeUrl,
 } from "./networks.ts";
 export * from "./rebalance/index.ts";
+export {
+  createTeamDirectory,
+  publishTeamAccounts,
+  readTeamAccounts,
+  TEAM,
+  TEAM_UNVERIFIED,
+  TeamAccounts,
+  type TeamDirectoryOptions,
+} from "./team.ts";

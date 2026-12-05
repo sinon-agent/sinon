@@ -14,7 +14,8 @@
     "test:integration": "HEDERA_IT=1 node --test --experimental-strip-types src/ledger.integration.test.ts",
     "accounts:create": "node --experimental-strip-types scripts/create-accounts.ts",
     "rebalance": "node --experimental-strip-types scripts/rebalance.ts",
-    "agent-card:publish": "node --experimental-strip-types scripts/publish-agent-card.ts"
+    "agent-card:publish": "node --experimental-strip-types scripts/publish-agent-card.ts",
+    "team:publish": "node --experimental-strip-types scripts/publish-team-accounts.ts"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
