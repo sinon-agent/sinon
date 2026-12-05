@@ -18,6 +18,7 @@ import {
   startScan,
   type TargetMap,
 } from "@/lib/api";
+import { checkPayee, type Payee } from "@/lib/payee";
 import {
   connect,
   disconnect,
@@ -99,6 +100,7 @@ export function ScanView() {
 
   const [pkg, setPkg] = useState<PaidPackage>("quick");
   const [started, setStarted] = useState<Started | null>(null);
+  const [payee, setPayee] = useState<Payee | null>(null);
 
   // A session from an earlier visit comes back without a click.
   useEffect(() => {
@@ -198,10 +200,14 @@ export function ScanView() {
   const onPay = () =>
     run("pay", async () => {
       if (!account || !challenge || !signature || !chosen) return;
+      setPayee(null);
       setStarted(
         await startScan(
           { scanId: challenge.scanId, signature, package: chosen.package as PaidPackage },
-          (required) => paymentHeader(account, required, chosen.amount),
+          (required) =>
+            paymentHeader(account, required, chosen.amount, async (payTo, network) => {
+              setPayee(await checkPayee(network, payTo));
+            }),
         ),
       );
     });
@@ -439,8 +445,8 @@ export function ScanView() {
                     : "[ Pay ]"}
               </button>
               <span className="sc__note">
-                Your wallet shows the transfer before you approve it. The payment settles before the
-                scan runs.
+                Before your wallet opens, the recipient is checked against the accounts Sinon lists
+                in sinonai.eth. The payment settles before the scan runs.
               </span>
             </div>
             {errFor("pay")}
@@ -462,6 +468,15 @@ export function ScanView() {
                 {symbolOf(started.payment.asset)}
               </dd>
             </div>
+            {payee && (
+              <div>
+                <dt>Paid to</dt>
+                <dd>
+                  {payee.account}{" "}
+                  <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>Transaction</dt>
               <dd>
