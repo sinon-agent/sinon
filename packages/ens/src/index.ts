@@ -8,7 +8,17 @@ export {
   toDataUri,
 } from "./erc8004.ts";
 export { base58, createAid, type Hcs14AgentData, sinonAgentData } from "./hcs14.ts";
-export { ensPublicClient, readVerdict, readVerdictTexts } from "./read.ts";
+export {
+  type AccountProof,
+  agentRegistrationKey,
+  encodeAccounts,
+  erc7930,
+  paymentPreference,
+  recordCalls,
+  signAccountProof,
+  verifyAccountProof,
+} from "./identity.ts";
+export { ensPublicClient, readEnsData, readVerdict, readVerdictTexts } from "./read.ts";
 export {
   effectiveStatus,
   textsToVerdict,
