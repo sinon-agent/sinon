@@ -32,7 +32,10 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
 - `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
   is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
-  verdict link shareable. It shows the check and its answer only.
+  verdict link shareable. It shows the check and its answer only, then the on-chain gate panel.
+- `src/lib/gate.ts`: the Verdict Gate on Hedera (`SinonVerdictRegistry`, `@sinon/ens` helpers). The
+  account in `sinon:target` becomes its paying EVM address, and the registry is read live. A target
+  that is not a Hedera account has no gate entry and shows a dash, never "safe".
 - `src/app/fleet/` ("About Sinon"), in the landing page's HUD voice: a count strip, the line-up
   map (`army.ts`, same layout as the landing's army panel) with a dossier on the picked soldier,
   the scan steps, and `sinonai.eth` as a terminal reads it. ENS descriptions and records are read

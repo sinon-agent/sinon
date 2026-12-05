@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { DASH, Ext } from "@/components/ui";
+import { DASH, Ext, short } from "@/components/ui";
 import {
+  HEDERA_NET,
   hashscan,
   isHederaId,
   PARENT,
@@ -14,6 +15,7 @@ import {
   toName,
   type VerdictRead,
 } from "@/lib/ens";
+import { GATE, type GateRead, readGate } from "@/lib/gate";
 
 type State =
   | { phase: "idle" }
@@ -174,6 +176,9 @@ export function VerdictView() {
       </section>
 
       <Result state={state} onRetry={() => go(input)} />
+      {state.phase === "done" && state.read.kind !== "none" && (
+        <Gate key={`${state.read.name}@${state.read.block}`} read={state.read} />
+      )}
 
       <p className="pg__by">
         Verdicts are written by Sinon, <code>{PARENT}</code>, and signed by its agent Calchas.{" "}
@@ -299,5 +304,162 @@ function Records({ read }: { read: VerdictRead }) {
         ))}
       </dl>
     </>
+  );
+}
+
+type GateState =
+  | { phase: "off"; why: string }
+  | { phase: "reading" }
+  | { phase: "error" }
+  | { phase: "done"; gate: GateRead };
+
+const fromUnix = (s: number) => new Date(s * 1000).toISOString();
+
+/**
+ * The same verdict on Hedera, where a buyer's wallet enforces it: SinonVerdictRegistry, keyed by the
+ * address the target is paid at. Only a Hedera account in `sinon:target` is on the gate; anything
+ * else shows a dash, never "safe".
+ */
+function Gate({ read }: { read: VerdictRead }) {
+  const account = read.texts["sinon:target"];
+  const ensHash = read.texts["sinon:reportHash"];
+  const [state, setState] = useState<GateState>({ phase: "reading" });
+  const [nonce, setNonce] = useState(0);
+
+  useEffect(() => {
+    void nonce; // bumped by Retry
+    if (!GATE)
+      return setState({ phase: "off", why: "The gate is not deployed on this network yet." });
+    if (!account || !isHederaId(account))
+      return setState({
+        phase: "off",
+        why: "This target is not a Hedera account, so it has no entry on the gate.",
+      });
+    let live = true;
+    setState({ phase: "reading" });
+    readGate(account).then(
+      (gate) => live && setState({ phase: "done", gate }),
+      () => live && setState({ phase: "error" }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [account, nonce]);
+
+  const v = state.phase === "done" ? state.gate.verdict : null;
+  const word =
+    state.phase === "reading"
+      ? "Reading"
+      : state.phase === "error"
+        ? "Unread"
+        : !v
+          ? DASH
+          : v.isSafe
+            ? "Safe to pay"
+            : "Blocked";
+  const tone = !v ? "none" : v.isSafe ? "pass" : "fail";
+  const say =
+    state.phase === "off"
+      ? state.why
+      : state.phase === "error"
+        ? "Could not reach Hedera, so nothing was read. Try again."
+        : state.phase === "reading"
+          ? "Reading SinonVerdictRegistry on Hedera…"
+          : v?.isSafe
+            ? "A guarded wallet on Hedera will pay this agent: its verdict is an unexpired pass."
+            : v?.status === "none"
+              ? "No verdict on the gate. A guarded wallet refuses to pay it."
+              : "A guarded wallet on Hedera refuses to pay this agent.";
+  const hashMatch = v && ensHash ? v.reportHash.toLowerCase() === ensHash.toLowerCase() : null;
+
+  return (
+    <section className="box gate" aria-live="polite" aria-busy={state.phase === "reading"}>
+      <div className="box__head">
+        <span>On-chain gate · Hedera</span>
+        <span className="box__meta">
+          <i />
+          Live · {GATE ? `chain ${GATE.chainId}` : DASH}
+        </span>
+      </div>
+      <div
+        className={`st st--${state.phase === "done" ? tone : state.phase === "off" ? "none" : state.phase}`}
+      >
+        <span className="st__word">{word}</span>
+        <p className="st__say">{say}</p>
+        {state.phase === "error" && (
+          <button className="btn" type="button" onClick={() => setNonce((n) => n + 1)}>
+            [ Retry ]
+          </button>
+        )}
+      </div>
+      {state.phase === "done" && v && (
+        <dl className="rec">
+          <div>
+            <dt>isSafe</dt>
+            <dd>
+              <span className={v.isSafe ? "c-pass" : "c-fail"}>{String(v.isSafe)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>status</dt>
+            <dd>{v.status}</dd>
+          </div>
+          <div>
+            <dt>expires</dt>
+            <dd className={v.expires ? undefined : "is-muted"}>
+              {v.expires ? (
+                <>
+                  {fmtTime(fromUnix(v.expires))}{" "}
+                  <span className="dim">{relative(fromUnix(v.expires))}</span>
+                </>
+              ) : (
+                DASH
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>reportHash</dt>
+            <dd>
+              {/^0x0+$/.test(v.reportHash) ? (
+                <span className="is-muted">{DASH}</span>
+              ) : (
+                <>
+                  <span title={v.reportHash}>{short(v.reportHash, 8)}</span>{" "}
+                  {hashMatch === null ? null : hashMatch ? (
+                    <span className="c-pass">· same as ENS</span>
+                  ) : (
+                    <span className="c-fail">· differs from ENS</span>
+                  )}
+                </>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>target</dt>
+            <dd>
+              {state.gate.account} <span className="dim">· {short(state.gate.address, 6)}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>contract</dt>
+            <dd>
+              {GATE && (
+                <Ext href={GATE.contractUrl}>SinonVerdictRegistry · {short(GATE.registry, 6)}</Ext>
+              )}
+            </dd>
+          </div>
+        </dl>
+      )}
+      <p className="box__foot">
+        {state.phase === "done" ? (
+          <>
+            Read live in <b>{state.gate.ms}</b> ms · Hedera {HEDERA_NET} · the wallet enforces it,
+            not this page
+          </>
+        ) : (
+          <>Contract {GATE ? short(GATE.registry, 6) : DASH}</>
+        )}
+      </p>
+    </section>
   );
 }
