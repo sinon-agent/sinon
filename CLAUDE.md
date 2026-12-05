@@ -29,6 +29,11 @@ anything.
 7. **Small commits.** One logical change per commit, conventional and scoped (see "Workspace").
    Never batch a day of work into one commit; the event can disqualify large single commits.
 
+8. **Testnet first, then mainnet.** Every flow is proven end to end on testnet (Hedera testnet,
+   Base Sepolia, ENS Sepolia) and the proof (tx links) is in the PR before the same flow touches
+   mainnet. Paid inference (agent402) only exists on Base mainnet, so on testnet the AI agents run
+   against the dev model setting and are marked "dev, not counted" in the ledger.
+
 ## Plans are open
 
 The design doc, the issue plan and Axel's recommendations (prices, ratios, scope, priorities) are a
