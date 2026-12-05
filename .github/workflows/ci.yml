@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HUSKY: 0
+
+jobs:
+  guard:
+    name: Banned names
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: sh scripts/check-banned-words.sh --all
+      - name: Commit messages in this push or PR
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before }}"
+          git log --format=%B "${base}..HEAD" > /tmp/msgs 2>/dev/null || git log --format=%B -n 50 > /tmp/msgs
+          sh scripts/check-banned-words.sh --msg /tmp/msgs
+
+  javascript:
+    name: Lint, typecheck, test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  contracts:
+    name: Contracts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts
+    steps:
+      - uses: actions/checkout@v5
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: sh ../scripts/install-contract-deps.sh
+      - run: forge fmt --check
+      - run: forge build --sizes
+      - run: forge test -vvv
