@@ -222,6 +222,7 @@ function Books({ totals, lane, topicId }: { totals: Totals; lane: Lane; topicId:
                 <th>Cost</th>
                 <th>Refund</th>
                 <th>Profit</th>
+                <th>Setup capital</th>
               </tr>
             </thead>
             <tbody>
@@ -238,6 +239,7 @@ function Books({ totals, lane, topicId }: { totals: Totals; lane: Lane; topicId:
                     <td className={unknown ? "is-muted" : profit < 0n ? "c-fail" : "c-pass"}>
                       {unknown ? DASH : amount(profit, a.asset)}
                     </td>
+                    <td>{amount(a.capital, a.asset)}</td>
                   </tr>
                 );
               })}
