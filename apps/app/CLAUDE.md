@@ -29,6 +29,9 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   from its `dist/lib/dapp` and `dist/lib/shared` so the Reown AppKit adapter stays out), loaded only
   on the scan page. It signs the consent message and the x402 payment: a USDC transfer frozen for
   one node with the facilitator as fee payer, capped at the price shown.
+- `src/lib/payee.ts`: before the wallet builds or signs a payment, the 402's `payTo` must resolve
+  (Mirror Node, alias else long-zero) to an address in `sinonai.eth`'s `accounts[<chainId>]`
+  (ENSIP-28). Unread record or unknown recipient: refuse, never pay.
 - `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
   is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a

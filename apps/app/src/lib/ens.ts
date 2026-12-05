@@ -103,6 +103,27 @@ export function parseFindings(raw: string): { attack: string; level: string }[] 
   return rows.every(Boolean) ? (rows as { attack: string; level: string }[]) : null;
 }
 
+// ---------- Sinon's own accounts (ENSIP-28) ----------
+
+/**
+ * The accounts Sinon lists for a chain in `sinonai.eth`'s `accounts[<chainId>]` data record, as
+ * lower-case EVM addresses. Null when the record is unread or empty: never treated as "any".
+ */
+export async function readSinonAccounts(chainId: number): Promise<Address[] | null> {
+  const raw = await readEnsData(client, UR, PARENT, `accounts[${chainId}]`);
+  if (!raw || (raw.length - 2) % 64 !== 0) return null;
+  try {
+    const n = (raw.length - 2) / 64;
+    const list = decodeAbiParameters(
+      Array.from({ length: n }, () => ({ type: "address" as const })),
+      raw,
+    ) as Address[];
+    return list.length ? list.map((a) => a.toLowerCase() as Address) : null;
+  } catch {
+    return null;
+  }
+}
+
 // ---------- Links ----------
 
 export const hashscan = (kind: "topic" | "account" | "token", id: string) =>

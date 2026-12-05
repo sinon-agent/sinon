@@ -119,12 +119,13 @@ export async function signMessage(account: string, message: string): Promise<str
 /**
  * The x402 `PAYMENT-SIGNATURE` header for a 402 answer, signed in the wallet. `maxAmount` caps the
  * payment at the price the owner was shown: a 402 asking for more is refused before the wallet
- * opens.
+ * opens. `checkPayTo` runs on the recipient before anything is built or signed; it throws to refuse.
  */
 export async function paymentHeader(
   account: string,
   required: PaymentRequired,
   maxAmount: string,
+  checkPayTo: (payTo: string, network: string) => Promise<void>,
 ): Promise<string> {
   const c = await connector();
   const [sdk, { x402Client }, { encodePaymentSignatureHeader }, { ExactHederaScheme }, hedera] =
@@ -141,6 +142,7 @@ export async function paymentHeader(
     async createPartiallySignedTransferTransaction(req) {
       const feePayer = req.extra?.feePayer;
       if (typeof feePayer !== "string") throw new Error("The 402 names no fee payer.");
+      await checkPayTo(req.payTo, req.network);
       const amount = BigInt(req.amount);
       if (amount <= 0n) throw new Error("The 402 asks for a zero amount.");
       const me = sdk.AccountId.fromString(account);
