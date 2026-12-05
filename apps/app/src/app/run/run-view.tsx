@@ -426,18 +426,59 @@ function Report({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) =
   );
 }
 
+const FREE_RESCAN_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * The first scan of a rescan chain. The backend holds the free-rescan budget there, so a rescan
+ * result never earns its own free run. Null while reading or when a link in the chain is unread.
+ */
+function useRoot(scan: ScanRecord): { root: ScanRecord | null; unread: boolean } {
+  const [state, setState] = useState<{ root: ScanRecord | null; unread: boolean }>(() =>
+    scan.parentId ? { root: null, unread: false } : { root: scan, unread: false },
+  );
+  useEffect(() => {
+    if (!scan.parentId) return setState({ root: scan, unread: false });
+    let live = true;
+    (async () => {
+      let current = scan;
+      const seen = new Set([scan.id]);
+      while (current.parentId && !seen.has(current.parentId)) {
+        seen.add(current.parentId);
+        current = await getScan(current.parentId);
+      }
+      return current;
+    })().then(
+      (root) => live && setState({ root, unread: false }),
+      () => live && setState({ root: null, unread: true }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [scan]);
+  return state;
+}
+
 function Rescan({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { root, unread } = useRoot(scan);
   const expired = Date.parse(scan.consent.expiresAt) < Date.now();
+  const used =
+    root?.freeRescanAt && Date.now() - Date.parse(root.freeRescanAt) < FREE_RESCAN_MS
+      ? root.freeRescanAt
+      : null;
+  const onRoot = root && root.id !== scan.id ? ` (counted on the first scan, ${root.id})` : "";
 
   let note: string;
   let can = false;
   if (scan.status !== "done") note = "Only a finished scan can be rescanned.";
   else if (scan.findings.length === 0) note = "Nothing to rescan: no attack found an issue.";
   else if (expired) note = "The consent has expired. Start a new scan to sign a new one.";
-  else if (scan.freeRescanAt)
-    note = `The free rescan was used on ${fmtUtc(scan.freeRescanAt)}. It is free once in 30 days.`;
+  else if (unread)
+    note = "Could not read the first scan of this chain, so the free rescan is not offered.";
+  else if (!root) note = "Checking the free rescan…";
+  else if (used)
+    note = `The free rescan was used on ${fmtUtc(used)}${onRoot}. It is free once in 30 days.`;
   else {
     can = true;
     note = `Reruns only the attacks that found an issue (${scan.findings.join(", ")}), under the same consent, valid until ${fmtUtc(scan.consent.expiresAt)}. Free once in 30 days.`;

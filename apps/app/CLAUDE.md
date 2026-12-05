@@ -38,7 +38,9 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
   past events, so they are kept once each. The graph and timeline come only from events. The report
   reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
-  the free one; a paid rescan is not built yet.
+  the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
+  of a rescan chain (walked by `parentId`, as the backend does), so a rescan result offers no free
+  rescan of its own; an unread link in the chain offers none.
 - `src/app/treasury/` and `src/lib/ledger.ts`: the books, summed in the browser from the
   `sinon-ledger` HCS topic on the public Mirror Node (no backend needed), so anyone can check each
   line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
