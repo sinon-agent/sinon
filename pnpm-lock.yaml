@@ -201,6 +201,9 @@ importers:
       '@sinon/x402':
         specifier: workspace:*
         version: link:../../packages/x402
+      '@x402/core':
+        specifier: ~2.33.0
+        version: 2.33.0
       hono:
         specifier: ^4.10.0
         version: 4.13.23

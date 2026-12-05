@@ -29,7 +29,13 @@ import {
 
 export const FREE_RESCAN_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type SettleResult = { ok: true; payment: Payment } | { ok: false; reason: string };
+export type SettleResult =
+  | {
+      ok: true;
+      payment: Payment /** x402 PAYMENT-RESPONSE header value. */;
+      responseHeader?: string;
+    }
+  | { ok: false; reason: string };
 
 /** x402 seller seam. The Blocky402 implementation lives in `@sinon/x402` (A2). */
 export interface PaymentGate {
@@ -162,7 +168,7 @@ export function scanRoutes(deps: ScanDeps) {
       agent: "ajax",
       ts: now().toISOString(),
     });
-    return { payment: settled.payment };
+    return { payment: settled.payment, responseHeader: settled.responseHeader };
   }
 
   app.post("/v1/quote", async (c) => {
@@ -267,6 +273,7 @@ export function scanRoutes(deps: ScanDeps) {
       evidence: { txId: charged.payment.txId },
     });
     void run(paid);
+    if (charged.responseHeader) c.header("payment-response", charged.responseHeader);
     return c.json({ scanId: scan.id, status: "running", payment: charged.payment, mission }, 202);
   });
 
@@ -361,6 +368,7 @@ export function scanRoutes(deps: ScanDeps) {
       payment: charged.payment,
     });
     void run(child);
+    if (charged.responseHeader) c.header("payment-response", charged.responseHeader);
     return c.json({ scanId: child.id, status: "running", payment: charged.payment }, 202);
   });
 
