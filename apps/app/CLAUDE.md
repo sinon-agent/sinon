@@ -44,7 +44,9 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
   the team (`counterparty.team`) or from Sinon's own accounts (`docs/accounts.md`) is listed but
   never counted. With no cost line on the ledger, cost and profit are a dash, not revenue. Wallet
-  balances are live from the Mirror Node; a wallet without a published address is a dash.
+  balances are read live: Hedera accounts from the Mirror Node, the EVM wallets (`lib/evm-wallets.ts`,
+  inference on Base, bridge gas on Arbitrum) from their chain. A zero that was read is a zero, with
+  why it is empty; only a failed read is a dash.
 - `src/lib/money.ts`: atomic amounts, units and HashScan transaction links, shared by the pages.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
   verdict link shareable. It shows the check and its answer only, then the on-chain gate panel.
