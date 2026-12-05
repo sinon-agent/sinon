@@ -122,6 +122,34 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  apps/achilles:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^1.19.19
+        version: 1.19.19(hono@4.13.23)
+      '@sinon/hedera':
+        specifier: workspace:*
+        version: link:../../packages/hedera
+      '@sinon/x402':
+        specifier: workspace:*
+        version: link:../../packages/x402
+      '@x402/core':
+        specifier: ~2.33.0
+        version: 2.33.0
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+    devDependencies:
+      '@sinon/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   apps/ai:
     dependencies:
       '@mastra/core':
@@ -142,7 +170,7 @@ importers:
         version: 22.20.7
       mastra:
         specifier: ^1.41.0
-        version: 1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
+        version: 1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -207,6 +235,9 @@ importers:
       '@x402/evm':
         specifier: ~2.33.0
         version: 2.33.0(typescript@5.9.3)
+      '@x402/hedera':
+        specifier: ~2.33.0
+        version: 2.33.0(protobufjs@8.6.6)
       hono:
         specifier: ^4.10.0
         version: 4.13.23
@@ -924,6 +955,12 @@ packages:
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
+
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      hono: ^4 || ^5.0.0-0
 
   '@hono/node-ws@1.3.2':
     resolution: {integrity: sha512-+AmbA68lcspwOTzqTTZlehv0uT5Uc0CPKzTjEOa57LFDz2uyj77Tof1DKu1Eiri2WO1ig4WA1vayExdYDtu5Lg==}
@@ -3839,9 +3876,13 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/node-ws@1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
-      '@hono/node-server': 1.19.19(hono@4.13.23)
+      hono: 4.13.23
+
+  '@hono/node-ws@1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)':
+    dependencies:
+      '@hono/node-server': 2.1.11(hono@4.13.23)
       hono: 4.13.23
       ws: 8.23.1
     transitivePeerDependencies:
@@ -4050,12 +4091,12 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/deployer@1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
+  '@mastra/deployer@1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@babel/core': 8.1.5
       '@babel/preset-typescript': 8.1.5(@babel/core@8.1.5)
       '@babel/traverse': 8.1.5
-      '@hono/node-ws': 1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)
+      '@hono/node-ws': 1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
       '@mastra/server': 1.87.0(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@optimize-lodash/rollup-plugin': 6.0.0(rollup@4.69.3)
@@ -4436,7 +4477,7 @@ snapshots:
       '@noble/hashes': 1.8.0
       apg-js: 4.4.0
 
-  '@signinwithethereum/siwe@4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3))':
+  '@signinwithethereum/siwe@4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
     dependencies:
       '@signinwithethereum/siwe-parser': 4.2.1
     optionalDependencies:
@@ -4642,7 +4683,7 @@ snapshots:
     dependencies:
       '@noble/curves': 1.9.7
       '@scure/base': 1.2.6
-      '@signinwithethereum/siwe': 4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3))
+      '@signinwithethereum/siwe': 4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       '@x402/core': 2.33.0
       ajv: 8.20.0
       jose: 5.10.0
@@ -5270,14 +5311,14 @@ snapshots:
 
   markdown-table@3.1.0: {}
 
-  mastra@1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
+  mastra@1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
     dependencies:
       '@babel/parser': 8.1.5
       '@babel/types': 8.1.5
       '@clack/prompts': 1.9.0
       '@expo/devcert': 1.2.2
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
-      '@mastra/deployer': 1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
+      '@mastra/deployer': 1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@mastra/loggers': 1.3.12(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))
       archiver: 8.0.0(bare-buffer@3.7.4)
       commander: 14.0.3

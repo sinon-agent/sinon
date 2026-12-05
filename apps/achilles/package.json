@@ -1,0 +1,25 @@
+{
+  "name": "@sinon/achilles",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Achilles-Seller: a deliberately vulnerable hand-rolled x402 seller used as a test target. Never deploy it with real funds.",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "@sinon/hedera": "workspace:*",
+    "@sinon/x402": "workspace:*",
+    "@x402/core": "~2.33.0",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
