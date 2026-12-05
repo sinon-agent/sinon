@@ -5,5 +5,8 @@
   "resolverB": "0x6Fc751129FB934E815F51741e4229D7F6a9AD3dF",
   "userRegistry": "0x30e338cb4E93338205A57aB7A573D028D5fA5d9F",
   "registeredTx": "0x2edc9e05276327e9e3969b294d4e0b8896d59468c18d5a0f59550d42924a844d",
-  "calchasGrantTx": "0x709f65fe4472b0d53b8d77b609a16fc1506ea1afd87efdd9f8b145b51e0bc2fc"
+  "calchasGrantTx": "0x709f65fe4472b0d53b8d77b609a16fc1506ea1afd87efdd9f8b145b51e0bc2fc",
+  "erc8004AgentId": "11672",
+  "erc8004RegisterTx": "0x5bb0a52f47dbca20cc5a248d814d46cc738387b6e43f6e04155ec4383a95c679",
+  "hcs14Uaid": "uaid:aid:8WwiYBjSAgdXgYEHraqj8Ebh6je5TdHKE7WdkNsrmXJTstPhRmn8HXEfWhX2myqa9J;uid=0;registry=erc-8004;nativeId=eip155:11155111:0x6f7d16e9f4FBF962dc0035332626Fa25733139E2"
 }
