@@ -9,6 +9,7 @@ import { type PointerEvent, useLayoutEffect, useRef, useState } from "react";
 const ITEMS = [
   { href: "/scan", label: "NEW SCAN" },
   { href: "/verdict", label: "VERDICT" },
+  { href: "/treasury", label: "TREASURY" },
   { href: "/fleet", label: "ABOUT SINON" },
 ] as const;
 
