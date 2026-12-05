@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// The new-scan console comes next; until then the console opens on the verdict check.
+// The console opens on a new scan, where the landing's "scan your agent" leads.
 export default function Home() {
-  redirect("/verdict");
+  redirect("/scan");
 }

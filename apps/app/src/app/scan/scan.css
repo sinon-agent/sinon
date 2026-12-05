@@ -1,0 +1,283 @@
+/* New scan: four steps, each a panel. A step waits, dimmed, until the one before it is done. */
+
+.sc {
+  transition: opacity 240ms var(--ease-out);
+}
+.sc--locked {
+  opacity: 0.45;
+}
+.sc--locked .sc__body {
+  pointer-events: none;
+}
+.sc--done .box__head {
+  color: var(--ink-2);
+}
+.sc__n {
+  margin-right: 8px;
+  color: var(--acc);
+}
+.sc--done .sc__n {
+  color: var(--pass);
+}
+.sc__body :where(p) {
+  margin: 0;
+}
+
+.sc__row,
+.sc__acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+}
+.sc__row {
+  justify-content: space-between;
+}
+.sc__acts {
+  padding-top: 8px;
+}
+.sc__acts .btn,
+.sc__row .btn {
+  height: 40px;
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sc__acct {
+  color: var(--ink-1);
+  font-size: 14px;
+}
+.sc__note {
+  font: 400 12px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.sc__pad {
+  padding: 0 16px 12px;
+}
+.sc--locked .sc__pad,
+.sc__body > .sc__pad:first-child {
+  padding-top: 12px;
+}
+.sc__err,
+.sc__warn {
+  padding: 8px 16px;
+  font: 400 12px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--acc);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.sc__warn {
+  margin: 0;
+  color: var(--warn);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.sc__ghost {
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  font: 500 12px / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+  cursor: pointer;
+}
+.sc__ghost:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sc__ghost:hover {
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+}
+
+/* Fields: a label over a bare input, ruled like the resolver line. */
+.sc__form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: end;
+  padding: 16px;
+}
+.sc__body > form.sc__form {
+  grid-template-columns: minmax(0, 1fr) 180px auto;
+}
+.fld {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.fld > span {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.fld input,
+.fld select {
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  font: 400 13px var(--font-mono);
+  color: var(--ink-1);
+  background: rgba(252, 252, 252, 0.03);
+  box-shadow: inset 0 0 0 1px var(--line);
+  caret-color: var(--acc);
+}
+.fld select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-3) 50%),
+    linear-gradient(135deg, var(--ink-3) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 18px,
+    calc(100% - 12px) 18px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+.fld input::placeholder {
+  color: var(--ink-3);
+  opacity: 0.6;
+}
+.fld input:focus-visible,
+.fld select:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.sc__go {
+  height: 40px;
+}
+.sc__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 12px;
+  font: 400 12px var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.sc__check input,
+.pk__opt input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--acc);
+}
+.sc__rec {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+/* The consent: the well-known file, then the signature. */
+.cs {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0 0;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.cs__h {
+  padding: 4px 16px 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.cs__url {
+  padding: 0 16px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.cs__file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 16px 8px;
+  padding: 8px 8px 8px 12px;
+  background: rgba(252, 252, 252, 0.03);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cs__file code {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+.cs__doc {
+  margin: 0 16px;
+}
+.cs__doc summary {
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.cs__doc summary:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+.cs__doc pre {
+  max-height: 260px;
+  margin: 8px 0 0;
+  padding: 12px;
+  overflow: auto;
+  font: 400 12px / 1.5 var(--font-mono);
+  color: var(--ink-2);
+  background: rgba(252, 252, 252, 0.03);
+}
+
+/* Packages: one row each, price on the right. */
+.pk {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.pk__opt {
+  display: grid;
+  grid-template-columns: 14px 140px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+  cursor: pointer;
+}
+.pk__opt:has(input:checked) {
+  background: rgba(242, 18, 11, 0.06);
+}
+.pk__name {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-1);
+}
+.pk__what {
+  font: 400 12px var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.pk__price {
+  font: 400 18px / 1 var(--font-pixel);
+  color: var(--ink-1);
+}
+
+@media (max-width: 760px) {
+  .sc__form,
+  .sc__body > form.sc__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pk__opt {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+  }
+  .pk__what {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc {
+    transition: none;
+  }
+}

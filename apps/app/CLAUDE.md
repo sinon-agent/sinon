@@ -21,6 +21,16 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   Public RPCs that allow browser CORS are tried in order; `NEXT_PUBLIC_SEPOLIA_RPC_URL` goes first.
 - Import `@sinon/ens` only (the browser entry). Never `@sinon/ens/node`: it pulls in Node-only
   Hedera code that breaks the dev server and bloats the bundle.
+- `src/app/scan/`: new scan, the page the console opens on. Four steps, each waits for the one
+  before: connect the wallet, recon and quote (free), consent (the `.well-known/sinon.json` token,
+  then the consent signed by the account key), pay and start. Changing anything upstream clears
+  what was signed.
+- `src/lib/wallet.ts`: HashPack over WalletConnect (`@hashgraph/hedera-wallet-connect`, imported
+  from its `dist/lib/dapp` and `dist/lib/shared` so the Reown AppKit adapter stays out), loaded only
+  on the scan page. It signs the consent message and the x402 payment: a USDC transfer frozen for
+  one node with the facilitator as fee payer, capped at the price shown.
+- `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
+  is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
   verdict link shareable. It shows the check and its answer only.
 - `src/app/fleet/` ("About Sinon"), in the landing page's HUD voice: a count strip, the line-up
@@ -28,7 +38,7 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   the scan steps, and `sinonai.eth` as a terminal reads it. ENS descriptions and records are read
   live; only the four internal soldiers (no ENS name) carry fixed roles. Kept off the verdict page
   so readers never mistake Sinon's agents for what they check.
-- Both pages are one centred column (880px).
+- Every page is one centred column (880px).
 - `src/components/header.tsx`: the landing page's header, ported (prompt, `// LINKS` with a pip),
   fixed across the top: no capsule on scroll and no button on the right, by the owner's choice.
   Pages scroll inside `.scroller` under it, so the scrollbar starts below the header.

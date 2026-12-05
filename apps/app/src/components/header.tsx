@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { type PointerEvent, useLayoutEffect, useRef, useState } from "react";
 
 const ITEMS = [
+  { href: "/scan", label: "NEW SCAN" },
   { href: "/verdict", label: "VERDICT" },
   { href: "/fleet", label: "ABOUT SINON" },
 ] as const;
@@ -51,7 +52,7 @@ export function Header() {
   return (
     <header className="hd">
       <div className="hd__lead">
-        <Link className="hd__brand" href="/verdict" aria-label="Sinon console">
+        <Link className="hd__brand" href="/scan" aria-label="Sinon console">
           {/* biome-ignore lint/performance/noImgElement: a 500-byte SVG mark */}
           <img className="hd__mark" src="/sinon-mark.svg" alt="" width={26} height={26} />
           <span className="hd__prompt" aria-hidden="true">
