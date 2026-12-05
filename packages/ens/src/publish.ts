@@ -11,6 +11,7 @@ import {
   type WalletClient,
 } from "viem";
 import { PARENT_NAME } from "./addresses.ts";
+import { evmAddressOf, type GateNetwork, HEDERA_GATE, writeHederaVerdict } from "./gate.ts";
 import { createSubname, subnameExists } from "./registry.ts";
 import type { Verdict } from "./verdict.ts";
 import { writeVerdict } from "./write.ts";
@@ -101,6 +102,12 @@ export interface PublishDeps {
   pub: PublicClient;
   ens: { userRegistry: Address; verdictResolver: Address; teamOwner: Address };
   hcs: { client: Client; network: HederaNetwork; reportsTopic: string };
+  /** Also record the verdict on the Hedera Verdict Gate (needs a target Hedera account). */
+  gate?: {
+    network: GateNetwork;
+    wallet: WalletClient<Transport, Chain, Account>;
+    pub: PublicClient;
+  };
 }
 
 export interface Published {
@@ -110,6 +117,8 @@ export interface Published {
   hcsExplorerUrl: string;
   createdSubnameTx?: string;
   verdictTx: string;
+  /** Tx on the Hedera Verdict Gate, when `deps.gate` was given and the target has a Hedera account. */
+  gateTx?: string;
 }
 
 /**
@@ -150,11 +159,23 @@ export async function publishScanResult(
       resolver: deps.ens.verdictResolver,
     });
   }
+  const verdict = buildVerdict(report, hash, deps.hcs.reportsTopic);
   const verdictTx = await writeVerdict(deps.wallet, deps.pub, {
     resolver: deps.ens.verdictResolver,
     name,
-    verdict: buildVerdict(report, hash, deps.hcs.reportsTopic),
+    verdict,
   });
+
+  let gateTx: string | undefined;
+  if (deps.gate && report.target.hederaAccount) {
+    const cfg = HEDERA_GATE[deps.gate.network];
+    const target = await evmAddressOf(report.target.hederaAccount, cfg.mirror);
+    gateTx = await writeHederaVerdict(deps.gate.wallet, deps.gate.pub, {
+      registry: cfg.registry,
+      target,
+      verdict,
+    });
+  }
   return {
     name,
     reportHash: hash,
@@ -162,5 +183,6 @@ export async function publishScanResult(
     hcsExplorerUrl: hcs.explorerUrl,
     createdSubnameTx,
     verdictTx,
+    gateTx,
   };
 }
