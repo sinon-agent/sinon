@@ -3,6 +3,7 @@ import { test } from "node:test";
 import type { Address } from "viem";
 import { createRateLimit } from "../ajax/rate-limit.ts";
 import {
+  classifyPayment,
   type GuardedPayDeps,
   guardedPayRoutes,
   type PayOutcome,
@@ -44,11 +45,11 @@ function app(over: Partial<GuardedPayDeps> = {}) {
   return guardedPayRoutes(deps);
 }
 
-const post = (deps: Partial<GuardedPayDeps>, body: unknown) =>
+const post = (deps: Partial<GuardedPayDeps>, body: unknown, headers: Record<string, string> = {}) =>
   app(deps).request("/v1/demo/guarded-pay", {
     method: "POST",
     body: JSON.stringify(body),
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...headers },
   });
 
 test("an unverified target is blocked with the revert reason, nothing moves", async () => {
@@ -101,6 +102,69 @@ test("the rate limit answers 429 once the window is spent", async () => {
   assert.equal(first.status, 200);
   const second = await post(deps, { target: "verified" });
   assert.equal(second.status, 429);
+});
+
+test("the global hourly cap blocks the next call even when the caller changes its header", async () => {
+  const deps = {
+    trustProxy: true,
+    globalLimit: createRateLimit({ limit: 1, windowMs: 60_000 }).bind(null, "guarded-pay"),
+  };
+  const first = await post(deps, { target: "verified" }, { "x-forwarded-for": "1.1.1.1" });
+  assert.equal(first.status, 200);
+  // A different source address gets a fresh per-caller budget, but the shared global cap is spent.
+  const second = await post(deps, { target: "verified" }, { "x-forwarded-for": "2.2.2.2" });
+  assert.equal(second.status, 429);
+});
+
+test("x-forwarded-for is ignored without trust_proxy, so rotating it shares one bucket", async () => {
+  const deps = { rateLimit: createRateLimit({ limit: 1, windowMs: 60_000 }) };
+  const first = await post(deps, { target: "verified" }, { "x-forwarded-for": "1.1.1.1" });
+  assert.equal(first.status, 200);
+  const second = await post(deps, { target: "verified" }, { "x-forwarded-for": "2.2.2.2" });
+  assert.equal(second.status, 429);
+});
+
+test("a second target blocked by the global cap does not waste the first target's run", async () => {
+  // The global cap allows one call; asking for both must still return the first's result, not 429.
+  const deps = { globalLimit: createRateLimit({ limit: 1, windowMs: 60_000 }).bind(null, "g") };
+  const res = await post(deps, {});
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as Body;
+  assert.equal(body.results.length, 1);
+  assert.equal(body.results[0]?.target, "achilles-seller");
+});
+
+test("a failing send is reported as an error per target, not a 500 that loses other results", async () => {
+  const pay = async (to: Address): Promise<PayOutcome> => {
+    if (to === VERIFIED) throw new Error("rpc down");
+    return { outcome: "blocked", reason: "TargetNotVerified" };
+  };
+  const res = await post({ pay }, {});
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as Body;
+  assert.deepEqual(
+    body.results.map((r) => [r.target, r.outcome]),
+    [
+      ["achilles-seller", "blocked"],
+      ["verified", "error"],
+    ],
+  );
+});
+
+test("classifyPayment never calls a reverted or balance-unchanged tx paid", () => {
+  const base = { amount: 10n, txHash: "0xabc", explorerUrl: "https://x/0xabc" };
+  assert.equal(
+    classifyPayment({ status: "reverted", before: 0n, after: 0n, ...base }).outcome,
+    "reverted",
+  );
+  assert.equal(
+    classifyPayment({ status: "success", before: 5n, after: 5n, ...base }).outcome,
+    "error",
+  );
+  assert.equal(
+    classifyPayment({ status: "success", before: 5n, after: 15n, ...base }).outcome,
+    "paid",
+  );
 });
 
 test("the response carries only the outcome fields, never the spender key", async () => {

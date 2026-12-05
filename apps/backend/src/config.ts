@@ -64,6 +64,10 @@ export const config = {
       process.env.ACHILLES_SELLER_ADDRESS ?? "0xca5f37b0957520461a59c3d54b615cf9de7addae",
     /** A seller the registry marks as a valid pass; the allowed case. */
     verifiedSeller: process.env.VERIFIED_SELLER_ADDRESS,
+    /** A hard hourly cap across all callers so the wallet cannot be drained before the demo. */
+    maxPerHour: Number(process.env.GUARDED_PAY_MAX_PER_HOUR ?? 8),
+    /** Trust `x-forwarded-for` for the caller's address; only true behind a proxy we own. */
+    trustProxy: process.env.TRUST_PROXY === "true",
     /** Optional overrides; each falls back to the gate constant or USDC default. */
     guardedWallet: process.env.GUARDED_WALLET_ADDRESS,
     tokenAddress: process.env.DEMO_TOKEN_ADDRESS,

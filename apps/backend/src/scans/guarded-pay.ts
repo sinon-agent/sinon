@@ -1,12 +1,14 @@
+import { getConnInfo } from "@hono/node-server/conninfo";
 import { type GateNetwork, HEDERA_GATE, longZeroAddress } from "@sinon/ens";
 import type { HederaNetwork } from "@sinon/hedera";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import {
   type Address,
   BaseError,
   ContractFunctionRevertedError,
   createPublicClient,
   createWalletClient,
+  erc20Abi,
   type Hex,
   http,
 } from "viem";
@@ -42,7 +44,9 @@ export type TargetName = "achilles-seller" | "verified";
 
 export type PayOutcome =
   | { outcome: "paid"; txHash: string; explorerUrl: string }
-  | { outcome: "blocked"; reason: string };
+  | { outcome: "blocked"; reason: string }
+  | { outcome: "reverted"; reason: string; txHash: string; explorerUrl: string }
+  | { outcome: "error"; reason: string; txHash?: string; explorerUrl?: string };
 
 export type GuardedPayResult = PayOutcome & {
   target: TargetName;
@@ -55,19 +59,39 @@ export interface GuardedPayDeps {
   targets: Partial<Record<TargetName, Address>>;
   /**
    * Pays `to` through the guarded wallet with the server-held spender key. Returns the outcome; a
-   * revert (an unverified target) comes back as `blocked`, never as a thrown error. Undefined when
-   * the demo wallet is not configured, so the endpoint answers 503.
+   * revert (an unverified target) comes back as `blocked`, a failed send as `error`, never as a
+   * thrown error. Undefined when the demo wallet is not configured, so the endpoint answers 503.
    */
   pay?: (to: Address) => Promise<PayOutcome>;
-  /** Per key (IP + target) demo rate limit; `createRateLimit` from ajax/rate-limit. */
+  /** Per caller and target limit (IP + target); `createRateLimit` from ajax/rate-limit. */
   rateLimit?: (key: string) => boolean;
+  /**
+   * A hard hourly cap across every caller, checked before each payment. This is what stops one
+   * script from draining the demo wallet by rotating its source address; the per-caller limit
+   * above is only defence in depth.
+   */
+  globalLimit?: () => boolean;
+  /**
+   * Trust `x-forwarded-for` for the caller's address. Off by default: a raw header is attacker
+   * controlled, so the per-caller limit keys on the connection address unless this backend sits
+   * behind a proxy we own that sets the header.
+   */
+  trustProxy?: boolean;
 }
 
 const Body = z.object({ target: z.enum(["achilles-seller", "verified"]).optional() });
 
-function clientIp(c: { req: { header: (k: string) => string | undefined } }): string {
-  const fwd = c.req.header("x-forwarded-for");
-  return fwd?.split(",")[0]?.trim() || "local";
+/** The caller's address: the proxy header only when trusted, otherwise the connection address. */
+function clientIp(c: Context, trustProxy: boolean): string {
+  if (trustProxy) {
+    const fwd = c.req.header("x-forwarded-for");
+    if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
+  }
+  try {
+    return getConnInfo(c).remote.address ?? "unknown";
+  } catch {
+    return "unknown";
+  }
 }
 
 /**
@@ -75,11 +99,12 @@ function clientIp(c: { req: { header: (k: string) => string | undefined } }): st
  * `SinonGuardedWallet` with the Achilles-Buyer key held on the server, never sent to the browser.
  * The body picks the target (Achilles-Seller, which the registry marks unsafe, or the verified
  * default seller); with no target it runs both so one call shows blocked against allowed. Testnet
- * only, rate limited per IP and target.
+ * only, with a hard hourly cap over a per-caller limit so the wallet cannot be drained.
  */
 export function guardedPayRoutes(deps: GuardedPayDeps) {
   const app = new Hono();
   const allow = deps.rateLimit ?? (() => true);
+  const allowGlobal = deps.globalLimit ?? (() => true);
 
   app.post("/v1/demo/guarded-pay", async (c) => {
     if (deps.network === "hedera:mainnet") {
@@ -100,16 +125,29 @@ export function guardedPayRoutes(deps: GuardedPayDeps) {
       return c.json({ error: "no demo target is configured" }, 503);
     }
 
-    const ip = clientIp(c);
-    for (const t of available) {
-      if (!allow(`${ip}:${t}`)) return c.json({ error: "rate limited" }, 429);
-    }
-
+    const ip = clientIp(c, deps.trustProxy ?? false);
+    const pay = deps.pay;
     const results: GuardedPayResult[] = [];
     for (const target of available) {
       const address = deps.targets[target] as Address;
-      const outcome = await deps.pay(address);
-      results.push({ target, address, ...outcome });
+      // The per-caller limit is checked first (it keys on this caller and spends no shared slot on
+      // a reject), then the hard global cap. A call that does not clear both never pays, so an
+      // earlier target that already ran keeps its result instead of being lost to a 429.
+      if (!allow(`${ip}:${target}`) || !allowGlobal()) {
+        if (results.length === 0) return c.json({ error: "rate limited" }, 429);
+        break;
+      }
+      try {
+        const outcome = await pay(address);
+        results.push({ target, address, ...outcome });
+      } catch (err) {
+        results.push({
+          target,
+          address,
+          outcome: "error",
+          reason: err instanceof Error ? err.message : String(err),
+        });
+      }
     }
     return c.json({ network: deps.network, results });
   });
@@ -143,10 +181,39 @@ function revertReason(err: unknown): string {
 }
 
 /**
+ * Turns a confirmed transaction into an outcome. A receipt is not success: a reverted status is
+ * never reported as paid, and a successful status counts only when the target's token balance
+ * actually rose by the amount. This is the "read back the state the transaction changed" rule.
+ */
+export function classifyPayment(args: {
+  status: "success" | "reverted";
+  before: bigint;
+  after: bigint;
+  amount: bigint;
+  txHash: string;
+  explorerUrl: string;
+}): PayOutcome {
+  const { status, before, after, amount, txHash, explorerUrl } = args;
+  if (status !== "success") {
+    return { outcome: "reverted", reason: "transaction reverted on-chain", txHash, explorerUrl };
+  }
+  if (after - before < amount) {
+    return {
+      outcome: "error",
+      reason: "transaction mined but the target balance did not increase",
+      txHash,
+      explorerUrl,
+    };
+  }
+  return { outcome: "paid", txHash, explorerUrl };
+}
+
+/**
  * Builds the real payer: a viem wallet on the Hedera EVM signed by the Achilles-Buyer key, calling
  * `SinonGuardedWallet.pay`. It simulates first so an unverified target comes back as `blocked`
- * with the revert name (no gas spent); a passing simulation then sends the payment. Returns
- * undefined when the key or the gate is missing, so the endpoint answers 503 rather than faking it.
+ * with the revert name (no gas spent); a passing simulation then sends the payment and confirms it
+ * by the receipt status and the target's token balance. Returns undefined when the key or the gate
+ * is missing, so the endpoint answers 503 rather than faking it.
  */
 export function createGuardedPayer(
   cfg: GuardedPayerConfig,
@@ -162,6 +229,8 @@ export function createGuardedPayer(
   const walletClient = createWalletClient({ account, chain: gate.chain, transport });
   const pub = createPublicClient({ chain: gate.chain, transport });
   const explorer = gate.chain.blockExplorers?.default.url ?? "https://hashscan.io/testnet";
+  const balanceOf = (owner: Address) =>
+    pub.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [owner] });
 
   return async (to) => {
     try {
@@ -175,13 +244,26 @@ export function createGuardedPayer(
     } catch (err) {
       return { outcome: "blocked", reason: revertReason(err) };
     }
-    const hash = await walletClient.writeContract({
-      address: wallet,
-      abi: GUARDED_WALLET_ABI,
-      functionName: "pay",
-      args: [token, to, amount],
-    });
-    await pub.waitForTransactionReceipt({ hash });
-    return { outcome: "paid", txHash: hash, explorerUrl: `${explorer}/transaction/${hash}` };
+    try {
+      const before = await balanceOf(to);
+      const hash = await walletClient.writeContract({
+        address: wallet,
+        abi: GUARDED_WALLET_ABI,
+        functionName: "pay",
+        args: [token, to, amount],
+      });
+      const receipt = await pub.waitForTransactionReceipt({ hash });
+      const after = await balanceOf(to);
+      return classifyPayment({
+        status: receipt.status,
+        before,
+        after,
+        amount,
+        txHash: hash,
+        explorerUrl: `${explorer}/transaction/${hash}`,
+      });
+    } catch (err) {
+      return { outcome: "error", reason: err instanceof Error ? err.message : String(err) };
+    }
   };
 }

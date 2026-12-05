@@ -105,6 +105,11 @@ const guardedTargets: Partial<Record<TargetName, Address>> = {};
 if (config.demo.achillesSeller)
   guardedTargets["achilles-seller"] = config.demo.achillesSeller as Address;
 if (config.demo.verifiedSeller) guardedTargets.verified = config.demo.verifiedSeller as Address;
+/** The hard hourly cap across all callers, keyed by a constant so every call shares one budget. */
+const guardedPayGlobal = createRateLimit({
+  limit: config.demo.maxPerHour,
+  windowMs: 60 * 60 * 1000,
+});
 
 const app = createApp({
   network,
@@ -120,6 +125,8 @@ const app = createApp({
     targets: guardedTargets,
     ...(guardedPayer ? { pay: guardedPayer } : {}),
     rateLimit: createRateLimit({ limit: config.rateLimitPerHour, windowMs: 60 * 60 * 1000 }),
+    globalLimit: () => guardedPayGlobal("guarded-pay"),
+    trustProxy: config.demo.trustProxy,
   },
   scans: {
     store,
