@@ -246,6 +246,7 @@ export function totalsOf(lines: LedgerLine[]): Totals {
 
 export interface HederaBalance {
   hbar: bigint;
+  /** Null when the account cannot take USDC (not associated, no automatic associations). */
   usdc: bigint | null;
 }
 
@@ -256,11 +257,15 @@ export async function readBalance(lane: Lane, account: string): Promise<HederaBa
   if (!res.ok) throw new Error(`The Mirror Node answered ${res.status}.`);
   const data = (await res.json()) as {
     balance: { balance: number; tokens: { token_id: string; balance: number }[] };
+    max_automatic_token_associations?: number;
   };
   const usdc = data.balance.tokens.find((t) => t.token_id === books.usdc);
+  // An account with automatic associations (-1 is unlimited) takes USDC whenever it is sent, so
+  // no USDC row means a zero balance. Only without them is USDC "not held".
+  const auto = (data.max_automatic_token_associations ?? 0) !== 0;
   return {
     hbar: BigInt(data.balance.balance),
-    usdc: usdc ? BigInt(usdc.balance) : null,
+    usdc: usdc ? BigInt(usdc.balance) : auto ? 0n : null,
   };
 }
 
