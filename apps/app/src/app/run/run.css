@@ -1,0 +1,240 @@
+/* Live run: the network graph, the timeline, the report. Same panels and colours as the console. */
+
+.rn__id {
+  font-size: 0.5em;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* A steady red square while the scan runs. */
+.rn__pip {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+/* ---------- graph ---------- */
+.rn__graph {
+  padding: 12px 8px 8px;
+  overflow-x: auto;
+}
+.gr {
+  display: block;
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+  font-family: var(--font-mono);
+}
+.gr__n rect {
+  fill: #0a0a0b;
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: stroke 240ms var(--ease-out);
+}
+.gr__n .gr__bar {
+  fill: var(--ink-3);
+  stroke: none;
+  transition: fill 240ms var(--ease-out);
+}
+.gr__name {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: var(--ink-1);
+}
+.gr__role {
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+.gr__n--idle {
+  opacity: 0.55;
+}
+.gr__n--idle .gr__bar {
+  fill: var(--line);
+}
+.gr__n--running rect:first-child {
+  stroke: var(--acc);
+}
+.gr__n--running .gr__bar {
+  fill: var(--acc);
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+.gr__n--done .gr__bar {
+  fill: var(--pass);
+}
+.gr__n--failed rect:first-child {
+  stroke: rgba(242, 18, 11, 0.5);
+}
+.gr__n--failed .gr__bar {
+  fill: var(--acc);
+}
+.gr__n--chain .gr__name {
+  fill: var(--bronze);
+}
+
+.gr__e path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  transition: stroke 240ms var(--ease-out);
+}
+.gr__e text {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  fill: var(--ink-2);
+  /* A dark halo keeps a label readable where it sits on another edge. */
+  paint-order: stroke;
+  stroke: #0a0a0b;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.gr__e--running path {
+  stroke: var(--acc);
+  stroke-dasharray: 6 6;
+  animation: gr-flow 0.7s linear infinite;
+}
+.gr__e--running text {
+  fill: var(--acc);
+}
+.gr__e--done path {
+  stroke: var(--ink-3);
+}
+.gr__e--failed path {
+  stroke: rgba(242, 18, 11, 0.55);
+  stroke-dasharray: 2 4;
+}
+@keyframes gr-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+/* ---------- timeline ---------- */
+.tl {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+.tl__row {
+  display: grid;
+  grid-template-columns: 48px 88px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 16px;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+  animation: st-in 320ms var(--ease-out);
+}
+.tl__row:last-child {
+  box-shadow: none;
+}
+.tl__t {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.tl__a {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-1);
+}
+.tl__x {
+  font: 400 12px / 1.5 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.tl__s {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.tl--done .tl__s {
+  color: var(--pass);
+}
+.tl--failed .tl__s {
+  color: var(--acc);
+}
+.tl--running .tl__s {
+  color: var(--warn);
+}
+.tl--unfinished .tl__s {
+  color: var(--acc);
+}
+.rn__none {
+  margin: 0;
+  padding: 16px;
+  color: var(--ink-3);
+}
+@media (max-width: 600px) {
+  .tl__row {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .tl__x {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- report ---------- */
+.rn__report {
+  animation: gate-in 420ms var(--ease-out);
+}
+.rn__fix {
+  padding: 12px 16px;
+  box-shadow:
+    inset 3px 0 0 var(--warn),
+    inset 0 1px 0 var(--line);
+}
+.rn__fix p {
+  margin: 0;
+  max-width: 72ch;
+  font: 400 13px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-1);
+}
+.rn__fix .rn__fixh {
+  margin-bottom: 4px;
+  font: 500 12px / 1.45 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--warn);
+}
+.rn__rescan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 12px 16px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.rn__rescan .btn {
+  height: 40px;
+}
+.rn__rescan .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.rn__note {
+  flex: 1 1 280px;
+  font: 400 12px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.rn__err {
+  flex-basis: 100%;
+  margin: 0;
+  font: 400 12px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--acc);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rn__pip,
+  .gr__n--running .gr__bar,
+  .gr__e--running path,
+  .tl__row,
+  .rn__report {
+    animation: none;
+  }
+  .gr__n rect,
+  .gr__n .gr__bar,
+  .gr__e path {
+    transition: none;
+  }
+}

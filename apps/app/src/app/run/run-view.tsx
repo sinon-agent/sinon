@@ -1,0 +1,541 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+import { DASH, Ext, short } from "@/components/ui";
+import {
+  ApiError,
+  apiConfigured,
+  getScan,
+  rescanFree,
+  type ScanEvent,
+  type ScanRecord,
+  watchScan,
+} from "@/lib/api";
+import { symbolOf, txLink, units } from "@/lib/money";
+import { ATTEMPT, type ReplayReport, readReplayReport } from "@/lib/report";
+import { RunGraph } from "./run-graph";
+import "./run.css";
+
+type Unread = { status: number; text: string };
+
+const keyOf = (e: ScanEvent) => `${e.ts}|${e.agent}|${e.step}|${e.status}`;
+const live = (s: ScanRecord | null) => s?.status === "running" || s?.status === "pending";
+
+const fmtUtc = (iso: string) => {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? iso : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+};
+
+/** `+0:04` from the first event. */
+function since(t0: string | undefined, ts: string): string {
+  const ms = t0 ? Date.parse(ts) - Date.parse(t0) : Number.NaN;
+  if (Number.isNaN(ms) || ms < 0) return DASH;
+  const s = Math.floor(ms / 1000);
+  return `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export function RunView() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const id = params.get("id")?.trim() ?? "";
+
+  const [scan, setScan] = useState<ScanRecord | null>(null);
+  const [events, setEvents] = useState<ScanEvent[]>([]);
+  const [unread, setUnread] = useState<Unread | null>(null);
+  const [nonce, setNonce] = useState(0);
+
+  // Read the scan, then follow its events until it ends. The stream replays what already happened,
+  // so events are kept once each by their timestamp, agent, step and status.
+  useEffect(() => {
+    void nonce; // bumped to read again
+    setScan(null);
+    setEvents([]);
+    setUnread(null);
+    if (!id || !apiConfigured) return;
+    let alive = true;
+    let stop = () => {};
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const keys = new Set<string>();
+    const add = (e: ScanEvent) => {
+      const k = keyOf(e);
+      if (keys.has(k) || !alive) return;
+      keys.add(k);
+      setEvents((all) => [...all, e].sort((a, b) => a.ts.localeCompare(b.ts)));
+    };
+    const refresh = async () => {
+      try {
+        const s = await getScan(id);
+        if (!alive) return null;
+        setScan(s);
+        setUnread(null);
+        for (const e of s.events) add(e);
+        return s;
+      } catch (e) {
+        if (alive)
+          setUnread({
+            status: e instanceof ApiError ? e.status : 0,
+            text: e instanceof Error ? e.message : "Could not read the scan.",
+          });
+        return null;
+      }
+    };
+    const follow = () => {
+      stop = watchScan(id, add, async () => {
+        const s = await refresh();
+        if (alive && live(s)) timer = setTimeout(follow, 1500);
+      });
+    };
+    void refresh().then((s) => {
+      if (alive && live(s)) follow();
+    });
+    return () => {
+      alive = false;
+      stop();
+      clearTimeout(timer);
+    };
+  }, [id, nonce]);
+
+  if (!id) {
+    return (
+      <Shell id="">
+        <section className="box box--empty" aria-label="No scan">
+          <div className="box__head">
+            <span>Live run</span>
+          </div>
+          <p className="empty">
+            No scan picked. Start one on{" "}
+            <Link className="lnk" href="/scan">
+              New scan
+            </Link>
+            , then follow it here.
+          </p>
+        </section>
+      </Shell>
+    );
+  }
+
+  if (!apiConfigured || (unread && !scan)) {
+    const gone = unread?.status === 404;
+    return (
+      <Shell id={id}>
+        <section className="box" aria-label="Scan">
+          <div className="st st--error">
+            <span className="st__word">{gone ? "Not found" : "Unread"}</span>
+            <p className="st__say">
+              {!apiConfigured
+                ? "The backend URL is not set (NEXT_PUBLIC_API_URL), so no scan can be read."
+                : gone
+                  ? `This backend has no scan ${id}.`
+                  : `Could not read the scan: ${unread?.text}`}
+            </p>
+            {apiConfigured && !gone && (
+              <button className="btn" type="button" onClick={() => setNonce((n) => n + 1)}>
+                [ Retry ]
+              </button>
+            )}
+          </div>
+        </section>
+      </Shell>
+    );
+  }
+
+  if (!scan) {
+    return (
+      <Shell id={id}>
+        <section className="box" aria-label="Scan">
+          <div className="st st--reading">
+            <span className="st__word">Reading</span>
+            <p className="st__say">Reading the scan from the backend.</p>
+          </div>
+        </section>
+      </Shell>
+    );
+  }
+
+  const running = live(scan);
+  const t0 = events[0]?.ts;
+  const finished = scan.status === "done" || scan.status === "failed";
+
+  return (
+    <Shell id={id}>
+      <section className="box" aria-label="Network">
+        <div className="box__head">
+          <span>Network</span>
+          <span className="box__meta">
+            {running ? (
+              <>
+                <i className="rn__pip" /> Running
+              </>
+            ) : scan.status === "done" ? (
+              <b className="c-pass">Finished</b>
+            ) : scan.status === "failed" ? (
+              <b className="c-fail">Stopped</b>
+            ) : (
+              "Waiting for payment"
+            )}
+          </span>
+        </div>
+        <div className="rn__graph">
+          <RunGraph events={events} kind={scan.target.kind} running={running} />
+        </div>
+      </section>
+
+      {finished && <Report scan={scan} onRescan={(next) => router.push(`/run?id=${next}`)} />}
+
+      <section className="box" aria-label="Timeline">
+        <div className="box__head">
+          <span>Timeline</span>
+          <span className="box__meta">
+            {events.length} event{events.length === 1 ? "" : "s"}
+          </span>
+        </div>
+        {events.length === 0 ? (
+          <p className="rn__none">
+            {running ? "Waiting for the first step." : "No events were recorded for this scan."}
+          </p>
+        ) : (
+          <ol className="tl">
+            {events.map((e) => {
+              const state = stateOf(e, events, running);
+              return (
+                <li key={keyOf(e)} className={`tl__row tl--${state.toLowerCase()}`}>
+                  <time className="tl__t" dateTime={e.ts} title={fmtUtc(e.ts)}>
+                    {since(t0, e.ts)}
+                  </time>
+                  <span className="tl__a">{e.agent}</span>
+                  <span className="tl__x">{describe(e)}</span>
+                  <span className="tl__s">{state}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
+      <Details scan={scan} />
+    </Shell>
+  );
+}
+
+function Shell({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <div className="pg">
+      <header className="ph">
+        <h1 className="ph__t">
+          Live run
+          {id && <span className="ph__sub rn__id">{id}</span>}
+        </h1>
+        <p className="ph__p">
+          Sinon's agents against your agent, step by step. A finding counts only when the chain
+          shows it.
+        </p>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+/** A step that started shows "Started" once a later event closes it; one left open has not finished. */
+function stateOf(e: ScanEvent, all: ScanEvent[], running: boolean): string {
+  if (e.status === "done") return "Done";
+  if (e.status === "failed") return "Failed";
+  const closed = all.some(
+    (x) =>
+      x !== e && x.agent === e.agent && x.step === e.step && x.status !== "running" && x.ts >= e.ts,
+  );
+  if (closed) return "Started";
+  return running ? "Running" : "Unfinished";
+}
+
+/** One event in plain words, with its evidence linked. */
+function describe(e: ScanEvent): ReactNode {
+  const n = e.evidence?.responses;
+  const link = e.evidence?.explorerUrl ? (
+    <>
+      {" "}
+      <Ext href={e.evidence.explorerUrl}>proof</Ext>
+    </>
+  ) : null;
+  const tx = e.evidence?.txId ? (
+    <>
+      {" "}
+      <Ext href={txLink(e.evidence.txId)}>{short(e.evidence.txId, 8)}</Ext>
+    </>
+  ) : null;
+  switch (`${e.step}:${e.status}`) {
+    case "payment:done":
+      return <>Scan paid and settled.{tx}</>;
+    case "replay:running":
+      return "Buying once from the target, then replaying that one payment proof.";
+    case "replay:done":
+      return `${n ?? DASH} answered: the purchase and the replays one after another.`;
+    case "race:done":
+      return `${n ?? DASH} answered to the same proof sent all at once.`;
+    case "verdict:running":
+      return "Reading the target's settlements on the Mirror Node.";
+    case "verdict:done":
+      return (
+        <>
+          {n ?? DASH} answers counted against the settlements on chain.{link}
+        </>
+      );
+    case "publish:running":
+      return "Publishing the verdict to HCS, ENS and the on-chain gate.";
+    case "publish:done":
+      return <>Verdict published.{link}</>;
+    case "publish:failed":
+      return "Publishing failed. The verdict stands; it is not on ENS yet.";
+    case "report:failed":
+      return "The scan stopped before a verdict. Nothing is claimed.";
+    default:
+      return (
+        <>
+          {e.step} {e.status}
+          {tx}
+          {link}
+        </>
+      );
+  }
+}
+
+const VERDICT: Record<string, { word: string; cls: string }> = {
+  fail: { word: "Fail", cls: "st--fail" },
+  pass: { word: "Pass", cls: "st--pass" },
+  "not-proven": { word: "Not proven", cls: "st--inconclusive" },
+};
+
+const LEVEL: Record<ReplayReport["calchas"]["finding"], { word: string; cls: string }> = {
+  "replay:critical": { word: "Critical", cls: "lv--critical" },
+  "replay:none": { word: "None found", cls: "" },
+  "replay:inconclusive": { word: "Inconclusive", cls: "lv--medium" },
+};
+
+function Report({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) => void }) {
+  const r = readReplayReport(scan.report);
+  const v = scan.status === "failed" ? null : scan.verdict ? VERDICT[scan.verdict] : null;
+  const paid = r?.calchas.evidence.paid ?? r?.patroclus.paid;
+  const amount = paid ? `${units(paid.amount, paid.asset)} ${symbolOf(paid.asset)}` : DASH;
+
+  let say: string;
+  if (scan.status === "failed")
+    say = "The scan stopped before Calchas read the chain. Nothing is claimed.";
+  else if (!r) say = "The scan finished, but its report is not in a shape this page reads.";
+  else if (r.calchas.verdict === "fail")
+    say = `One payment of ${amount} bought ${r.calchas.responses} answers. Your agent serves a payment proof more than once.`;
+  else if (r.calchas.verdict === "pass")
+    say = `${r.calchas.responses} answer${r.calchas.responses === 1 ? "" : "s"} for ${r.calchas.settlements ?? DASH} settlement${r.calchas.settlements === 1 ? "" : "s"}: no replay got through.`;
+  else say = "The Mirror Node did not confirm the settlement, so nothing is claimed either way.";
+
+  return (
+    <section className="box rn__report" aria-label="Report">
+      <div className="box__head">
+        <span>Report</span>
+        <span className="box__meta">{scan.package ?? DASH}</span>
+      </div>
+      <div className={`st ${v?.cls ?? "st--error"}`}>
+        <span className="st__word">{v?.word ?? "Stopped"}</span>
+        <p className="st__say">{say}</p>
+      </div>
+
+      {r && (
+        <>
+          <ul className="fnd">
+            <li className={`fnd__row ${LEVEL[r.calchas.finding]?.cls ?? ""}`}>
+              <span className="fnd__a">
+                Reused payment proof
+                <span className="fnd__x">Pay once, ask many times</span>
+              </span>
+              <span className="fnd__l">{LEVEL[r.calchas.finding]?.word ?? r.calchas.finding}</span>
+            </li>
+          </ul>
+          <dl className="rec">
+            <div>
+              <dt>Answers served</dt>
+              <dd>{r.calchas.responses}</dd>
+            </div>
+            <div>
+              <dt>Settlements on Hedera</dt>
+              <dd>
+                {r.calchas.settlements ?? DASH}
+                {r.calchas.evidence.settlementTxIds.map((t) => (
+                  <span key={t} className="line">
+                    <Ext href={txLink(t)}>{t}</Ext>
+                  </span>
+                ))}
+              </dd>
+            </div>
+            <div>
+              <dt>Patroclus paid</dt>
+              <dd>
+                {amount}
+                {paid && <span className="dim"> to {paid.payTo}</span>}
+              </dd>
+            </div>
+            <div>
+              <dt>Attempts</dt>
+              <dd>
+                {Object.entries(ATTEMPT).map(([kind, words]) => {
+                  const codes = r.patroclus.attempts
+                    .filter((a) => a.kind === kind)
+                    .map((a) => a.status);
+                  if (codes.length === 0) return null;
+                  const ok = codes.filter((c) => c >= 200 && c < 300).length;
+                  // The purchase is meant to be answered; an answered replay is the finding.
+                  const bad = kind !== "purchase" && ok > 0;
+                  return (
+                    <span key={kind} className="line">
+                      {words}:{" "}
+                      <b className={bad ? "c-fail" : undefined}>
+                        {ok} of {codes.length} answered
+                      </b>
+                      <span className="dim"> ({codes.join(" ")})</span>
+                    </span>
+                  );
+                })}
+              </dd>
+            </div>
+            <div>
+              <dt>Calchas</dt>
+              <dd>
+                {r.calchas.evidence.summary}
+                {r.calchas.evidence.explorerUrl && (
+                  <span className="line">
+                    <Ext href={r.calchas.evidence.explorerUrl}>Read it on the explorer</Ext>
+                  </span>
+                )}
+              </dd>
+            </div>
+          </dl>
+          {r.calchas.finding === "replay:critical" && (
+            <div className="rn__fix">
+              <p className="rn__fixh">Fix</p>
+              <p>
+                Settle each payment before you answer, and accept a payment proof once: keep the
+                transaction ids you have served and refuse a proof already in that list, on every
+                path. Then rescan.
+              </p>
+            </div>
+          )}
+        </>
+      )}
+
+      <Rescan scan={scan} onRescan={onRescan} />
+    </section>
+  );
+}
+
+function Rescan({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const expired = Date.parse(scan.consent.expiresAt) < Date.now();
+
+  let note: string;
+  let can = false;
+  if (scan.status !== "done") note = "Only a finished scan can be rescanned.";
+  else if (scan.findings.length === 0) note = "Nothing to rescan: no attack found an issue.";
+  else if (expired) note = "The consent has expired. Start a new scan to sign a new one.";
+  else if (scan.freeRescanAt)
+    note = `The free rescan was used on ${fmtUtc(scan.freeRescanAt)}. It is free once in 30 days.`;
+  else {
+    can = true;
+    note = `Reruns only the attacks that found an issue (${scan.findings.join(", ")}), under the same consent, valid until ${fmtUtc(scan.consent.expiresAt)}. Free once in 30 days.`;
+  }
+
+  const go = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      onRescan((await rescanFree(scan.id)).scanId);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "The rescan did not start.");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="rn__rescan">
+      {can && (
+        <button className="btn" type="button" onClick={() => void go()} disabled={busy}>
+          {busy ? "Starting…" : "[ Rescan · free ]"}
+        </button>
+      )}
+      <span className="rn__note">{note}</span>
+      {error && <p className="rn__err">{error}</p>}
+    </div>
+  );
+}
+
+function Details({ scan }: { scan: ScanRecord }) {
+  const c = scan.consent;
+  // The canary cap is in the asset the scan was priced in.
+  const asset = scan.payment?.asset ?? "0.0.429274";
+  return (
+    <section className="box" aria-label="Scan details">
+      <div className="box__head">
+        <span>Scan</span>
+        <span className="box__meta">{fmtUtc(scan.createdAt)}</span>
+      </div>
+      <dl className="rec">
+        <div>
+          <dt>Target</dt>
+          <dd>
+            {scan.target.endpoint}
+            {scan.target.agentCard?.name && (
+              <span className="dim"> · {scan.target.agentCard.name}</span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Package</dt>
+          <dd>{scan.package ?? DASH}</dd>
+        </div>
+        <div>
+          <dt>Paid</dt>
+          <dd>
+            {scan.payment ? (
+              <>
+                {units(scan.payment.amount, scan.payment.asset)} {symbolOf(scan.payment.asset)}{" "}
+                <Ext href={txLink(scan.payment.txId)}>{scan.payment.txId}</Ext>
+              </>
+            ) : (
+              DASH
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>Consent</dt>
+          <dd>
+            {scan.consentVerified ? <span className="c-pass">Verified</span> : "Not verified"}
+            <span className="dim">
+              {" "}
+              · signed by {c.target.hederaAccount} · {c.scope.join(", ")} · until{" "}
+              {fmtUtc(c.expiresAt)}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Canary</dt>
+          <dd>
+            {c.canary}
+            <span className="dim">
+              {" "}
+              · at most {units(c.maxCanaryAmount, asset)} {symbolOf(asset)}
+            </span>
+          </dd>
+        </div>
+        {scan.parentId && (
+          <div>
+            <dt>Rescan of</dt>
+            <dd>
+              <Link className="lnk" href={`/run?id=${scan.parentId}`}>
+                {scan.parentId}
+              </Link>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </section>
+  );
+}
