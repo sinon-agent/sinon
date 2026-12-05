@@ -73,6 +73,11 @@ export interface ScanDeps {
   recon?: typeof defaultRecon;
   rateLimit?: (key: string) => boolean;
   ledger?: (entry: LedgerEntry) => Promise<void>;
+  /**
+   * Live team directory lookup (`createTeamDirectory(...).teamOf`). Tags a revenue line whose payer
+   * is one of our own accounts so it never counts as revenue; absent means every payer is external.
+   */
+  teamOf?: (account: string | undefined) => Promise<string | undefined>;
   mission?: { seller: string; budget: string };
   allowPrivateTargets?: boolean;
   now?: () => Date;
@@ -123,6 +128,23 @@ export function scanRoutes(deps: ScanDeps) {
   const emit = (scanId: string) => (e: Omit<ScanEvent, "scanId" | "ts">) =>
     deps.hub.emit({ ...e, scanId, ts: now().toISOString() });
 
+  /**
+   * Walks parentId to the first scan of a rescan chain. The free-rescan budget is held on the
+   * root, so a rescan result cannot earn its own free rescan and drain the wallet through the free
+   * path. A broken or cyclic chain stops at the last scan it can read.
+   */
+  async function rootOf(scan: Scan): Promise<Scan> {
+    let current = scan;
+    const seen = new Set<string>([current.id]);
+    while (current.parentId) {
+      const parent = await deps.store.get(current.parentId);
+      if (!parent || seen.has(parent.id)) break;
+      seen.add(parent.id);
+      current = parent;
+    }
+    return current;
+  }
+
   async function run(scan: Scan, modules?: Module[]) {
     const ai = (AI_PACKAGES as readonly string[]).includes(scan.package ?? "") && scan.payment;
     await deps.store.update(scan.id, { status: "running" });
@@ -154,6 +176,11 @@ export function scanRoutes(deps: ScanDeps) {
     if (!hasPayment(c.req.raw)) return { response: await deps.payments.required(price, resource) };
     const settled = await deps.payments.settle(c.req.raw, price, resource);
     if (!settled.ok) return { response: Response.json({ error: settled.reason }, { status: 402 }) };
+    // Tag the payer if it is one of our own accounts; a lookup that throws tags the line
+    // "unverified", so an outage never turns our own payment into counted revenue.
+    const payer = settled.payment.payer;
+    const team =
+      payer && deps.teamOf ? await deps.teamOf(payer).catch(() => "unverified") : undefined;
     await deps.ledger?.({
       v: 1,
       type: "revenue",
@@ -162,7 +189,7 @@ export function scanRoutes(deps: ScanDeps) {
       txId: settled.payment.txId,
       asset: settled.payment.asset,
       amount: settled.payment.amount,
-      ...(settled.payment.payer ? { counterparty: { account: settled.payment.payer } } : {}),
+      ...(payer ? { counterparty: { account: payer, ...(team ? { team } : {}) } } : {}),
       purpose: `scan ${price.package}`,
       scanId: scan.id,
       agent: "ajax",
@@ -338,13 +365,16 @@ export function scanRoutes(deps: ScanDeps) {
     if (body.data.mode === "free") {
       if (parent.findings.length === 0)
         return c.json({ error: "nothing to rescan: no module found an issue" }, 409);
+      // The free-rescan limit lives on the root, not on the scan being rescanned, so chaining a
+      // rescan off a rescan cannot buy a fresh free run every 30 days.
+      const root = await rootOf(parent);
       if (
-        parent.freeRescanAt &&
-        now().getTime() - Date.parse(parent.freeRescanAt) < FREE_RESCAN_INTERVAL_MS
+        root.freeRescanAt &&
+        now().getTime() - Date.parse(root.freeRescanAt) < FREE_RESCAN_INTERVAL_MS
       ) {
         return c.json({ error: "free rescan already used in the last 30 days" }, 409);
       }
-      await deps.store.update(parent.id, { freeRescanAt: now().toISOString() });
+      await deps.store.update(root.id, { freeRescanAt: now().toISOString() });
       const child = await deps.store.create({
         ...base,
         id: newScanId(),

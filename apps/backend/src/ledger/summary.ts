@@ -1,4 +1,11 @@
+import { TEAM_UNVERIFIED } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
+
+/** Answers the team tag for a payer, e.g. `createTeamDirectory(...).teamOf` from @sinon/hedera. */
+export type TeamOf = (account: string | undefined) => Promise<string | undefined>;
+
+/** Sync check used while folding totals: is this payer one of our own accounts. */
+export type IsTeamAccount = (account: string | undefined) => boolean;
 
 /** Decimals per asset so atomic amounts can be shown as whole tokens. */
 export const ASSET_DECIMALS: Record<string, number> = {
@@ -41,9 +48,13 @@ interface LaneAcc {
 export class LedgerTotals {
   private readonly lanes = new Map<string, LaneAcc>();
 
-  add(entries: LedgerEntry[]): void {
+  /**
+   * `isTeamAccount` excludes revenue whose payer is one of our own accounts even when the line
+   * carries no `team` tag (lines written before the tag existed), on top of the tag check.
+   */
+  add(entries: LedgerEntry[], isTeamAccount: IsTeamAccount = () => false): void {
     for (const e of entries) {
-      const own = Boolean(e.counterparty?.team);
+      const own = Boolean(e.counterparty?.team) || isTeamAccount(e.counterparty?.account);
       const laneEntry = this.lanes.get(e.lane) ?? { scans: new Set<string>(), assets: new Map() };
       this.lanes.set(e.lane, laneEntry);
 
@@ -86,5 +97,46 @@ export class LedgerTotals {
 export function summarize(entries: LedgerEntry[], lane?: "testnet" | "mainnet"): LaneSummary[] {
   const totals = new LedgerTotals();
   totals.add(entries);
+  return totals.snapshot(lane);
+}
+
+/**
+ * Asks the live team directory which payer accounts in these entries are ours, and returns a sync
+ * predicate the fold uses to drop their revenue. Returns null when the directory cannot be read (a
+ * lookup answers `unverified`), so the caller falls back to the tag-only path and answers as is.
+ */
+export async function teamAccountFilter(
+  entries: LedgerEntry[],
+  teamOf: TeamOf,
+): Promise<IsTeamAccount | null> {
+  const payers = [
+    ...new Set(
+      entries
+        .filter((e) => e.type === "revenue" && e.counterparty?.account)
+        .map((e) => e.counterparty?.account as string),
+    ),
+  ];
+  const team = new Set<string>();
+  for (const account of payers) {
+    const tag = await teamOf(account).catch(() => TEAM_UNVERIFIED);
+    if (tag === TEAM_UNVERIFIED) return null;
+    if (tag) team.add(account);
+  }
+  return (account) => Boolean(account && team.has(account));
+}
+
+/**
+ * Totals like `summarize`, but also excludes revenue whose payer the live team directory marks as
+ * ours, so revenue lines written before the `team` tag existed are skipped too. A directory that
+ * cannot be read falls back to the tag-only totals.
+ */
+export async function summarizeLive(
+  entries: LedgerEntry[],
+  teamOf: TeamOf,
+  lane?: "testnet" | "mainnet",
+): Promise<LaneSummary[]> {
+  const isTeam = await teamAccountFilter(entries, teamOf);
+  const totals = new LedgerTotals();
+  totals.add(entries, isTeam ?? undefined);
   return totals.snapshot(lane);
 }
