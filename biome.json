@@ -1,6 +1,10 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
   "files": {
     "includes": [
       "**",
@@ -12,6 +16,7 @@
       "!contracts/lib",
       "!contracts/out",
       "!contracts/cache",
+      "!contracts/broadcast",
       "!pnpm-lock.yaml",
       "!packages/contracts/src/abi"
     ]
@@ -31,31 +36,73 @@
       "arrowParentheses": "always"
     }
   },
-  "json": { "formatter": { "trailingCommas": "none" } },
+  "json": {
+    "formatter": {
+      "trailingCommas": "none"
+    }
+  },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error" },
-      "style": { "useConst": "error", "noNonNullAssertion": "off" },
-      "suspicious": { "noExplicitAny": "error", "noDoubleEquals": "error" },
-      "nursery": { "noFloatingPromises": "warn" }
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": "error"
+      },
+      "style": {
+        "useConst": "error",
+        "noNonNullAssertion": "off"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        "noDoubleEquals": "error"
+      },
+      "nursery": {
+        "noFloatingPromises": "warn"
+      }
     }
   },
-  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
   "overrides": [
     {
       "includes": ["**/test/**", "**/*.test.ts"],
-      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "off"
+          }
+        }
+      }
     },
     {
       "includes": ["**/tsconfig*.json"],
-      "json": { "parser": { "allowComments": true } }
+      "json": {
+        "parser": {
+          "allowComments": true
+        }
+      }
     },
     {
       "includes": ["**/*.css"],
-      "css": { "parser": { "tailwindDirectives": true } },
-      "linter": { "rules": { "suspicious": { "noUnknownAtRules": "off" } } }
+      "css": {
+        "parser": {
+          "tailwindDirectives": true
+        }
+      },
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noUnknownAtRules": "off"
+          }
+        }
+      }
     }
   ]
 }

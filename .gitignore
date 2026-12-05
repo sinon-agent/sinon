@@ -15,6 +15,8 @@ next-env.d.ts
 contracts/out/
 contracts/cache/
 contracts/broadcast/*/31337/
+# keep only run-latest.json per chain as the deployment record
+contracts/broadcast/**/run-[0-9]*.json
 
 # ---------- coverage ----------
 coverage/
