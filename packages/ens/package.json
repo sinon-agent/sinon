@@ -16,13 +16,16 @@
     "erc8004:register": "node --experimental-strip-types scripts/register-erc8004.ts",
     "identity:set": "node --experimental-strip-types scripts/set-identity-records.ts",
     "fleet:setup": "node --experimental-strip-types scripts/fleet-setup.ts",
-    "fleet:evolve": "node --experimental-strip-types scripts/fleet-evolve.ts"
+    "fleet:evolve": "node --experimental-strip-types scripts/fleet-evolve.ts",
+    "report:publish": "node --experimental-strip-types scripts/publish-report.ts"
   },
   "dependencies": {
     "@ensdomains/ensjs": "5.4.0",
     "@sinon/shared": "workspace:*",
     "viem": "^2.58.10",
-    "zod": "^4.2.0"
+    "zod": "^4.2.0",
+    "@sinon/hedera": "workspace:*",
+    "@hiero-ledger/sdk": "2.90.1"
   },
   "devDependencies": {
     "@sinon/tsconfig": "workspace:*",

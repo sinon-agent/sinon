@@ -170,7 +170,7 @@ importers:
         version: 22.20.7
       mastra:
         specifier: ^1.41.0
-        version: 1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
+        version: 1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -352,6 +352,12 @@ importers:
       '@ensdomains/ensjs':
         specifier: 5.4.0
         version: 5.4.0(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
+      '@sinon/hedera':
+        specifier: workspace:*
+        version: link:../hedera
       '@sinon/shared':
         specifier: workspace:*
         version: link:../shared
@@ -955,12 +961,6 @@ packages:
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
-
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
-    engines: {node: '>=20'}
-    peerDependencies:
-      hono: ^4 || ^5.0.0-0
 
   '@hono/node-ws@1.3.2':
     resolution: {integrity: sha512-+AmbA68lcspwOTzqTTZlehv0uT5Uc0CPKzTjEOa57LFDz2uyj77Tof1DKu1Eiri2WO1ig4WA1vayExdYDtu5Lg==}
@@ -3876,13 +3876,9 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-ws@1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)':
     dependencies:
-      hono: 4.13.23
-
-  '@hono/node-ws@1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)':
-    dependencies:
-      '@hono/node-server': 2.1.11(hono@4.13.23)
+      '@hono/node-server': 1.19.19(hono@4.13.23)
       hono: 4.13.23
       ws: 8.23.1
     transitivePeerDependencies:
@@ -4091,12 +4087,12 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/deployer@1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
+  '@mastra/deployer@1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@babel/core': 8.1.5
       '@babel/preset-typescript': 8.1.5(@babel/core@8.1.5)
       '@babel/traverse': 8.1.5
-      '@hono/node-ws': 1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)
+      '@hono/node-ws': 1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
       '@mastra/server': 1.87.0(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@optimize-lodash/rollup-plugin': 6.0.0(rollup@4.69.3)
@@ -5311,14 +5307,14 @@ snapshots:
 
   markdown-table@3.1.0: {}
 
-  mastra@1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
+  mastra@1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
     dependencies:
       '@babel/parser': 8.1.5
       '@babel/types': 8.1.5
       '@clack/prompts': 1.9.0
       '@expo/devcert': 1.2.2
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
-      '@mastra/deployer': 1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
+      '@mastra/deployer': 1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@mastra/loggers': 1.3.12(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))
       archiver: 8.0.0(bare-buffer@3.7.4)
       commander: 14.0.3
