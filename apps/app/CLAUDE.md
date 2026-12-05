@@ -54,6 +54,10 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
 - `src/lib/gate.ts`: the Verdict Gate on Hedera (`SinonVerdictRegistry`, `@sinon/ens` helpers). The
   account in `sinon:target` becomes its paying EVM address, and the registry is read live. A target
   that is not a Hedera account has no gate entry and shows a dash, never "safe".
+- `src/app/verdict/gate-demo.tsx`: "Try the gate", testnet only. Two buttons call
+  `POST /v1/demo/guarded-pay` (the backend holds the buyer key): Achilles-Seller should come back
+  blocked with its revert name and no tx, the verified seller paid with its tx. The page shows only
+  what the backend answered; amounts are not shown because the response does not carry them.
 - `src/app/fleet/` ("About Sinon"), in the landing page's HUD voice: a count strip, the line-up
   map (`army.ts`, same layout as the landing's army panel) with a dossier on the picked soldier,
   the scan steps, and `sinonai.eth` as a terminal reads it. ENS descriptions and records are read
