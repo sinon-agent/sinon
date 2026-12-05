@@ -37,3 +37,15 @@ Both read `HEDERA_NETWORK`, `HEDERA_ACCOUNT_ID` and `HEDERA_PRIVATE_KEY` (the op
 ## Hedera mainnet
 
 Created only after the testnet flow is proven (#8).
+
+## ENS (Sepolia)
+
+| What | Address |
+| --- | --- |
+| `sinonai.eth` owner (team wallet) | `0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E` |
+| Calchas (verdict signer, `sinon:*` keys only) | `0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` |
+| Resolver A (parent, team only) | [`0x1f90070faaC621fD7D2e35Af80A5125103016799`](https://sepolia.etherscan.io/address/0x1f90070faaC621fD7D2e35Af80A5125103016799) |
+| Resolver B (fleet and verdicts) | [`0x6Fc751129FB934E815F51741e4229D7F6a9AD3dF`](https://sepolia.etherscan.io/address/0x6Fc751129FB934E815F51741e4229D7F6a9AD3dF) |
+| User registry (`*.sinonai.eth`) | [`0x30e338cb4E93338205A57aB7A573D028D5fA5d9F`](https://sepolia.etherscan.io/address/0x30e338cb4E93338205A57aB7A573D028D5fA5d9F) |
+
+Source of truth for scripts: `packages/ens/deployments/sepolia.json`.
