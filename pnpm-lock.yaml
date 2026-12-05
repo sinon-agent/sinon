@@ -251,9 +251,18 @@ importers:
 
   packages/ens:
     dependencies:
+      '@ensdomains/ensjs':
+        specifier: 5.4.0
+        version: 5.4.0(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       '@sinon/shared':
         specifier: workspace:*
         version: link:../shared
+      viem:
+        specifier: ^2.58.10
+        version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.2.0
+        version: 4.6.7
     devDependencies:
       '@sinon/tsconfig':
         specifier: workspace:*
@@ -613,6 +622,30 @@ packages:
 
   '@emnapi/runtime@1.11.3':
     resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
+
+  '@ensdomains/address-encoder@2.0.1':
+    resolution: {integrity: sha512-7aXfYgUfc3odGY9N6A3wvVZhEtv3gAwNfLzUdXX2TSkkuXZyZnpzAjKSijStnt0yhjzKyVNL7guhUg1ZX54bQw==}
+
+  '@ensdomains/content-hash@3.2.0':
+    resolution: {integrity: sha512-xEdNeqVJ2TUbWAkvYfz9DKGPt5P1bLe/gshsokhezY7Dc21/p3lg4JCEboMrgbPFRmxRGrmCcpuYpn5R/e7fwQ==}
+    engines: {node: '>=18'}
+
+  '@ensdomains/ensjs-abi@5.0.6':
+    resolution: {integrity: sha512-h0G7KHKsgXjhS4CZfYZtnNU8s4gjyw9oEIMZ9rIw06z7S7L2B+WEOKUAUlNFxTHtv43L6lHj+HEG/ZGuNpcBDw==}
+    engines: {node: '>=22'}
+
+  '@ensdomains/ensjs@5.4.0':
+    resolution: {integrity: sha512-Zf74IeK/Ci8LaMHQ6yg1nPUU9B27HTZ9Uf5rhCu0DfM4Gt2/c1MEQukoGuX9CGkB/OGYvg6f/SYziJbaTrK4KA==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@ensdomains/dnsprovejs': ^0.5.4 || ^1.0.0
+      graphql: ^16.0.0 || ^17.0.0
+      viem: ^2.9.2
+    peerDependenciesMeta:
+      '@ensdomains/dnsprovejs':
+        optional: true
+      graphql:
+        optional: true
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1011,6 +1044,9 @@ packages:
   '@js-sdsl/ordered-map@4.4.2':
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
 
+  '@leichtgewicht/ip-codec@2.0.5':
+    resolution: {integrity: sha512-Vo+PSpZG2/fmgmiNzYK9qWRh8h/CHrwD0mo1h1DzL4yzHNSfWYujGTYsWGreD000gcgmZ7K4Ys6Tx9TxtsKdDw==}
+
   '@lukeed/csprng@1.1.0':
     resolution: {integrity: sha512-Z7C/xXCiGWsg0KuKsHTKJxbWhpI3Vs5GwLfOean7MGyVFGqdRgBbAjOCh6u4bbjPc/8MJ2pZmK/0DLdCbivLDA==}
     engines: {node: '>=8'}
@@ -1060,6 +1096,9 @@ packages:
         optional: true
       '@mastra/mcp-apps-components':
         optional: true
+
+  '@multiformats/sha3@4.0.0':
+    resolution: {integrity: sha512-y/tB2RWyeIhUToaUIYkwZUtGqfGIa3kaTvAMVekvxWJUYaD7YLa7L6O8QYaOblxxc1MMobGwh63kS1NhocRQPw==}
 
   '@next/env@16.5.0':
     resolution: {integrity: sha512-OjJ76ZNpTqioAHu8DI2MEx5J0hmHwaRHq/rN7KHb0HkjNiryFwvcQ+6hg3WrrFaIBrA7CyyeYm0Sbsy2FQw5uA==}
@@ -1955,6 +1994,10 @@ packages:
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
 
+  cborg@6.2.1:
+    resolution: {integrity: sha512-DwiF3Jd5RW6kJuTQMzQb/sdZD03utp15EcQNOMTvE/ZYCdDPzETsGOY5lj8imKxbsEuYvOzcMSiKLiT4C2/2Lw==}
+    hasBin: true
+
   ccount@2.0.1:
     resolution: {integrity: sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg==}
 
@@ -2084,6 +2127,10 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
+
+  dns-packet@5.6.1:
+    resolution: {integrity: sha512-l4gcSouhcgIKRvyy99RNVOgxXiicE+2jZoNmaNmZ6JXiGajBOJAesk1OBlJuM5k2c+eudGdLxDqXuPCKIj6kpw==}
+    engines: {node: '>=6'}
 
   dotenv@17.4.2:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
@@ -2348,6 +2395,9 @@ packages:
 
   js-base64@3.7.4:
     resolution: {integrity: sha512-wpM/wi20Tl+3ifTyi0RdDckS4YTD4Lf953mBRrpG8547T7hInHNPEj8+ck4gB8VDcGyeAWFK++Wb/fU1BeavKQ==}
+
+  js-sha3@0.9.3:
+    resolution: {integrity: sha512-BcJPCQeLg6WjEx3FE591wVAevlli8lxsxm9/FzV4HXkV49TmBH38Yvrpce6fjbADGMKFrBMGTqrVz3qPIZ88Gg==}
 
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
@@ -2626,6 +2676,12 @@ packages:
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
+
+  multiformats@13.4.2:
+    resolution: {integrity: sha512-eh6eHCrRi1+POZ3dA+Dq1C6jhP1GNtr9CRINMb67OKzqW9I5DUuZM/3jLPlzhgpGeiNUlEGEbkCYChXMCc/8DQ==}
+
+  multiformats@14.0.8:
+    resolution: {integrity: sha512-zIqvA0fi/y9lFJhC0IysGlXKMBB3CDDi2Ppp8NWiR85dwRhyl54rVK8ZtjfeNz/f1tdq+aZSFIF5aRGpDjZ6Bw==}
 
   nanoid@3.3.20:
     resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
@@ -3048,6 +3104,9 @@ packages:
   trough@2.2.0:
     resolution: {integrity: sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw==}
 
+  ts-pattern@5.9.2:
+    resolution: {integrity: sha512-qAf+7M7Jjk7uebZeIo9uEzyintfuRtgHdzM9dqxRKcMi2dt76Ec+FH2wW3bnU9TuGLkZIJLoLs7cCQnU7Tu8ig==}
+
   tslib@2.7.0:
     resolution: {integrity: sha512-gLXCKdN1/j47AiHiOkJN69hJmcbGTHI0ImLmbYLHykhgeN0jVGola9yVjFgzCUklsZQMW55o+dW7IXv3RCXDzA==}
 
@@ -3140,6 +3199,17 @@ packages:
 
   vfile@6.0.3:
     resolution: {integrity: sha512-KzIbH/9tXat2u30jf+smMwFCsno4wHVdNmzFyL+T/L3UGqqk6JKfVqOFOZEpZSHADH1k40ab6NUIXZq422ov3Q==}
+
+  viem@2.58.10:
+    resolution: {integrity: sha512-/jbUhu/aKTMT7E//ooGfW1UH2kcGgs42INvx1+HhsY4DHeGFiom/NU5rI/Fzl01GsMuLaMc/TflEX425AGxe4A==}
+    peerDependencies:
+      mppx: '>=0.17.0'
+      typescript: '>=5.0.4'
+    peerDependenciesMeta:
+      mppx:
+        optional: true
+      typescript:
+        optional: true
 
   viem@2.58.8:
     resolution: {integrity: sha512-kQBP9j2gkL1j+eCIV3qs+cfS2NvltlNX2BcJ2C1qKlCIjP6ibqvIlZSJN8OJ+CR8j/pJpUUoG97179upObcw3g==}
@@ -3517,6 +3587,31 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
+  '@ensdomains/address-encoder@2.0.1':
+    dependencies:
+      '@noble/curves': 1.9.7
+      '@noble/hashes': 1.8.0
+      '@scure/base': 1.2.6
+      cborg: 6.2.1
+
+  '@ensdomains/content-hash@3.2.0':
+    dependencies:
+      '@multiformats/sha3': 4.0.0
+      multiformats: 13.4.2
+
+  '@ensdomains/ensjs-abi@5.0.6': {}
+
+  '@ensdomains/ensjs@5.4.0(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
+    dependencies:
+      '@adraffy/ens-normalize': 1.10.1
+      '@ensdomains/address-encoder': 2.0.1
+      '@ensdomains/content-hash': 3.2.0
+      '@ensdomains/ensjs-abi': 5.0.6
+      cborg: 6.2.1
+      dns-packet: 5.6.1
+      ts-pattern: 5.9.2
+      viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
 
@@ -3805,6 +3900,8 @@ snapshots:
 
   '@js-sdsl/ordered-map@4.4.2': {}
 
+  '@leichtgewicht/ip-codec@2.0.5': {}
+
   '@lukeed/csprng@1.1.0': {}
 
   '@lukeed/uuid@2.0.1':
@@ -3923,6 +4020,11 @@ snapshots:
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
       hono: 4.13.23
       zod: 4.6.7
+
+  '@multiformats/sha3@4.0.0':
+    dependencies:
+      js-sha3: 0.9.3
+      multiformats: 14.0.8
 
   '@next/env@16.5.0': {}
 
@@ -4601,6 +4703,8 @@ snapshots:
 
   caniuse-lite@1.0.30001829: {}
 
+  cborg@6.2.1: {}
+
   ccount@2.0.1: {}
 
   character-entities@2.0.2: {}
@@ -4702,6 +4806,10 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
+
+  dns-packet@5.6.1:
+    dependencies:
+      '@leichtgewicht/ip-codec': 2.0.5
 
   dotenv@17.4.2: {}
 
@@ -4941,6 +5049,10 @@ snapshots:
     dependencies:
       ws: 8.21.0
 
+  isows@1.0.7(ws@8.23.1):
+    dependencies:
+      ws: 8.23.1
+
   jiti@2.7.0: {}
 
   jose@5.10.0: {}
@@ -4952,6 +5064,8 @@ snapshots:
   jpeg-js@0.4.4: {}
 
   js-base64@3.7.4: {}
+
+  js-sha3@0.9.3: {}
 
   js-tokens@10.0.2: {}
 
@@ -5411,6 +5525,10 @@ snapshots:
       ufo: 1.6.4
 
   ms@2.1.3: {}
+
+  multiformats@13.4.2: {}
+
+  multiformats@14.0.8: {}
 
   nanoid@3.3.20: {}
 
@@ -5933,6 +6051,8 @@ snapshots:
 
   trough@2.2.0: {}
 
+  ts-pattern@5.9.2: {}
+
   tslib@2.7.0: {}
 
   tslib@2.9.1: {}
@@ -6027,6 +6147,23 @@ snapshots:
     dependencies:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
+
+  viem@2.58.10(typescript@5.9.3)(zod@4.6.7):
+    dependencies:
+      '@noble/curves': 1.9.1
+      '@noble/hashes': 1.8.0
+      '@scure/bip32': 1.7.0
+      '@scure/bip39': 1.6.0
+      abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
+      isows: 1.0.7(ws@8.23.1)
+      ox: 0.14.67(typescript@5.9.3)(zod@4.6.7)
+      ws: 8.23.1
+    optionalDependencies:
+      typescript: 5.9.3
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
+      - zod
 
   viem@2.58.8(typescript@5.9.3)(zod@4.6.7):
     dependencies:

@@ -2,7 +2,7 @@
 
 Every account is ECDSA secp256k1 with an EVM alias (its `evm_address` is not the long-zero form),
 and has unlimited automatic token associations, so USDC arrives without a separate association.
-Private keys live only in gitignored env files (`contracts/.env`, `.env.accounts`) and are shared
+Private keys live only in gitignored env files (`contracts/.env`) and are shared
 between teammates out of band, never in the repo, an issue or a chat log.
 
 ## Hedera testnet
@@ -29,7 +29,7 @@ Revenue from Helen and Achilles is ours, so it never counts as revenue in the le
 
 ```sh
 pnpm --filter @sinon/hedera topics:create
-pnpm --filter @sinon/hedera accounts:create ../../.env.accounts helen achilles_seller achilles_buyer canary
+pnpm --filter @sinon/hedera accounts:create ../../contracts/.env helen achilles_seller achilles_buyer canary
 ```
 
 Both read `HEDERA_NETWORK`, `HEDERA_ACCOUNT_ID` and `HEDERA_PRIVATE_KEY` (the operator).
@@ -37,3 +37,15 @@ Both read `HEDERA_NETWORK`, `HEDERA_ACCOUNT_ID` and `HEDERA_PRIVATE_KEY` (the op
 ## Hedera mainnet
 
 Created only after the testnet flow is proven (#8).
+
+## ENS (Sepolia)
+
+| What | Address |
+| --- | --- |
+| `sinonai.eth` owner (team wallet) | `0x56A2950ddE6B1040d1DCC4b4C4Fc314Bd56eFB0E` |
+| Calchas (verdict signer, `sinon:*` keys only) | `0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` |
+| Resolver A (parent, team only) | [`0x1f90070faaC621fD7D2e35Af80A5125103016799`](https://sepolia.etherscan.io/address/0x1f90070faaC621fD7D2e35Af80A5125103016799) |
+| Resolver B (fleet and verdicts) | [`0x6Fc751129FB934E815F51741e4229D7F6a9AD3dF`](https://sepolia.etherscan.io/address/0x6Fc751129FB934E815F51741e4229D7F6a9AD3dF) |
+| User registry (`*.sinonai.eth`) | [`0x30e338cb4E93338205A57aB7A573D028D5fA5d9F`](https://sepolia.etherscan.io/address/0x30e338cb4E93338205A57aB7A573D028D5fA5d9F) |
+
+Source of truth for scripts: `packages/ens/deployments/sepolia.json`.
