@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { DASH, Ext, short } from "@/components/ui";
+import { EVM_ADDRESS, EVM_WALLETS, eth, explorer, readEvmBalance } from "@/lib/evm-wallets";
 import {
   BOOKS,
-  type HederaBalance,
   type Lane,
   type Ledger,
   type LedgerLine,
@@ -329,30 +329,58 @@ function PerScan({ totals }: { totals: Totals }) {
   );
 }
 
+type Balance = { gas: string; usdc: string | null; zero: boolean };
+
+/** One row per wallet: Hedera accounts from the Mirror Node, EVM wallets from their chain. */
 function Wallets({ lane }: { lane: Lane }) {
   const books = BOOKS[lane];
-  const [read, setRead] = useState<Record<string, Read<HederaBalance>>>({});
+  const evm = EVM_WALLETS[lane];
+  const [read, setRead] = useState<Record<string, Read<Balance>>>({});
   const [nonce, setNonce] = useState(0);
 
   useEffect(() => {
     void nonce;
     let alive = true;
-    const accounts = BOOKS[lane].wallets.flatMap((w) => (w.account ? [w.account] : []));
-    setRead(Object.fromEntries(accounts.map((a) => [a, { phase: "reading" }])));
-    for (const a of accounts)
-      readBalance(lane, a).then(
-        (value) => alive && setRead((r) => ({ ...r, [a]: { phase: "done", value } })),
-        (e) => alive && setRead((r) => ({ ...r, [a]: { phase: "error", message: message(e) } })),
+    const jobs: [string, () => Promise<Balance>][] = [];
+    for (const w of BOOKS[lane].wallets) {
+      const account = w.account;
+      if (!account) continue;
+      jobs.push([
+        w.role,
+        async () => {
+          const b = await readBalance(lane, account);
+          return {
+            gas: `${units(b.hbar.toString(), "0.0.0")} HBAR`,
+            usdc: b.usdc === null ? null : units(b.usdc.toString(), BOOKS[lane].usdc),
+            zero: b.hbar === 0n && !b.usdc,
+          };
+        },
+      ]);
+    }
+    for (const w of EVM_WALLETS[lane])
+      jobs.push([
+        `${w.role}@${w.chain.id}`,
+        async () => {
+          const b = await readEvmBalance(w);
+          return {
+            gas: `${eth(b.eth)} ETH`,
+            usdc: b.usdc === null ? null : units(b.usdc.toString(), "usdc"),
+            zero: b.eth === 0n && !b.usdc,
+          };
+        },
+      ]);
+    setRead(Object.fromEntries(jobs.map(([k]) => [k, { phase: "reading" }])));
+    for (const [k, job] of jobs)
+      job().then(
+        (value) => alive && setRead((r) => ({ ...r, [k]: { phase: "done", value } })),
+        (e) => alive && setRead((r) => ({ ...r, [k]: { phase: "error", message: message(e) } })),
       );
     return () => {
       alive = false;
     };
   }, [lane, nonce]);
 
-  const evmNote =
-    lane === "testnet"
-      ? "Testnet runs on the dev model setting; no Base wallet is used."
-      : "Address not published in docs/accounts.md yet.";
+  const retry = () => setNonce((n) => n + 1);
 
   return (
     <section className="box" aria-label="Wallets">
@@ -366,76 +394,88 @@ function Wallets({ lane }: { lane: Lane }) {
             <tr>
               <th>Wallet</th>
               <th>Account</th>
-              <th>HBAR</th>
+              <th>Gas</th>
               <th>USDC</th>
             </tr>
           </thead>
           <tbody>
-            {books.wallets.map((w) => {
-              const r = w.account ? read[w.account] : undefined;
-              return (
-                <tr key={w.role}>
-                  <th scope="row">{w.role} · Hedera</th>
-                  <td>
-                    {w.account ? (
-                      <Ext href={`https://hashscan.io/${lane}/account/${w.account}`}>
-                        {w.account}
-                      </Ext>
-                    ) : (
-                      <span className="is-muted">{w.note ?? DASH}</span>
-                    )}
-                  </td>
-                  {r?.phase === "done" ? (
-                    <>
-                      <td>{units(r.value.hbar.toString(), "0.0.0")}</td>
-                      <td>
-                        {r.value.usdc === null ? (
-                          <span className="is-muted">not held</span>
-                        ) : (
-                          units(r.value.usdc.toString(), books.usdc)
-                        )}
-                      </td>
-                    </>
-                  ) : r?.phase === "error" ? (
-                    <td colSpan={2}>
-                      <span className="c-fail">Unread</span>{" "}
-                      <button
-                        className="tr__retry"
-                        type="button"
-                        onClick={() => setNonce((n) => n + 1)}
-                      >
-                        Retry
-                      </button>
-                    </td>
-                  ) : (
-                    <>
-                      <td className="is-muted">{r ? "…" : DASH}</td>
-                      <td className="is-muted">{r ? "…" : DASH}</td>
-                    </>
-                  )}
-                </tr>
-              );
-            })}
-            <tr>
-              <th scope="row">Inference Wallet · Base</th>
-              <td>
-                <span className="is-muted">{evmNote}</span>
-              </td>
-              <td className="is-muted">{DASH}</td>
-              <td className="is-muted">{DASH}</td>
-            </tr>
-            <tr>
-              <th scope="row">Bridge gas · Arbitrum</th>
-              <td>
-                <span className="is-muted">{evmNote}</span>
-              </td>
-              <td className="is-muted">{DASH}</td>
-              <td className="is-muted">{DASH}</td>
-            </tr>
+            {books.wallets.map((w) => (
+              <WalletRow
+                key={w.role}
+                name={`${w.role} · Hedera`}
+                account={
+                  w.account ? (
+                    <Ext href={`https://hashscan.io/${lane}/account/${w.account}`}>{w.account}</Ext>
+                  ) : null
+                }
+                note={w.note}
+                read={w.account ? read[w.role] : undefined}
+                onRetry={retry}
+              />
+            ))}
+            {evm.map((w) => (
+              <WalletRow
+                key={`${w.role}@${w.chain.id}`}
+                name={`${w.role} · ${w.chain.name}`}
+                account={<Ext href={explorer(w)}>{short(EVM_ADDRESS, 4)}</Ext>}
+                note={w.empty}
+                read={read[`${w.role}@${w.chain.id}`]}
+                onRetry={retry}
+                noteWhenZero
+              />
+            ))}
           </tbody>
         </table>
       </div>
     </section>
+  );
+}
+
+function WalletRow({
+  name,
+  account,
+  note,
+  read,
+  onRetry,
+  noteWhenZero,
+}: {
+  name: string;
+  account: ReactNode;
+  note?: string;
+  read: Read<Balance> | undefined;
+  onRetry: () => void;
+  /** The note explains an empty balance rather than a missing account. */
+  noteWhenZero?: boolean;
+}) {
+  const showNote =
+    note && (!account || (noteWhenZero && read?.phase === "done" && read.value.zero));
+  return (
+    <tr>
+      <th scope="row">{name}</th>
+      <td>
+        {account}
+        {showNote && <span className={account ? "line is-muted" : "is-muted"}>{note}</span>}
+        {!account && !note && DASH}
+      </td>
+      {read?.phase === "done" ? (
+        <>
+          <td>{read.value.gas}</td>
+          <td>{read.value.usdc ?? <span className="is-muted">not held</span>}</td>
+        </>
+      ) : read?.phase === "error" ? (
+        <td colSpan={2}>
+          <span className="c-fail">{DASH} Unread</span>{" "}
+          <button className="tr__retry" type="button" onClick={onRetry}>
+            Retry
+          </button>
+        </td>
+      ) : (
+        <>
+          <td className="is-muted">{read ? "…" : DASH}</td>
+          <td className="is-muted">{read ? "…" : DASH}</td>
+        </>
+      )}
+    </tr>
   );
 }
 
