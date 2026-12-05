@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { ScanEvent } from "@sinon/shared";
+import { replayRunner } from "./replay-runner.ts";
+import type { RunContext } from "./routes.ts";
+import type { Scan } from "./store.ts";
+
+type Emitted = Omit<ScanEvent, "scanId" | "ts">;
+
+function vulnerableTarget() {
+  const accepts = [
+    {
+      scheme: "exact",
+      network: "hedera:testnet",
+      asset: "0.0.0",
+      amount: "10000000",
+      payTo: "0.0.11740245",
+      maxTimeoutSeconds: 120,
+      extra: {},
+    },
+  ];
+  return (async (_input: Request | string | URL, init?: RequestInit) => {
+    const hasProof = Boolean(
+      (init?.headers as Record<string, string> | undefined)?.["payment-signature"],
+    );
+    if (!hasProof) return new Response(JSON.stringify({ accepts }), { status: 402 });
+    return new Response(JSON.stringify({ dataset: "ok" }), { status: 200 });
+  }) as unknown as typeof fetch;
+}
+
+test("the runner emits the live steps and returns Calchas's proven verdict", async () => {
+  const events: Emitted[] = [];
+  const ctx: RunContext = { emit: async (e) => void events.push(e) };
+  const scan = { target: { endpoint: "http://target.test/api/data" } } as unknown as Scan;
+
+  const runner = replayRunner({
+    network: "hedera:testnet",
+    assets: ["0.0.0"],
+    replays: 2,
+    fetch: vulnerableTarget(),
+    pay: async () => ({ header: "PROOF" }),
+    readSettlements: async () => ({ settlements: 1, txIds: ["0.0.1-1700000000-000000001"] }),
+  });
+
+  const result = await runner(scan, ctx);
+
+  assert.equal(result.verdict, "fail");
+  assert.deepEqual(result.findings, ["patroclus"]);
+  assert.ok(result.report, "report carries the Patroclus and Calchas detail");
+
+  assert.deepEqual(
+    events.map((e) => `${e.agent}:${e.step}:${e.status}`),
+    [
+      "patroclus:replay:running",
+      "patroclus:replay:done",
+      "patroclus:race:done",
+      "calchas:verdict:running",
+      "calchas:verdict:done",
+    ],
+  );
+  const verdictDone = events.at(-1);
+  assert.match(verdictDone?.evidence?.explorerUrl ?? "", /hashscan\.io\/testnet\/transaction\//);
+  assert.equal(verdictDone?.evidence?.responses, 6);
+});
