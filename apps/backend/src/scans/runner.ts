@@ -1,7 +1,8 @@
+import type { Published } from "@sinon/ens/node";
 import type { HederaNetwork } from "@sinon/hedera";
 import { createHederaPayer } from "../modules/hedera-payer.ts";
 import { replayRunner } from "./replay-runner.ts";
-import type { RunResult, ScanRunner } from "./routes.ts";
+import type { RunContext, RunResult, ScanRunner } from "./routes.ts";
 import type { Scan } from "./store.ts";
 
 export interface RunnerConfig {
@@ -19,8 +20,12 @@ export interface RunnerConfig {
   fetch?: typeof fetch;
 }
 
-/** Called after Calchas reaches a verdict. Its failures are logged, never fatal to the scan. */
-export type VerdictPublisher = (scan: Scan, result: RunResult) => Promise<void>;
+/**
+ * Called after Calchas reaches a verdict: writes the report hash to HCS and the verdict to ENS and
+ * the Hedera gate. Returns what was published (for the live-run evidence) or null when there is
+ * nothing to publish. Its failures are logged, never fatal to the scan.
+ */
+export type VerdictPublisher = (scan: Scan, result: RunResult) => Promise<Published | null>;
 
 /**
  * The live scan runner: Patroclus buys once from the target and replays the proof, Calchas reads
@@ -60,13 +65,41 @@ export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): Sca
   });
 
   if (!publish) return inner;
+  return withPublish(inner, publish);
+}
+
+/**
+ * Wraps a runner so that after Calchas decides, the verdict is published to HCS, ENS and the Hedera
+ * gate, with a `publish` live-run event around it. A publish failure is logged and emitted as a
+ * failed step, never thrown: the scan still returns its verdict.
+ */
+export function withPublish(inner: ScanRunner, publish: VerdictPublisher): ScanRunner {
   return async (scan, ctx) => {
     const result = await inner(scan, ctx);
+    await emitPublish(ctx, { agent: "calchas", step: "publish", status: "running" });
     try {
-      await publish(scan, result);
+      const published = await publish(scan, result);
+      await emitPublish(ctx, {
+        agent: "calchas",
+        step: "publish",
+        status: "done",
+        ...(published?.hcsExplorerUrl
+          ? { evidence: { explorerUrl: published.hcsExplorerUrl } }
+          : {}),
+      });
     } catch (err) {
       console.error(`verdict publish failed for scan ${scan.id}`, err);
+      await emitPublish(ctx, { agent: "calchas", step: "publish", status: "failed" });
     }
     return result;
   };
+}
+
+/** Publish events are a live-run nicety; a failure to emit one never breaks the scan. */
+async function emitPublish(ctx: RunContext, event: Parameters<RunContext["emit"]>[0]) {
+  try {
+    await ctx.emit(event);
+  } catch (err) {
+    console.error("failed to emit publish event", err);
+  }
 }

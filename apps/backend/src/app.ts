@@ -8,7 +8,9 @@ import {
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { LedgerTotals } from "./ledger/summary.ts";
+import { type GuardedPayDeps, guardedPayRoutes } from "./scans/guarded-pay.ts";
 import { type ScanDeps, scanRoutes } from "./scans/routes.ts";
+import { type VerdictDeps, verdictRoutes } from "./scans/verdict.ts";
 
 export interface AppDeps {
   network: string;
@@ -20,6 +22,10 @@ export interface AppDeps {
   allowedOrigins?: string[];
   /** Scan API (quote, consent, scans, SSE, rescan). Off when absent. */
   scans?: ScanDeps;
+  /** Verdict reads (ENS + Hedera gate) at GET /v1/verdict/:name. Off when absent. */
+  verdict?: VerdictDeps;
+  /** Demo guarded payment at POST /v1/demo/guarded-pay. Off when absent. */
+  guardedPay?: GuardedPayDeps;
 }
 
 export function createApp(deps: AppDeps) {
@@ -83,6 +89,8 @@ export function createApp(deps: AppDeps) {
   });
 
   if (deps.scans) app.route("/", scanRoutes(deps.scans));
+  if (deps.verdict) app.route("/", verdictRoutes(deps.verdict));
+  if (deps.guardedPay) app.route("/", guardedPayRoutes(deps.guardedPay));
 
   return app;
 }

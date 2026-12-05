@@ -595,8 +595,9 @@ Ditandatangani kunci akun agent target. Hash dicatat ke `sinon-consents`.
 | `GET /v1/scans/:id` | Gratis (butuh id) | Status + laporan |
 | `GET /v1/scans/:id/events` | Gratis | SSE live run |
 | `POST /v1/scans/:id/rescan` | Sesuai aturan rescan | Ulang dengan consent yang masih berlaku |
-| `GET /v1/verdict/:name` | Gratis | Baca vonis ENS live |
+| `GET /v1/verdict/:name` | Gratis | Baca vonis ENS live + status gate Hedera (`isSafe`, status, expiry) dari `SinonVerdictRegistry` |
 | `GET /v1/ledger` | Gratis | Ledger dari Mirror Node untuk Treasury |
+| `POST /v1/demo/guarded-pay` | Gratis (testnet) | Demo gate: buyer bayar lewat `SinonGuardedWallet`, target tak terverifikasi ditolak (`TargetNotVerified`), terverifikasi lolos |
 
 ### 11.3 MCP tools
 

@@ -2,6 +2,7 @@ import { serve } from "@hono/node-server";
 import { createClient, isHederaNetwork, writeLedger } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
 import { createSeller } from "@sinon/x402";
+import type { Address } from "viem";
 import { fetchWellKnown, mirrorAccountKey } from "./ajax/consent.ts";
 import { createRateLimit } from "./ajax/rate-limit.ts";
 import { createApp } from "./app.ts";
@@ -10,9 +11,11 @@ import { x402Gate } from "./payments/x402-gate.ts";
 import { AGENT_LIMITS, PROBE_PROMPTS } from "./router/agents.ts";
 import { evmPayer } from "./router/evm-payer.ts";
 import { createModelRouter } from "./router/model-router.ts";
+import { createGuardedPayer, type TargetName } from "./scans/guarded-pay.ts";
 import { createVerdictPublisher } from "./scans/publish-verdict.ts";
 import { createRunner } from "./scans/runner.ts";
 import { eventHub, memoryStore } from "./scans/store.ts";
+import { createEnsReader, createGateReader } from "./scans/verdict.ts";
 
 if (!isHederaNetwork(config.hederaNetwork))
   throw new Error(`unsupported HEDERA_NETWORK ${config.hederaNetwork}`);
@@ -85,10 +88,46 @@ const runner = createRunner(
   publish,
 );
 
+/** Verdict reads: the ENS verdict from Sepolia (when an RPC is set) plus the live Hedera gate. */
+const gateReader = createGateReader(network);
+const ensReader = createEnsReader(config.publish.ethRpcUrl);
+
+/** The guarded-pay demo. Off without the Achilles-Buyer spender key; then the endpoint answers 503. */
+const guardedPayer = createGuardedPayer({
+  network,
+  buyerPrivateKey: config.demo.achillesBuyerPrivateKey,
+  walletAddress: config.demo.guardedWallet,
+  tokenAddress: config.demo.tokenAddress,
+  amount: config.demo.amount,
+  evmRpcUrl: config.demo.evmRpcUrl,
+});
+const guardedTargets: Partial<Record<TargetName, Address>> = {};
+if (config.demo.achillesSeller)
+  guardedTargets["achilles-seller"] = config.demo.achillesSeller as Address;
+if (config.demo.verifiedSeller) guardedTargets.verified = config.demo.verifiedSeller as Address;
+/** The hard hourly cap across all callers, keyed by a constant so every call shares one budget. */
+const guardedPayGlobal = createRateLimit({
+  limit: config.demo.maxPerHour,
+  windowMs: 60 * 60 * 1000,
+});
+
 const app = createApp({
   network,
   ledgerTopicId: config.ledgerTopicId,
   allowedOrigins: config.allowedOrigins,
+  verdict: {
+    gate: gateReader ? gateReader.read : null,
+    ...(gateReader ? { registryUrl: gateReader.registryUrl } : {}),
+    ...(ensReader ? { ens: ensReader } : {}),
+  },
+  guardedPay: {
+    network,
+    targets: guardedTargets,
+    ...(guardedPayer ? { pay: guardedPayer } : {}),
+    rateLimit: createRateLimit({ limit: config.rateLimitPerHour, windowMs: 60 * 60 * 1000 }),
+    globalLimit: () => guardedPayGlobal("guarded-pay"),
+    trustProxy: config.demo.trustProxy,
+  },
   scans: {
     store,
     hub: eventHub(store),

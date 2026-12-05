@@ -50,6 +50,30 @@ export const config = {
     ensVerdictResolver: process.env.ENS_VERDICT_RESOLVER,
     ensTeamOwner: process.env.ENS_TEAM_OWNER,
   },
+  /**
+   * Hedera gate demo (D13): a buyer agent pays through SinonGuardedWallet so the console can show
+   * a blocked payment (unverified target) against an allowed one. Testnet only. Off without the
+   * Achilles-Buyer spender key; the registry and wallet addresses are constants in @sinon/ens.
+   */
+  demo: {
+    achillesBuyerPrivateKey: process.env.ACHILLES_BUYER_PRIVATE_KEY,
+    achillesBuyerAccountId: process.env.ACHILLES_BUYER_ACCOUNT_ID,
+    /** The vulnerable seller the registry marks unsafe; the blocked case. Defaults to the testnet
+     * Achilles-Seller EVM address (docs/accounts.md). */
+    achillesSeller:
+      process.env.ACHILLES_SELLER_ADDRESS ?? "0xca5f37b0957520461a59c3d54b615cf9de7addae",
+    /** A seller the registry marks as a valid pass; the allowed case. */
+    verifiedSeller: process.env.VERIFIED_SELLER_ADDRESS,
+    /** A hard hourly cap across all callers so the wallet cannot be drained before the demo. */
+    maxPerHour: Number(process.env.GUARDED_PAY_MAX_PER_HOUR ?? 8),
+    /** Trust `x-forwarded-for` for the caller's address; only true behind a proxy we own. */
+    trustProxy: process.env.TRUST_PROXY === "true",
+    /** Optional overrides; each falls back to the gate constant or USDC default. */
+    guardedWallet: process.env.GUARDED_WALLET_ADDRESS,
+    tokenAddress: process.env.DEMO_TOKEN_ADDRESS,
+    amount: process.env.DEMO_PAY_AMOUNT,
+    evmRpcUrl: process.env.HEDERA_EVM_RPC_URL,
+  },
   inference: {
     baseUrls: [
       process.env.INFERENCE_BASE_URL ?? "https://agent402.tools/v1/metered",
