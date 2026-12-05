@@ -7,6 +7,15 @@ export {
   sinonRegistrationFile,
   toDataUri,
 } from "./erc8004.ts";
+export {
+  type EvolutionAction,
+  type EvolutionPolicy,
+  evolve,
+  FLEET,
+  type FleetMember,
+  type VariantScore,
+  variantNumber,
+} from "./fleet.ts";
 export { base58, createAid, type Hcs14AgentData, sinonAgentData } from "./hcs14.ts";
 export {
   type AccountProof,
@@ -19,6 +28,7 @@ export {
   verifyAccountProof,
 } from "./identity.ts";
 export { ensPublicClient, readEnsData, readVerdict, readVerdictTexts } from "./read.ts";
+export { createSubname, multicall, SUBNAME_OWNER_ROLES, subnameExists } from "./registry.ts";
 export {
   effectiveStatus,
   textsToVerdict,
