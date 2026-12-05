@@ -12,11 +12,14 @@
     "test": "node --test --experimental-strip-types 'src/**/*.test.ts'",
     "topics:create": "node --experimental-strip-types scripts/create-topics.ts",
     "test:integration": "HEDERA_IT=1 node --test --experimental-strip-types src/ledger.integration.test.ts",
-    "accounts:create": "node --experimental-strip-types scripts/create-accounts.ts"
+    "accounts:create": "node --experimental-strip-types scripts/create-accounts.ts",
+    "rebalance": "node --experimental-strip-types scripts/rebalance.ts"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
-    "@sinon/shared": "workspace:*"
+    "@sinon/shared": "workspace:*",
+    "viem": "2.58.10",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@sinon/tsconfig": "workspace:*",
