@@ -5,6 +5,7 @@ export {
   decodeEntry,
   encodeEntry,
   MAX_ENTRY_BYTES,
+  submitJson,
   type WrittenEntry,
   writeLedger,
 } from "./ledger.ts";
