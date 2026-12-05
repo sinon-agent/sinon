@@ -9,9 +9,12 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'",
+    "topics:create": "node --experimental-strip-types scripts/create-topics.ts",
+    "test:integration": "HEDERA_IT=1 node --test --experimental-strip-types src/ledger.integration.test.ts"
   },
   "dependencies": {
+    "@hiero-ledger/sdk": "2.91.0",
     "@sinon/shared": "workspace:*"
   },
   "devDependencies": {
