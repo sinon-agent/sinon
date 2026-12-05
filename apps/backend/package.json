@@ -1,0 +1,27 @@
+{
+  "name": "@sinon/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API: consent (Ajax), x402 seller, scans + SSE, MCP server, ledger, pricing (Palamedes), verdicts (Calchas), paid model router",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.0",
+    "@sinon/ens": "workspace:*",
+    "@sinon/hedera": "workspace:*",
+    "@sinon/shared": "workspace:*",
+    "@sinon/x402": "workspace:*",
+    "hono": "^4.10.0"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3"
+  }
+}

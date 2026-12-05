@@ -1,0 +1,4 @@
+{
+  "extends": "@sinon/tsconfig/node.json",
+  "include": ["src"]
+}
