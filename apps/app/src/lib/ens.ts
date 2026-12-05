@@ -2,6 +2,18 @@
 // the Hedera Mirror Node) at the moment of the read; nothing here is a stored copy.
 
 import {
+  ENS_V2,
+  effectiveStatus,
+  FLEET,
+  type FleetMember,
+  PARENT_NAME,
+  readEnsData,
+  textsToVerdict,
+  VERDICT_KEYS,
+  type Verdict,
+  type VerdictKey,
+} from "@sinon/ens";
+import {
   type Address,
   bytesToBigInt,
   bytesToHex,
@@ -14,18 +26,6 @@ import {
 } from "viem";
 import { sepolia } from "viem/chains";
 import { normalize } from "viem/ens";
-import {
-  ENS_V2,
-  effectiveStatus,
-  FLEET,
-  type FleetMember,
-  PARENT_NAME,
-  readEnsData,
-  textsToVerdict,
-  VERDICT_KEYS,
-  type Verdict,
-  type VerdictKey,
-} from "./sinon-ens";
 
 const UR = ENS_V2.sepolia.universalResolver;
 

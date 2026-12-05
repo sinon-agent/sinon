@@ -19,8 +19,8 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   `<a>` and `<img>` paths need the `/app` prefix; `Link`, `redirect` and the router add it.
 - `src/lib/ens.ts`: every ENS read (viem, Sepolia, through the Universal Resolver in `@sinon/ens`).
   Public RPCs that allow browser CORS are tried in order; `NEXT_PUBLIC_SEPOLIA_RPC_URL` goes first.
-- `src/lib/sinon-ens.ts`: the browser-safe modules of `@sinon/ens`, imported one by one. The
-  package index also exports the verdict publisher, which pulls in Node-only Hedera code.
+- Import `@sinon/ens` only (the browser entry). Never `@sinon/ens/node`: it pulls in Node-only
+  Hedera code that breaks the dev server and bloats the bundle.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
   verdict link shareable. It shows the check and its answer only.
 - `src/app/fleet/` ("About Sinon"), in the landing page's HUD voice: a count strip, the line-up
