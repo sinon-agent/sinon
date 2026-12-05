@@ -7,8 +7,8 @@ Dark, data-dense security console with a live network graph (Sinon, its agents, 
 chains as nodes; attacks and money as edges) driven by the SSE stream (`ScanEvent` in
 `@sinon/shared`).
 
-Pages: new scan (connect wallet, target, recon + quote, consent, pay), live run, report (with
-Rescan), verdict (`<name>.sinonai.eth` resolved live, no hardcoded values), fleet, treasury (from
+Pages: scan (connect wallet, target, recon + quote, consent, pay, then the live run and report
+with Rescan, all on one page), verdict (`<name>.sinonai.eth` resolved live, no hardcoded values), fleet, treasury (from
 the HCS ledger).
 
 Layout changes animate smoothly and respect `prefers-reduced-motion`.
@@ -21,10 +21,13 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   Public RPCs that allow browser CORS are tried in order; `NEXT_PUBLIC_SEPOLIA_RPC_URL` goes first.
 - Import `@sinon/ens` only (the browser entry). Never `@sinon/ens/node`: it pulls in Node-only
   Hedera code that breaks the dev server and bloats the bundle.
-- `src/app/scan/`: new scan, the page the console opens on. Four steps, each waits for the one
-  before: connect the wallet, recon and quote (free), consent (the `.well-known/sinon.json` token,
-  then the consent signed by the account key), pay and start. Changing anything upstream clears
-  what was signed.
+- `src/app/scan/`: the page the console opens on. A strip of five stages, one on show at a time
+  across the full width: connect the wallet, recon and quote (free), consent (the
+  `.well-known/sinon.json` token, then the consent signed by the account key), pay, and the live
+  run. Each step waits for the one before; changing anything upstream clears what was signed. Paying
+  puts `?id=<scanId>` in the URL, which opens the live run in place; a finished stage can be opened
+  again from the strip. No side-by-side columns here: the owner chose one stage at a time so no
+  panel runs on longer than its neighbour.
 - `src/lib/wallet.ts`: HashPack over WalletConnect (`@hashgraph/hedera-wallet-connect`, imported
   from its `dist/lib/dapp` and `dist/lib/shared` so the Reown AppKit adapter stays out), loaded only
   on the scan page. It signs the consent message and the x402 payment: a USDC transfer frozen for
@@ -34,8 +37,11 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   (ENSIP-28). Unread record or unknown recipient: refuse, never pay.
 - `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
   is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
-- `src/app/run/`: live run and report, `?id=<scanId>` (the scan page links to it after payment).
-  `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
+- `src/app/run/`: the live run (`RunPane`), shown as stage 05 of the scan page; `/run?id=` only
+  forwards to `/scan?id=`. A bento: the figures across the top (verdict, answers to one payment
+  with one mark per answer, paid, time), the radar graph (the About page's line-up) over the
+  timeline beside the report, the scan record across the bottom; side-by-side panels end on one
+  line. `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
   past events, so they are kept once each. The graph and timeline come only from events. The report
   reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
   the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
@@ -65,10 +71,12 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   the scan steps, and `sinonai.eth` as a terminal reads it. ENS descriptions and records are read
   live; only the four internal soldiers (no ENS name) carry fixed roles. Kept off the verdict page
   so readers never mistake Sinon's agents for what they check.
-- Every page is one centred column (880px).
-- `src/components/header.tsx`: the landing page's header, ported (prompt, `// LINKS` with a pip),
-  fixed across the top: no capsule on scroll and no button on the right, by the owner's choice.
-  Pages scroll inside `.scroller` under it, so the scrollbar starts below the header.
+- Every page uses the full width beside the sidebar, so their edges line up.
+- `src/components/sidebar.tsx`: the frame. A bar across the top with the prompt and what the
+  console talks to (network, backend `/health` every 30 s, the wallet from `lib/session.ts`), and a
+  sidebar with the pages as `// LINKS` and a red bar beside the current one. Pages scroll as one
+  inside `.scroller` (no column scrolls on its own, by the owner's choice); under 860px the links
+  become a row under the bar.
 
 ## Verdict page rules
 
