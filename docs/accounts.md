@@ -24,6 +24,7 @@ Revenue from Helen and Achilles is ours, so it never counts as revenue in the le
 | `sinon-ledger` | [0.0.11740219](https://hashscan.io/testnet/topic/0.0.11740219) |
 | `sinon-reports` | [0.0.11740220](https://hashscan.io/testnet/topic/0.0.11740220) |
 | `sinon-consents` | [0.0.11740221](https://hashscan.io/testnet/topic/0.0.11740221) |
+| `sinon-agent-registry` (public agent card) | [0.0.11745891](https://hashscan.io/testnet/topic/0.0.11745891) |
 
 ## Recreate
 
