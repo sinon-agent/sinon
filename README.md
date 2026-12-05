@@ -52,8 +52,13 @@ curl -s "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11740219/messag
 | Discoverable from Hedera alone: agent card (endpoints, payment, UAID, ENS, ERC-8004, topics) on a public HCS registry topic | [topic 0.0.11745891](https://hashscan.io/testnet/topic/0.0.11745891) | ✅ testnet |
 | HCS-14 universal agent id | `uaid:aid:8WwiYBjSAgdXgYEHraqj8Ebh6je5TdHKE7WdkNsrmXJTstPhRmn8HXEfWhX2myqa9J;uid=0;registry=erc-8004;nativeId=eip155:11155111:0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` | ✅ |
 | Status history on HCS | [topic 0.0.11740987](https://hashscan.io/testnet/topic/0.0.11740987) | ✅ testnet |
+| Paid scan through the backend: consent, x402 payment, Patroclus buys once and replays, Calchas reads the Mirror Node ("1 settlement, 7 responses") | [scan payment](https://hashscan.io/testnet/transaction/0.0.7162784-1796489957-675701338), [settlement](https://hashscan.io/testnet/transaction/0.0.7162784-1796489961-151641277) | ✅ testnet, own test buyer (not counted as revenue) |
+| Free rescan of a finished scan, shown on the live run page | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784-1796493536-406716687) | ✅ testnet |
+| Verdict Gate through the backend (`POST /v1/demo/guarded-pay`): Achilles blocked with `TargetNotVerified`, the verified seller paid, balance read back | [paid](https://hashscan.io/testnet/transaction/0x434f40fcab692ff0bf168e5795aeffe22015c84dc0bc53f4b5a93065c7dda079) | ✅ testnet |
+| Team accounts published on HCS and read live, so our own test purchases are never counted as revenue | [list](https://hashscan.io/testnet/transaction/0.0.11740197@1796494574.035451767) | ✅ testnet |
+| Setup capital declared once on the ledger (`capital: setup`, lines 6 to 8) and a Profit Vault for swept profit | [topic 0.0.11740219](https://hashscan.io/testnet/topic/0.0.11740219), [vault 0.0.11749631](https://hashscan.io/testnet/account/0.0.11749631) | ✅ testnet |
 | Rebalance Hedera → Base, quoted live (USDC → USDT0 → Arbitrum → Across) | 25 USDC in, 24.95 out, $0.33 (1.33%), ~3 min | ✅ quote, execution pending |
-| Revenue from another team's agent | | pending |
+| Revenue from another team's agent | Every revenue line so far is our own test purchase, tagged and not counted | pending |
 | Cost: Sinon pays for its own inference (agent402 on Base) | | pending |
 | Canary proof: a buyer agent tricked into paying | | pending |
 | Mainnet revenue and `sinonai.eth` on mainnet | | pending |
@@ -139,8 +144,8 @@ overpayments refunded; rate limits per target; never a third party's agent or fu
   revenue through a three-hop bridge (quoted live at about 1.3% for 25 USDC).
 - Default x402 middleware settles before answering and does not leak replays; Sinon reports
   "handler ran N times" for it. The vulnerable demo seller is hand-rolled and labelled as such.
-- The Circle faucet did not deliver USDC on Hedera testnet during the event; test USDC came from a
-  SaucerSwap testnet swap.
+- The Circle faucet did not deliver USDC on Hedera testnet for most of the event (it delivered once,
+  on 6 Dec); the rest of the test USDC came from SaucerSwap testnet swaps.
 
 ## AI usage
 
