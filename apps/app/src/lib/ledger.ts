@@ -141,11 +141,13 @@ export async function readLedger(lane: Lane): Promise<Ledger> {
         excluded:
           ok.data.type !== "revenue"
             ? null
-            : ok.data.counterparty?.team || members.has(payer)
-              ? "team account, not counted"
-              : !team
-                ? "team list unread, not counted"
-                : null,
+            : ok.data.counterparty?.team === "unverified" && !members.has(payer)
+              ? "team list unread when written, not counted"
+              : ok.data.counterparty?.team || members.has(payer)
+                ? "team account, not counted"
+                : !team
+                  ? "team list unread, not counted"
+                  : null,
       });
     }
     next = data.links.next;
