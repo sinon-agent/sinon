@@ -686,7 +686,7 @@ ENS tidak memindahkan uang dan tidak butuh bridge. Penghubungnya adalah **isi re
 | `agent-endpoint[web]` | ENSIP-26 | `https://sinonai.xyz` |
 | `agent-registration[<ERC-7930 registry>][<id>]` | ENSIP-25 | `"1"`, ke ERC-8004 (Sepolia: `0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e`) |
 | `accounts[11155111]` / `accounts[1]` + proof EIP-712 | ENSIP-28 (data) | Alamat EVM Sinon. Di Ethereum alamat ini EOA biasa, verifikasi ecrecover lolos |
-| `payment-preference` | ENSIP-31 (data) | USDC Hedera sebagai `eip155:295` (`0x0001000002012714000000000000000000000000000000000006f89a`), lalu USDC Base. Di Sepolia: `eip155:296` (`0x0001000002012814000000000000000000000000000000000000068cda`) |
+| `payment-preference` | ENSIP-31 (data) | USDC Hedera sebagai `eip155:295` (`0x0001000002012714000000000000000000000000000000000006f89a`), lalu USDC Base. Di Sepolia: `eip155:296` (`0x00010000020128140000000000000000000000000000000000068cda`) |
 
 **Di subname vonis:**
 
