@@ -1,5 +1,6 @@
 import type { Published } from "@sinon/ens/node";
 import type { HederaNetwork } from "@sinon/hedera";
+import type { LedgerEntry } from "@sinon/shared";
 import { createHederaPayer } from "../modules/hedera-payer.ts";
 import { replayRunner } from "./replay-runner.ts";
 import type { RunContext, RunResult, ScanRunner } from "./routes.ts";
@@ -16,6 +17,8 @@ export interface RunnerConfig {
   maxPerPayment: string;
   /** Sequential and parallel replays each. */
   replays?: number;
+  /** Writes the target-purchase cost line. Logged on failure, never fatal to the scan. */
+  ledger?: (entry: LedgerEntry) => Promise<void>;
   /** Injected for integration tests that drive an in-process seller; defaults to global fetch. */
   fetch?: typeof fetch;
 }
@@ -61,6 +64,7 @@ export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): Sca
     settlementRetries: 20,
     settlementRetryMs: 1500,
     ...(cfg.replays ? { replays: cfg.replays } : {}),
+    ...(cfg.ledger ? { ledger: cfg.ledger } : {}),
     ...(cfg.fetch ? { fetch: cfg.fetch } : {}),
   });
 

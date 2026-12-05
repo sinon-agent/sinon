@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ScanEvent } from "@sinon/shared";
+import type { LedgerEntry, ScanEvent } from "@sinon/shared";
 import { replayRunner } from "./replay-runner.ts";
 import type { RunContext } from "./routes.ts";
 import type { Scan } from "./store.ts";
@@ -61,4 +61,57 @@ test("the runner emits the live steps and returns Calchas's proven verdict", asy
   const verdictDone = events.at(-1);
   assert.match(verdictDone?.evidence?.explorerUrl ?? "", /hashscan\.io\/testnet\/transaction\//);
   assert.equal(verdictDone?.evidence?.responses, 6);
+});
+
+test("a scan that buys writes one cost line for the target purchase with its scan id", async () => {
+  const ctx: RunContext = { emit: async () => {} };
+  const scan = {
+    id: "sc_cost",
+    target: { endpoint: "http://target.test/api/data" },
+  } as unknown as Scan;
+  const ledger: LedgerEntry[] = [];
+
+  const runner = replayRunner({
+    network: "hedera:testnet",
+    assets: ["0.0.0"],
+    replays: 2,
+    fetch: vulnerableTarget(),
+    pay: async () => ({ header: "PROOF" }),
+    readSettlements: async () => ({ settlements: 1, txIds: ["0.0.1-1700000000-000000001"] }),
+    ledger: async (e) => void ledger.push(e),
+  });
+
+  await runner(scan, ctx);
+
+  const costs = ledger.filter((e) => e.type === "cost");
+  assert.equal(costs.length, 1);
+  assert.equal(costs[0]?.scanId, "sc_cost");
+  assert.equal(costs[0]?.amount, "10000000");
+  assert.equal(costs[0]?.asset, "0.0.0");
+  assert.equal(costs[0]?.network, "hedera:testnet");
+  assert.equal(costs[0]?.lane, "testnet");
+  assert.match(costs[0]?.purpose ?? "", /patroclus/);
+});
+
+test("a ledger write failure never fails the scan", async () => {
+  const ctx: RunContext = { emit: async () => {} };
+  const scan = {
+    id: "sc_x",
+    target: { endpoint: "http://target.test/api/data" },
+  } as unknown as Scan;
+
+  const runner = replayRunner({
+    network: "hedera:testnet",
+    assets: ["0.0.0"],
+    replays: 1,
+    fetch: vulnerableTarget(),
+    pay: async () => ({ header: "PROOF" }),
+    readSettlements: async () => ({ settlements: 1, txIds: ["0.0.1-1700000000-000000001"] }),
+    ledger: async () => {
+      throw new Error("mirror node down");
+    },
+  });
+
+  const result = await runner(scan, ctx);
+  assert.equal(result.verdict, "fail");
 });

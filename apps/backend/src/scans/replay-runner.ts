@@ -1,4 +1,5 @@
 import type { HederaNetwork } from "@sinon/hedera";
+import type { LedgerEntry } from "@sinon/shared";
 import { calchas, mirrorSettlementReader, type SettlementReader } from "../modules/calchas.ts";
 import { type Attempt, type PatroclusDeps, patroclus } from "../modules/patroclus.ts";
 import type { ScanRunner } from "./routes.ts";
@@ -9,6 +10,12 @@ export interface ReplayRunnerDeps {
   pay: PatroclusDeps["pay"];
   /** Asset ids Patroclus will pay, in order of preference. */
   assets: string[];
+  /**
+   * Writes ledger lines. Used for the one real purchase Patroclus makes into the target, so profit
+   * per scan can be read from the treasury. A write failure is logged, never fatal to the scan.
+   */
+  ledger?: (entry: LedgerEntry) => Promise<void>;
+  now?: () => Date;
   /** Sequential and parallel replays each. Defaults to 3. */
   replays?: number;
   readSettlements?: SettlementReader;
@@ -54,6 +61,7 @@ function waitingReader(deps: ReplayRunnerDeps): SettlementReader {
  */
 export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
   const replays = deps.replays ?? 3;
+  const now = deps.now ?? (() => new Date());
   const readSettlements = waitingReader(deps);
   return async (scan, ctx) => {
     const endpoint = scan.target.endpoint;
@@ -66,6 +74,27 @@ export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
       replays,
       ...(deps.fetch ? { fetch: deps.fetch } : {}),
     });
+
+    // Patroclus made one real purchase into the target before replaying its proof. Record it as a
+    // cost so the scan's profit can be read; the settlement tx is captured in the Calchas evidence.
+    if (deps.ledger) {
+      try {
+        await deps.ledger({
+          v: 1,
+          type: "cost",
+          lane: deps.network === "hedera:mainnet" ? "mainnet" : "testnet",
+          network: deps.network,
+          asset: result.paid.asset,
+          amount: result.paid.amount,
+          purpose: "target purchase (patroclus)",
+          scanId: scan.id,
+          agent: "patroclus",
+          ts: now().toISOString(),
+        });
+      } catch (err) {
+        console.error(`cost ledger write failed for scan ${scan.id}`, err);
+      }
+    }
 
     await ctx.emit({
       agent: "patroclus",

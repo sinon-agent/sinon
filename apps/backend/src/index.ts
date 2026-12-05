@@ -84,6 +84,7 @@ const runner = createRunner(
     assets: config.patroclus.assets,
     maxPerPayment: config.patroclus.maxPerPayment,
     replays: config.patroclus.replays,
+    ...(ledger ? { ledger } : {}),
   },
   publish,
 );
