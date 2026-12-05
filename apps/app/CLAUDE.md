@@ -39,6 +39,15 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   past events, so they are kept once each. The graph and timeline come only from events. The report
   reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
   the free one; a paid rescan is not built yet.
+- `src/app/treasury/` and `src/lib/ledger.ts`: the books, summed in the browser from the
+  `sinon-ledger` HCS topic on the public Mirror Node (no backend needed), so anyone can check each
+  line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
+  a team account is listed but never counted: tagged `counterparty.team`, or in the latest
+  `team-accounts` message on the registry topic (read live, nothing hardcoded). If that list cannot
+  be read, no revenue is counted. With no cost line on the ledger, cost and profit are a dash, not revenue. Wallet
+  balances are read live: Hedera accounts from the Mirror Node, the EVM wallets (`lib/evm-wallets.ts`,
+  inference on Base, bridge gas on Arbitrum) from their chain. A zero that was read is a zero, with
+  why it is empty; only a failed read is a dash.
 - `src/lib/money.ts`: atomic amounts, units and HashScan transaction links, shared by the pages.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
   verdict link shareable. It shows the check and its answer only, then the on-chain gate panel.
