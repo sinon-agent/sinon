@@ -8,4 +8,5 @@ function required(name: string): string {
 export const config = {
   port: Number(process.env.PORT ?? 8787),
   hederaNetwork: required("HEDERA_NETWORK"),
+  ledgerTopicId: process.env.LEDGER_TOPIC_ID,
 } as const;
