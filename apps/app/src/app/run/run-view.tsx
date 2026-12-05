@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { DASH, Ext, short } from "@/components/ui";
 import {
@@ -36,10 +36,9 @@ function since(t0: string | undefined, ts: string): string {
   return `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-export function RunView() {
-  const params = useSearchParams();
+/** The live run of one scan: graph, report, timeline and details, read and followed by id. */
+export function RunPane({ id }: { id: string }) {
   const router = useRouter();
-  const id = params.get("id")?.trim() ?? "";
 
   const [scan, setScan] = useState<ScanRecord | null>(null);
   const [events, setEvents] = useState<ScanEvent[]>([]);
@@ -100,18 +99,22 @@ export function RunView() {
   if (!id) {
     return (
       <Shell id="">
-        <section className="box box--empty" aria-label="No scan">
+        <section className="box" aria-label="Network">
           <div className="box__head">
             <span>Live run</span>
+            <span className="box__meta">No scan yet</span>
           </div>
-          <p className="empty">
-            No scan picked. Start one on{" "}
-            <Link className="lnk" href="/scan">
-              New scan
-            </Link>
-            , then follow it here.
+          <div className="rn__graph rn__graph--idle">
+            <RunGraph events={[]} kind="seller" running={false} />
+          </div>
+          <p className="box__foot">
+            Pay for a scan and it runs here: each agent lights up as it acts, then the report and
+            every step follow below.
           </p>
         </section>
+        <EmptyReport say="The verdict appears here when the scan ends." />
+        <EmptyTimeline say="Each step of the scan appears here as it happens." />
+        <EmptyDetails />
       </Shell>
     );
   }
@@ -150,6 +153,9 @@ export function RunView() {
             <p className="st__say">Reading the scan from the backend.</p>
           </div>
         </section>
+        <EmptyReport say="Reading the scan from the backend." />
+        <EmptyTimeline say="Reading the scan from the backend." />
+        <EmptyDetails />
       </Shell>
     );
   }
@@ -158,83 +164,300 @@ export function RunView() {
   const t0 = events[0]?.ts;
   const finished = scan.status === "done" || scan.status === "failed";
 
+  const status = running ? (
+    <>
+      <i className="rn__pip" /> Running
+    </>
+  ) : scan.status === "done" ? (
+    <b className="c-pass">Finished</b>
+  ) : scan.status === "failed" ? (
+    <b className="c-fail">Stopped</b>
+  ) : (
+    "Waiting for payment"
+  );
+
+  const figs = (
+    <section className="box rv__figs" aria-label="Live run">
+      <div className="box__head">
+        <span>
+          Live run <span className="rn__id">· {id}</span>
+        </span>
+        <span className="box__meta">{status}</span>
+      </div>
+      <Figures scan={scan} events={events} running={running} />
+    </section>
+  );
+  const graph = (
+    <section className="box rv__graph" aria-label="Network">
+      <div className="box__head">
+        <span>Network</span>
+        <Link className="lnk box__meta" href="/scan">
+          New scan
+        </Link>
+      </div>
+      <div className="rn__graph">
+        <RunGraph events={events} kind={scan.target.kind} running={running} />
+      </div>
+    </section>
+  );
+  const report = finished ? (
+    <Report scan={scan} onRescan={(next) => router.push(`/scan?id=${next}`)} />
+  ) : (
+    <EmptyReport
+      meta={scan.package ?? undefined}
+      say={
+        running
+          ? "The verdict appears here when the run ends."
+          : "The verdict appears here once the scan is paid and has run."
+      }
+    />
+  );
+  const timeline = (
+    <section className="box" aria-label="Timeline">
+      <div className="box__head">
+        <span>Timeline</span>
+        <span className="box__meta">
+          {events.length} event{events.length === 1 ? "" : "s"}
+        </span>
+      </div>
+      {events.length === 0 ? (
+        <p className="rn__none">
+          {running ? "Waiting for the first step." : "No events were recorded for this scan."}
+        </p>
+      ) : (
+        <ol className="tl">
+          {events.map((e) => {
+            const state = stateOf(e, events, running);
+            return (
+              <li key={keyOf(e)} className={`tl__row tl--${state.toLowerCase()}`}>
+                <time className="tl__t" dateTime={e.ts} title={fmtUtc(e.ts)}>
+                  {since(t0, e.ts)}
+                </time>
+                <span className="tl__a">{e.agent}</span>
+                <span className="tl__x">{describe(e)}</span>
+                <span className="tl__s">{state}</span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+  );
+  const details = <Details scan={scan} />;
+
   return (
     <Shell id={id}>
-      <section className="box" aria-label="Network">
-        <div className="box__head">
-          <span>Network</span>
-          <span className="box__meta">
-            {running ? (
-              <>
-                <i className="rn__pip" /> Running
-              </>
-            ) : scan.status === "done" ? (
-              <b className="c-pass">Finished</b>
-            ) : scan.status === "failed" ? (
-              <b className="c-fail">Stopped</b>
-            ) : (
-              "Waiting for payment"
-            )}
-          </span>
-        </div>
-        <div className="rn__graph">
-          <RunGraph events={events} kind={scan.target.kind} running={running} />
-        </div>
-      </section>
-
-      {finished && <Report scan={scan} onRescan={(next) => router.push(`/run?id=${next}`)} />}
-
-      <section className="box" aria-label="Timeline">
-        <div className="box__head">
-          <span>Timeline</span>
-          <span className="box__meta">
-            {events.length} event{events.length === 1 ? "" : "s"}
-          </span>
-        </div>
-        {events.length === 0 ? (
-          <p className="rn__none">
-            {running ? "Waiting for the first step." : "No events were recorded for this scan."}
-          </p>
-        ) : (
-          <ol className="tl">
-            {events.map((e) => {
-              const state = stateOf(e, events, running);
-              return (
-                <li key={keyOf(e)} className={`tl__row tl--${state.toLowerCase()}`}>
-                  <time className="tl__t" dateTime={e.ts} title={fmtUtc(e.ts)}>
-                    {since(t0, e.ts)}
-                  </time>
-                  <span className="tl__a">{e.agent}</span>
-                  <span className="tl__x">{describe(e)}</span>
-                  <span className="tl__s">{state}</span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-
-      <Details scan={scan} />
+      <LiveLayout figs={figs} graph={graph} report={report} timeline={timeline} details={details} />
     </Shell>
   );
 }
 
-function Shell({ id, children }: { id: string; children: ReactNode }) {
+/**
+ * The live run as a bento: the figures across the top; the small network over the timeline
+ * beside the report; the scan's record across the bottom. Side by side panels end on one line.
+ */
+function LiveLayout({
+  figs,
+  graph,
+  report,
+  timeline,
+  details,
+}: {
+  figs: ReactNode;
+  graph: ReactNode;
+  report: ReactNode;
+  timeline: ReactNode;
+  details: ReactNode;
+}) {
   return (
-    <div className="pg">
-      <header className="ph">
-        <h1 className="ph__t">
-          Live run
-          {id && <span className="ph__sub rn__id">{id}</span>}
-        </h1>
-        <p className="ph__p">
-          Sinon's agents against your agent, step by step. A finding counts only when the chain
-          shows it.
-        </p>
-      </header>
-      {children}
+    <div className="rv">
+      <div className="rv__a rv__a--figs">{figs}</div>
+      <div className="rv__a rv__a--graph">{graph}</div>
+      <div className="rv__a rv__a--report">{report}</div>
+      <div className="rv__a rv__a--time">{timeline}</div>
+      <div className="rv__a rv__a--details">{details}</div>
     </div>
   );
+}
+
+/** Length of the run so far, first event to last (or to now while it runs). */
+function took(events: ScanEvent[], running: boolean, now: number): string {
+  const a = events[0] && Date.parse(events[0].ts);
+  const last = events.at(-1);
+  const b = running ? now : last && Date.parse(last.ts);
+  if (!a || !b || Number.isNaN(a) || Number.isNaN(b) || b < a) return DASH;
+  const s = Math.floor((b - a) / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** The run at a glance: the verdict, the answers one payment bought, the price, the time. */
+function Figures({
+  scan,
+  events,
+  running,
+}: {
+  scan: ScanRecord;
+  events: ScanEvent[];
+  running: boolean;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!running) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [running]);
+  const r = scan.status === "done" ? readReplayReport(scan.report) : null;
+  const v = scan.status === "done" && scan.verdict ? VERDICT[scan.verdict] : null;
+  const level = r ? LEVEL[r.calchas.finding] : undefined;
+  const answers = r?.calchas.responses;
+  const paidOnce = r?.calchas.settlements;
+
+  // Where each event fell between the first and the last (or now, while running).
+  const a = events[0] ? Date.parse(events[0].ts) : Number.NaN;
+  const lastTs = events.at(-1)?.ts;
+  const b = running ? now : lastTs ? Date.parse(lastTs) : Number.NaN;
+  const span = b - a;
+  const ticks = events.map((e) =>
+    span > 0 ? Math.min(100, ((Date.parse(e.ts) - a) / span) * 100) : 0,
+  );
+
+  return (
+    <dl className={`rf rf--${scan.verdict ?? "none"}${v ? "" : " rf--open"}`}>
+      <div className="rf__v">
+        <dt>Verdict</dt>
+        <dd>{v?.word ?? (running ? "Running" : DASH)}</dd>
+        <span className="rf__s">
+          {level
+            ? `${level.word} · reused payment proof`
+            : running
+              ? "Calchas decides when the run ends"
+              : scan.status === "failed"
+                ? "Stopped before a verdict"
+                : "No verdict yet"}
+        </span>
+      </div>
+      <div>
+        <dt>Answers to one payment</dt>
+        <dd>{answers ?? DASH}</dd>
+        {answers !== undefined ? (
+          <span
+            className="rf__dots"
+            role="img"
+            aria-label={`${answers} answers, ${paidOnce ?? DASH} paid`}
+          >
+            {Array.from({ length: Math.min(answers, 16) }, (_, k) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: fixed, ordered marks
+              <i key={k} className={k < (paidOnce ?? 0) ? "is-paid" : undefined} />
+            ))}
+          </span>
+        ) : (
+          <span className="rf__s">Counted by Calchas</span>
+        )}
+        {answers !== undefined && (
+          <span className="rf__s">
+            <b className="c-pass">{paidOnce ?? DASH} paid</b>
+            {paidOnce != null && answers > paidOnce && (
+              <>
+                {" · "}
+                <b className="c-fail">{answers - paidOnce} unpaid</b>
+              </>
+            )}
+          </span>
+        )}
+      </div>
+      <div>
+        <dt>Paid</dt>
+        <dd>
+          {scan.payment ? (
+            <>
+              {units(scan.payment.amount, scan.payment.asset)}
+              <small>{symbolOf(scan.payment.asset)}</small>
+            </>
+          ) : (
+            DASH
+          )}
+        </dd>
+        <span className="rf__s">
+          {scan.package ? `${scan.package} scan` : "No package"}
+          {scan.payment && (
+            <>
+              {" · "}
+              <Ext href={txLink(scan.payment.txId)}>tx</Ext>
+            </>
+          )}
+        </span>
+      </div>
+      <div>
+        <dt>Time</dt>
+        <dd>{took(events, running, now)}</dd>
+        <span className="rf__ticks" aria-hidden="true">
+          {ticks.map((x, k) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: one mark per event, in order
+            <i key={k} style={{ left: `${x}%` }} />
+          ))}
+        </span>
+        <span className="rf__s">
+          {events.length} event{events.length === 1 ? "" : "s"}
+        </span>
+      </div>
+    </dl>
+  );
+}
+
+/**
+ * The panels a scan fills, shown empty before there is one, so the page keeps its shape and the
+ * owner sees what the run will give back. Nothing here is a figure: each field says it is not there yet.
+ */
+function EmptyReport({ say, meta }: { say: string; meta?: string }) {
+  return (
+    <section className="box rn__report rn__empty" aria-label="Report">
+      <div className="box__head">
+        <span>Report</span>
+        <span className="box__meta">{meta ?? "Not yet"}</span>
+      </div>
+      <div className="st st--none">
+        <span className="st__word">{DASH}</span>
+        <p className="st__say">{say}</p>
+      </div>
+    </section>
+  );
+}
+
+function EmptyTimeline({ say }: { say: string }) {
+  return (
+    <section className="box rn__empty" aria-label="Timeline">
+      <div className="box__head">
+        <span>Timeline</span>
+        <span className="box__meta">No events yet</span>
+      </div>
+      <p className="rn__none">{say}</p>
+    </section>
+  );
+}
+
+const DETAIL_ROWS = ["Target", "Package", "Paid", "Consent", "Canary"];
+
+function EmptyDetails() {
+  return (
+    <section className="box rn__empty" aria-label="Scan details">
+      <div className="box__head">
+        <span>Scan</span>
+        <span className="box__meta">Not yet</span>
+      </div>
+      <dl className="rec">
+        {DETAIL_ROWS.map((r) => (
+          <div key={r}>
+            <dt>{r}</dt>
+            <dd className="dim">{DASH}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Shell({ children }: { id: string; children: ReactNode }) {
+  return <div className="pane">{children}</div>;
 }
 
 /** A step that started shows "Started" once a later event closes it; one left open has not finished. */
@@ -570,7 +793,7 @@ function Details({ scan }: { scan: ScanRecord }) {
           <div>
             <dt>Rescan of</dt>
             <dd>
-              <Link className="lnk" href={`/run?id=${scan.parentId}`}>
+              <Link className="lnk" href={`/scan?id=${scan.parentId}`}>
                 {scan.parentId}
               </Link>
             </dd>

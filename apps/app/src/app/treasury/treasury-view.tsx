@@ -286,7 +286,7 @@ function PerScan({ totals }: { totals: Totals }) {
                 return (
                   <tr key={s.scanId}>
                     <th scope="row">
-                      <Link className="lnk" href={`/run?id=${s.scanId}`}>
+                      <Link className="lnk" href={`/scan?id=${s.scanId}`}>
                         {s.scanId}
                       </Link>
                     </th>

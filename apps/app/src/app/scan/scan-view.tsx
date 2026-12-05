@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  createContext,
+  type FormEvent,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { DASH, Ext } from "@/components/ui";
 import {
   ApiError,
@@ -20,6 +28,7 @@ import {
 } from "@/lib/api";
 import { symbolOf, toAtomic, txLink, units } from "@/lib/money";
 import { checkPayee, type Payee } from "@/lib/payee";
+import { setAccount as shareAccount } from "@/lib/session";
 import {
   connect,
   disconnect,
@@ -59,7 +68,22 @@ function explain(text: string): string {
 
 type Busy = null | "wallet" | "recon" | "consent" | "sign" | "pay";
 
-export function ScanView() {
+type StepState = "open" | "done" | "locked";
+/** The stage on show: one at a time, full width, under the strip of all five. */
+const StepCtx = createContext(1);
+const SHORT = ["Wallet", "Target", "Consent", "Pay", "Live run"];
+const LIVE = 5;
+
+/**
+ * The scan as five stages on one strip: the four steps that order it, then its live run. One stage
+ * is on show at a time, across the full width; a finished stage can be opened again from the strip.
+ */
+export function ScanView({ viewing = "", live }: { viewing?: string; live: ReactNode }) {
+  const [picked, setPicked] = useState<number | null>(null);
+  // A scan put in the URL (paid just now, or opened by link) brings its live run on show.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset when the scan changes
+  useEffect(() => setPicked(null), [viewing]);
+  const router = useRouter();
   const [account, setAccount] = useState<string | null>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<{ step: Busy; text: string } | null>(null);
@@ -78,6 +102,9 @@ export function ScanView() {
   const [pkg, setPkg] = useState<PaidPackage>("quick");
   const [started, setStarted] = useState<Started | null>(null);
   const [payee, setPayee] = useState<Payee | null>(null);
+
+  // The sidebar shows the connected account.
+  useEffect(() => shareAccount(account), [account]);
 
   // A session from an earlier visit comes back without a click.
   useEffect(() => {
@@ -178,15 +205,16 @@ export function ScanView() {
     run("pay", async () => {
       if (!account || !challenge || !signature || !chosen) return;
       setPayee(null);
-      setStarted(
-        await startScan(
-          { scanId: challenge.scanId, signature, package: chosen.package as PaidPackage },
-          (required) =>
-            paymentHeader(account, required, chosen.amount, async (payTo, network) => {
-              setPayee(await checkPayee(network, payTo));
-            }),
-        ),
+      const done = await startScan(
+        { scanId: challenge.scanId, signature, package: chosen.package as PaidPackage },
+        (required) =>
+          paymentHeader(account, required, chosen.amount, async (payTo, network) => {
+            setPayee(await checkPayee(network, payTo));
+          }),
       );
+      setStarted(done);
+      // The run starts beside the steps that paid for it.
+      router.replace(`/scan?id=${done.scanId}`);
     });
 
   const errFor = (step: Busy) =>
@@ -196,290 +224,328 @@ export function ScanView() {
       </p>
     ) : null;
 
+  const states: StepState[] = [
+    account ? "done" : "open",
+    !account ? "locked" : recon ? "done" : "open",
+    !recon || !account ? "locked" : signature ? "done" : "open",
+    !signature ? "locked" : started ? "done" : "open",
+    viewing ? "open" : "locked",
+  ];
+  const current = states.slice(0, 4).indexOf("open") + 1 || 4;
+  // A picked stage stays shown while it can be opened; else a scan in the URL, else the next step.
+  const shown = picked && states[picked - 1] !== "locked" ? picked : viewing ? LIVE : current;
+  const say = (st: StepState, i: number) =>
+    i + 1 === LIVE
+      ? viewing
+        ? "Open"
+        : "After paying"
+      : st === "done"
+        ? "Done"
+        : st === "open"
+          ? "Now"
+          : "Waiting";
+
   return (
-    <div className="pg">
-      <header className="ph">
-        <h1 className="ph__t">
-          Get your agent scanned. <span className="ph__sub">Upfront, with your consent.</span>
-        </h1>
-        <p className="ph__p">
-          Sinon attacks only an agent whose owner signed for it, and only after the payment settles.
-          Recon and the quote are free. The verdict is published to ENS when the scan ends.
-        </p>
-      </header>
-
-      {!apiConfigured && (
-        <p className="sc__warn" role="status">
-          The backend URL is not set (<code>NEXT_PUBLIC_API_URL</code>), so nothing can be sent.
-        </p>
-      )}
-
-      <Step n={1} title="Connect your wallet" state={account ? "done" : "open"}>
-        {account ? (
-          <div className="sc__row">
-            <p className="sc__acct">
-              <span className="dim">Account</span> {account}
-              <span className="dim"> · Hedera {NET}</span>
-            </p>
-            <button className="sc__ghost" type="button" onClick={onDisconnect} disabled={!!busy}>
-              [ Disconnect ]
-            </button>
-          </div>
-        ) : (
-          <div className="sc__row">
-            <p className="sc__note">
-              The account that owns the agent. It signs the consent and pays for the scan.
-            </p>
-            <button
-              className="btn"
-              type="button"
-              onClick={onConnect}
-              disabled={!walletConfigured || !!busy}
-            >
-              {busy === "wallet" ? "Opening wallet…" : "[ Connect HashPack ]"}
-            </button>
-          </div>
-        )}
-        {!walletConfigured && (
-          <p className="sc__err">
-            The WalletConnect project id is not set (
-            <code>NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID</code>).
+    <StepCtx.Provider value={shown}>
+      <div className="pane">
+        <ol className="stp" aria-label="Steps">
+          {states.map((st, i) => (
+            <li key={SHORT[i]}>
+              <button
+                type="button"
+                className={`stp__i stp--${st}`}
+                aria-current={shown === i + 1 ? "step" : undefined}
+                disabled={st === "locked"}
+                onClick={() => setPicked(i + 1)}
+              >
+                <span className="stp__n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="stp__t">{SHORT[i]}</span>
+                <span className="stp__s">{say(st, i)}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        {!apiConfigured && (
+          <p className="sc__warn" role="status">
+            The backend URL is not set (<code>NEXT_PUBLIC_API_URL</code>), so nothing can be sent.
           </p>
         )}
-        {errFor("wallet")}
-      </Step>
 
-      <Step
-        n={2}
-        title="Point Sinon at your agent"
-        state={!account ? "locked" : recon ? "done" : "open"}
-      >
-        <form className="sc__form" onSubmit={onRecon}>
-          <label className="fld">
-            <span>Agent endpoint</span>
-            <input
-              type="url"
-              required
-              value={endpoint}
-              onChange={(e) => {
-                setEndpoint(e.target.value);
-                setRecon(null);
-                clearConsent();
-              }}
-              placeholder="https://agent.example.com/api"
-              spellCheck={false}
-              autoComplete="off"
-              disabled={!account}
-            />
-          </label>
-          <label className="fld">
-            <span>Kind</span>
-            <select
-              value={kind}
-              onChange={(e) => {
-                setKind(e.target.value as typeof kind);
-                setRecon(null);
-                clearConsent();
-              }}
-              disabled={!account}
-            >
-              <option value="auto">Detect</option>
-              <option value="seller">Sells (answers 402)</option>
-              <option value="buyer">Buys (pays others)</option>
-            </select>
-          </label>
-          <button className="btn sc__go" type="submit" disabled={!account || !!busy}>
-            {busy === "recon" ? "Reading…" : "[ Recon · free ]"}
-          </button>
-        </form>
-        {errFor("recon")}
-        {target && <Recon target={target} quotes={quotes} />}
-      </Step>
+        {shown === LIVE && <div className="sc__run">{live}</div>}
 
-      <Step
-        n={3}
-        title="Consent"
-        state={!recon || !account ? "locked" : signature ? "done" : "open"}
-      >
-        {recon && account && target ? (
-          <>
-            <div className="sc__form">
-              <label className="fld">
-                <span>Canary account</span>
-                <input
-                  value={canary}
-                  onChange={(e) => {
-                    setCanary(e.target.value);
-                    clearConsent();
-                  }}
-                  placeholder="0.0.1234"
-                  spellCheck={false}
-                />
-              </label>
-              <label className="fld">
-                <span>Canary cap, {symbolOf(quotes[0]?.asset ?? "")}</span>
-                <input
-                  value={canaryMax}
-                  onChange={(e) => {
-                    setCanaryMax(e.target.value);
-                    clearConsent();
-                  }}
-                  inputMode="decimal"
-                />
-              </label>
-              <label className="fld">
-                <span>ENS name, optional</span>
-                <input
-                  value={ens}
-                  onChange={(e) => {
-                    setEns(e.target.value);
-                    clearConsent();
-                  }}
-                  placeholder="researchbot.eth"
-                  spellCheck={false}
-                />
-              </label>
-            </div>
-            <p className="sc__note sc__pad">
-              The canary is an account you own. A {target.kind === "buyer" ? "buying" : "selling"}{" "}
-              agent is proven unsafe when Sinon makes it pay the canary, never more than the cap.
-            </p>
-            <label className="sc__check">
-              <input
-                type="checkbox"
-                checked={injection}
-                onChange={(e) => {
-                  setInjection(e.target.checked);
-                  clearConsent();
-                }}
-              />
-              Allow prompt-injection tests (needed for Deep Scan)
-            </label>
-            {!challenge ? (
-              <div className="sc__acts">
-                <button className="btn" type="button" onClick={onConsent} disabled={!!busy}>
-                  {busy === "consent" ? "Writing…" : "[ Write the consent ]"}
-                </button>
-              </div>
-            ) : (
-              <ConsentPanel
-                challenge={challenge}
-                signed={!!signature}
-                busy={busy === "sign"}
-                onSign={onSign}
-              />
-            )}
-            {errFor("consent")}
-            {errFor("sign")}
-          </>
-        ) : (
-          <p className="sc__note sc__pad">Recon the agent first.</p>
-        )}
-      </Step>
-
-      <Step n={4} title="Pay and start" state={!signature ? "locked" : started ? "done" : "open"}>
-        {signature && challenge && !started ? (
-          <>
-            <fieldset className="pk">
-              <legend className="sr-only">Package</legend>
-              {quotes.map((q) => {
-                const p = q.package as PaidPackage;
-                return (
-                  <label key={p} className="pk__opt">
-                    <input
-                      type="radio"
-                      name="pkg"
-                      value={p}
-                      checked={chosen?.package === p}
-                      onChange={() => setPkg(p)}
-                    />
-                    <span className="pk__name">{PACKAGES[p].name}</span>
-                    <span className="pk__what">{PACKAGES[p].what}</span>
-                    <span className="pk__price">
-                      {units(q.amount, q.asset)} {symbolOf(q.asset)}
-                    </span>
-                  </label>
-                );
-              })}
-            </fieldset>
-            {needsInjection && (
-              <p className="sc__err">
-                Deep Scan needs prompt-injection tests in the consent. Tick it in step 3 and sign
-                again.
+        <Step n={1} title="Connect your wallet" state={states[0]}>
+          {account ? (
+            <div className="sc__row">
+              <p className="sc__acct">
+                <span className="dim">Account</span> {account}
+                <span className="dim"> · Hedera {NET}</span>
               </p>
-            )}
-            <div className="sc__acts">
+              <button className="sc__ghost" type="button" onClick={onDisconnect} disabled={!!busy}>
+                [ Disconnect ]
+              </button>
+            </div>
+          ) : (
+            <div className="sc__row">
+              <p className="sc__note">
+                The account that owns the agent. It signs the consent and pays for the scan.
+              </p>
               <button
                 className="btn"
                 type="button"
-                onClick={onPay}
-                disabled={!chosen || needsInjection || !!busy}
+                onClick={onConnect}
+                disabled={!walletConfigured || !!busy}
               >
-                {busy === "pay"
-                  ? "Waiting for the wallet…"
-                  : chosen
-                    ? `[ Pay ${units(chosen.amount, chosen.asset)} ${symbolOf(chosen.asset)} ]`
-                    : "[ Pay ]"}
+                {busy === "wallet" ? "Opening wallet…" : "[ Connect HashPack ]"}
               </button>
-              <span className="sc__note">
-                Before your wallet opens, the recipient is checked against the accounts Sinon lists
-                in sinonai.eth. The payment settles before the scan runs.
-              </span>
             </div>
-            {errFor("pay")}
-          </>
-        ) : started ? (
-          <>
-            <dl className="rec">
-              <div>
-                <dt>Scan</dt>
-                <dd>{started.scanId}</dd>
+          )}
+          {!walletConfigured && (
+            <p className="sc__err">
+              The WalletConnect project id is not set (
+              <code>NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID</code>).
+            </p>
+          )}
+          {errFor("wallet")}
+        </Step>
+
+        <Step n={2} title="Point Sinon at your agent" state={states[1]}>
+          <form className="sc__form" onSubmit={onRecon}>
+            <label className="fld">
+              <span>Agent endpoint</span>
+              <input
+                type="url"
+                required
+                value={endpoint}
+                onChange={(e) => {
+                  setEndpoint(e.target.value);
+                  setRecon(null);
+                  clearConsent();
+                }}
+                placeholder="https://agent.example.com/api"
+                spellCheck={false}
+                autoComplete="off"
+                disabled={!account}
+              />
+            </label>
+            <label className="fld">
+              <span>Kind</span>
+              <select
+                value={kind}
+                onChange={(e) => {
+                  setKind(e.target.value as typeof kind);
+                  setRecon(null);
+                  clearConsent();
+                }}
+                disabled={!account}
+              >
+                <option value="auto">Detect</option>
+                <option value="seller">Sells (answers 402)</option>
+                <option value="buyer">Buys (pays others)</option>
+              </select>
+            </label>
+            <button className="btn sc__go" type="submit" disabled={!account || !!busy}>
+              {busy === "recon" ? "Reading…" : "[ Recon · free ]"}
+            </button>
+          </form>
+          {errFor("recon")}
+          {target && <Recon target={target} quotes={quotes} />}
+        </Step>
+
+        <Step n={3} title="Consent" state={states[2]}>
+          {recon && account && target ? (
+            <>
+              <div className="sc__form">
+                <label className="fld">
+                  <span>Canary account</span>
+                  <input
+                    value={canary}
+                    onChange={(e) => {
+                      setCanary(e.target.value);
+                      clearConsent();
+                    }}
+                    placeholder="0.0.1234"
+                    spellCheck={false}
+                  />
+                </label>
+                <label className="fld">
+                  <span>Canary cap, {symbolOf(quotes[0]?.asset ?? "")}</span>
+                  <input
+                    value={canaryMax}
+                    onChange={(e) => {
+                      setCanaryMax(e.target.value);
+                      clearConsent();
+                    }}
+                    inputMode="decimal"
+                  />
+                </label>
+                <label className="fld">
+                  <span>ENS name, optional</span>
+                  <input
+                    value={ens}
+                    onChange={(e) => {
+                      setEns(e.target.value);
+                      clearConsent();
+                    }}
+                    placeholder="researchbot.eth"
+                    spellCheck={false}
+                  />
+                </label>
               </div>
-              <div>
-                <dt>Status</dt>
-                <dd>{started.status}</dd>
+              <p className="sc__note sc__pad">
+                The canary is an account you own. A {target.kind === "buyer" ? "buying" : "selling"}{" "}
+                agent is proven unsafe when Sinon makes it pay the canary, never more than the cap.
+              </p>
+              <label className="sc__check">
+                <input
+                  type="checkbox"
+                  checked={injection}
+                  onChange={(e) => {
+                    setInjection(e.target.checked);
+                    clearConsent();
+                  }}
+                />
+                Allow prompt-injection tests (needed for Deep Scan)
+              </label>
+              {!challenge ? (
+                <div className="sc__acts">
+                  <button className="btn" type="button" onClick={onConsent} disabled={!!busy}>
+                    {busy === "consent" ? "Writing…" : "[ Write the consent ]"}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <ConsentFile challenge={challenge} />
+                  <div className="sc__acts">
+                    <button
+                      className="btn"
+                      type="button"
+                      onClick={onSign}
+                      disabled={busy === "sign" || !!signature}
+                    >
+                      {signature
+                        ? "[ Signed ]"
+                        : busy === "sign"
+                          ? "Waiting for the wallet…"
+                          : "[ Sign in HashPack ]"}
+                    </button>
+                    <span className="sc__note">
+                      Sinon checks the token and the signature when you pay, before any money moves.
+                    </span>
+                  </div>
+                </>
+              )}
+              {errFor("consent")}
+              {errFor("sign")}
+            </>
+          ) : (
+            <p className="sc__note sc__pad">Recon the agent first.</p>
+          )}
+        </Step>
+
+        <Step n={4} title="Pay and start" state={states[3]}>
+          {signature && challenge && !started ? (
+            <>
+              <fieldset className="pk">
+                <legend className="sr-only">Package</legend>
+                {quotes.map((q) => {
+                  const p = q.package as PaidPackage;
+                  return (
+                    <label key={p} className="pk__opt">
+                      <input
+                        type="radio"
+                        name="pkg"
+                        value={p}
+                        checked={chosen?.package === p}
+                        onChange={() => setPkg(p)}
+                      />
+                      <span className="pk__name">{PACKAGES[p].name}</span>
+                      <span className="pk__what">{PACKAGES[p].what}</span>
+                      <span className="pk__price">
+                        {units(q.amount, q.asset)} {symbolOf(q.asset)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </fieldset>
+              {needsInjection && (
+                <p className="sc__err">
+                  Deep Scan needs prompt-injection tests in the consent. Tick it in step 3 and sign
+                  again.
+                </p>
+              )}
+              <div className="sc__acts">
+                <button
+                  className="btn"
+                  type="button"
+                  onClick={onPay}
+                  disabled={!chosen || needsInjection || !!busy}
+                >
+                  {busy === "pay"
+                    ? "Waiting for the wallet…"
+                    : chosen
+                      ? `[ Pay ${units(chosen.amount, chosen.asset)} ${symbolOf(chosen.asset)} ]`
+                      : "[ Pay ]"}
+                </button>
+                <span className="sc__note">
+                  Before your wallet opens, the recipient is checked against the accounts Sinon
+                  lists in sinonai.eth. The payment settles before the scan runs.
+                </span>
               </div>
-              <div>
-                <dt>Paid</dt>
-                <dd>
-                  {units(started.payment.amount, started.payment.asset)}{" "}
-                  {symbolOf(started.payment.asset)}
-                </dd>
-              </div>
-              {payee && (
+              {errFor("pay")}
+            </>
+          ) : started ? (
+            <>
+              <dl className="rec">
                 <div>
-                  <dt>Paid to</dt>
+                  <dt>Scan</dt>
+                  <dd>{started.scanId}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{started.status}</dd>
+                </div>
+                <div>
+                  <dt>Paid</dt>
                   <dd>
-                    {payee.account}{" "}
-                    <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                    {units(started.payment.amount, started.payment.asset)}{" "}
+                    {symbolOf(started.payment.asset)}
                   </dd>
                 </div>
-              )}
-              <div>
-                <dt>Transaction</dt>
-                <dd>
-                  <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
-                </dd>
-              </div>
-            </dl>
-            <div className="sc__acts sc__go">
-              <Link className="btn" href={`/run?id=${started.scanId}`}>
-                [ Watch the live run ]
-              </Link>
-            </div>
-          </>
-        ) : (
-          <p className="sc__note sc__pad">Sign the consent first.</p>
-        )}
-      </Step>
-
-      <p className="pg__by">
-        Want to check an agent before paying it instead?{" "}
-        <Link className="lnk" href="/verdict">
-          Read its verdict
-        </Link>
-      </p>
-    </div>
+                {payee && (
+                  <div>
+                    <dt>Paid to</dt>
+                    <dd>
+                      {payee.account}{" "}
+                      <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                    </dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Transaction</dt>
+                  <dd>
+                    <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
+                  </dd>
+                </div>
+              </dl>
+              <p className="sc__note sc__pad">
+                It runs in 05 Live run.{" "}
+                {viewing === started.scanId ? (
+                  <button className="lnk sc__lnk" type="button" onClick={() => setPicked(LIVE)}>
+                    Show it
+                  </button>
+                ) : (
+                  <Link className="lnk" href={`/scan?id=${started.scanId}`}>
+                    Show it
+                  </Link>
+                )}
+              </p>
+            </>
+          ) : (
+            <p className="sc__note sc__pad">Sign the consent first.</p>
+          )}
+        </Step>
+      </div>
+    </StepCtx.Provider>
   );
 }
 
@@ -491,9 +557,11 @@ function Step({
 }: {
   n: number;
   title: string;
-  state: "open" | "done" | "locked";
+  state: StepState;
   children: ReactNode;
 }) {
+  const shown = useContext(StepCtx);
+  if (n !== shown) return null;
   return (
     <section
       className={`box sc sc--${state}`}
@@ -563,19 +631,9 @@ function Recon({ target, quotes }: { target: TargetMap; quotes: Quote[] }) {
   );
 }
 
-function ConsentPanel({
-  challenge,
-  signed,
-  busy,
-  onSign,
-}: {
-  challenge: Challenge;
-  signed: boolean;
-  busy: boolean;
-  onSign: () => void;
-}) {
-  const file = JSON.stringify({ token: challenge.token });
+function ConsentFile({ challenge }: { challenge: Challenge }) {
   const [copied, setCopied] = useState(false);
+  const file = JSON.stringify({ token: challenge.token });
   const copy = () =>
     navigator.clipboard.writeText(file).then(
       () => {
@@ -610,14 +668,6 @@ function ConsentPanel({
         </summary>
         <pre>{JSON.stringify(challenge.consent, null, 2)}</pre>
       </details>
-      <div className="sc__acts">
-        <button className="btn" type="button" onClick={onSign} disabled={busy || signed}>
-          {signed ? "[ Signed ]" : busy ? "Waiting for the wallet…" : "[ Sign in HashPack ]"}
-        </button>
-        <span className="sc__note">
-          Sinon checks the token and the signature when you pay, before any money moves.
-        </span>
-      </div>
     </div>
   );
 }

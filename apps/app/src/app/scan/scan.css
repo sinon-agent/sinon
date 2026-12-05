@@ -49,6 +49,9 @@
   color: var(--ink-1);
   font-size: 14px;
 }
+.sc__rec {
+  box-shadow: inset 0 1px 0 var(--line);
+}
 .sc__note {
   font: 400 12px / 1.55 var(--font-mono);
   letter-spacing: 0;
@@ -76,8 +79,10 @@
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .sc__ghost {
+  flex: none;
   height: 32px;
   padding: 0 10px;
+  white-space: nowrap;
   border: 0;
   font: 500 12px / 1 var(--font-mono);
   letter-spacing: 0.06em;
@@ -171,9 +176,6 @@
   height: 14px;
   margin: 0;
   accent-color: var(--acc);
-}
-.sc__rec {
-  box-shadow: inset 0 1px 0 var(--line);
 }
 
 /* The consent: the well-known file, then the signature. */
@@ -291,4 +293,126 @@
   align-items: center;
   height: 40px;
   text-decoration: none;
+}
+
+/* ---------- Scan console: the strip, then the stage on show, full width ---------- */
+.sc__run {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.sc__lnk {
+  padding: 0;
+  font: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+/* The strip: five stages on one rail. Each has its own stretch of the rail: green when done,
+   red under the stage on show, faint while it waits. */
+.stp {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stp__i {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 2px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 4px 4px 0;
+  font: 500 11px / 1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  box-shadow: inset 0 2px 0 var(--line);
+  transition:
+    color 160ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
+}
+.stp__n {
+  display: grid;
+  grid-row: 1 / 3;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.stp__t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+.stp__s {
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--ink-3);
+}
+.stp__i:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+.stp--done {
+  box-shadow: inset 0 2px 0 var(--pass);
+}
+.stp--done .stp__n {
+  color: var(--pass);
+  box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.4);
+}
+.stp--done .stp__s {
+  color: var(--pass);
+}
+.stp__i[aria-current] {
+  color: var(--ink-1);
+  box-shadow: inset 0 2px 0 var(--acc);
+}
+.stp__i[aria-current] .stp__n {
+  color: #0a0a0b;
+  background: var(--acc);
+  box-shadow: none;
+}
+.stp__i:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .stp__i:not(:disabled):hover {
+    color: var(--ink-1);
+  }
+  .stp__i:not(:disabled):not([aria-current]):hover .stp__n {
+    box-shadow: inset 0 0 0 1px var(--ink-2);
+  }
+}
+
+@media (max-width: 600px) {
+  .stp__i {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+  .stp__n {
+    grid-row: auto;
+  }
+  .stp__t {
+    font-size: 10px;
+  }
+  .stp__s {
+    display: none;
+  }
 }
