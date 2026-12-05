@@ -15,8 +15,8 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
 
 ## Layout
 
-- Served under `basePath: "/app"` (`sinonai.xyz/app`); the landing owns the domain root. Plain
-  `<a>` and `<img>` paths need the `/app` prefix; `Link`, `redirect` and the router add it.
+- Served at `app.sinonai.xyz`, its own subdomain, from the root path (no `basePath`). The
+  landing at `sinonai.xyz` opens it in a new tab.
 - `src/lib/ens.ts`: every ENS read (viem, Sepolia, through the Universal Resolver in `@sinon/ens`).
   Public RPCs that allow browser CORS are tried in order; `NEXT_PUBLIC_SEPOLIA_RPC_URL` goes first.
 - Import `@sinon/ens` only (the browser entry). Never `@sinon/ens/node`: it pulls in Node-only

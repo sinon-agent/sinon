@@ -1,6 +1,9 @@
 import type * as React from "react";
 import { Site } from "./site";
 
+// The console runs on its own subdomain and always opens in a new tab.
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.sinonai.xyz";
+
 export default function Home() {
   return (
     <>
@@ -78,7 +81,7 @@ export default function Home() {
           </a>
         </nav>
         <div className="hd__side">
-          <a className="hd__btn" href="/app" data-app-link="">
+          <a className="hd__btn" href={APP_URL} target="_blank" rel="noopener" data-app-link="">
             <span aria-hidden="true">[</span>
             <span data-scramble="">OPEN APP</span>
             <span aria-hidden="true">]</span>
@@ -919,7 +922,7 @@ export default function Home() {
                 </h2>
               </div>
               <div className="aim__acts fin__acts">
-                <a className="aim__btn" href="/app">
+                <a className="aim__btn" href={APP_URL} target="_blank" rel="noopener">
                   <span aria-hidden="true">[</span>
                   <span data-scramble="">SCAN YOUR AGENT</span>
                   <span aria-hidden="true">]</span>

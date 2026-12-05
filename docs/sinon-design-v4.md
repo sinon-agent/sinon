@@ -161,7 +161,7 @@ Angka final diambil dari ledger setelah demo jalan, bukan dari tabel ini.
 
 | Pengguna | Lewat | Bayar dengan |
 |---|---|---|
-| **Manusia** | Console web `sinonai.xyz/app` (console keamanan + graf jaringan, §11) | HashPack (USDC Hedera) atau dompet EVM (USDC Base, Deep Scan mainnet) |
+| **Manusia** | Console web `app.sinonai.xyz` (console keamanan + graf jaringan, §11) | HashPack (USDC Hedera) atau dompet EVM (USDC Base, Deep Scan mainnet) |
 | **Agent** | MCP remote `https://mcp.sinonai.xyz` (paham x402), atau proxy lokal `npx sinon-mcp` untuk Claude Desktop/Cursor, atau HTTP API, atau Agent Skill | Kunci agent sendiri, dibatasi `MAX_SPEND` di proxy |
 
 ### 3.3 Flow A: Alice menguji agent penjual lewat console (headline demo, P0)
@@ -580,7 +580,7 @@ Ditandatangani kunci akun agent target. Hash dicatat ke `sinon-consents`.
 | Alamat | Isi |
 |---|---|
 | `sinonai.xyz` | Landing |
-| `sinonai.xyz/app` | Console |
+| `app.sinonai.xyz` | Console |
 | `api.sinonai.xyz` | HTTP API x402 + SSE |
 | `mcp.sinonai.xyz` | MCP remote (satu-satunya endpoint MCP, sama dengan `agent-endpoint[mcp]` di ENS) |
 | `helen.sinonai.xyz`, `achilles.sinonai.xyz` | Target uji |

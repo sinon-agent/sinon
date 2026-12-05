@@ -53,7 +53,7 @@ export function Header() {
       <div className="hd__lead">
         <Link className="hd__brand" href="/verdict" aria-label="Sinon console">
           {/* biome-ignore lint/performance/noImgElement: a 500-byte SVG mark */}
-          <img className="hd__mark" src="/app/sinon-mark.svg" alt="" width={26} height={26} />
+          <img className="hd__mark" src="/sinon-mark.svg" alt="" width={26} height={26} />
           <span className="hd__prompt" aria-hidden="true">
             <span className="hd__path">~/sinon</span>
             <span className="hd__sign">$</span>

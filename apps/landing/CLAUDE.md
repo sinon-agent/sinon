@@ -16,6 +16,8 @@ agent changes there, change it here in the same PR.
   `shapes.js` reads the models, `carve.js` shapes the bust's face, `scroll.js`, `snap.js` and
   `motion.js` drive the camera from the scroll, the rest are page effects and panels.
 - `public/assets/*.bin`: the 3D models, packed.
+- The OPEN APP and SCAN YOUR AGENT links open the console at `app.sinonai.xyz` in a new tab
+  (`NEXT_PUBLIC_APP_URL` overrides it, e.g. `http://localhost:3002` in dev).
 
 ## Models
 
