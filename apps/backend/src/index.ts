@@ -10,17 +10,13 @@ import { x402Gate } from "./payments/x402-gate.ts";
 import { AGENT_LIMITS, PROBE_PROMPTS } from "./router/agents.ts";
 import { evmPayer } from "./router/evm-payer.ts";
 import { createModelRouter } from "./router/model-router.ts";
-import type { ScanRunner } from "./scans/routes.ts";
+import { createVerdictPublisher } from "./scans/publish-verdict.ts";
+import { createRunner } from "./scans/runner.ts";
 import { eventHub, memoryStore } from "./scans/store.ts";
 
 if (!isHederaNetwork(config.hederaNetwork))
   throw new Error(`unsupported HEDERA_NETWORK ${config.hederaNetwork}`);
 const network = config.hederaNetwork;
-
-/** Replaced by the Agamemnon workflow (D2). Until then a paid scan fails loudly instead of faking a verdict. */
-const notWired: ScanRunner = async () => {
-  throw new Error("scan runner not wired yet (D2)");
-};
 
 const operator = process.env.HEDERA_ACCOUNT_ID;
 const operatorKey = process.env.HEDERA_PRIVATE_KEY;
@@ -67,6 +63,28 @@ const modelRouter = createModelRouter(
   },
 );
 
+const publish = createVerdictPublisher({
+  network,
+  ...(hcs ? { hcs } : {}),
+  reportsTopicId: config.publish.reportsTopicId,
+  ethRpcUrl: config.publish.ethRpcUrl,
+  calchasPrivateKey: config.publish.calchasPrivateKey,
+  ensUserRegistry: config.publish.ensUserRegistry,
+  ensVerdictResolver: config.publish.ensVerdictResolver,
+  ensTeamOwner: config.publish.ensTeamOwner,
+});
+const runner = createRunner(
+  {
+    network,
+    accountId: config.patroclus.accountId,
+    privateKey: config.patroclus.privateKey,
+    assets: config.patroclus.assets,
+    maxPerPayment: config.patroclus.maxPerPayment,
+    replays: config.patroclus.replays,
+  },
+  publish,
+);
+
 const app = createApp({
   network,
   ledgerTopicId: config.ledgerTopicId,
@@ -87,7 +105,7 @@ const app = createApp({
       wellKnown: fetchWellKnown(),
       now: () => new Date(),
     },
-    runner: notWired,
+    runner,
     modelRouter,
     ...(payments ? { payments } : {}),
     ...(ledger ? { ledger } : {}),
