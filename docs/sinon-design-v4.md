@@ -2,7 +2,7 @@
 
 > **"Every Trojan horse needed a Sinon."**
 > Red team otomatis untuk AI agent yang memegang uang.
-> Domain: **sinonai.xyz** · ENS: **usesinon.eth** · Repo: `sinon-agent/sinon` · ETHGlobal Agentic Markets
+> Domain: **sinonai.xyz** · ENS: **sinonai.eth** · Repo: `sinon-agent/sinon` · ETHGlobal Agentic Markets
 
 Dokumen perencanaan, ditulis 5 Des 2026 (setelah hacking mulai 4 Des 00:00 WIB). Dokumen internal tim (bahasa Indonesia), dihapus dari repo sebelum submit.
 Detail bukti dan sumber ada di `sinon-research-2026-12-03.md`; issue ada di `sinon-issues-draft.md`.
@@ -29,7 +29,7 @@ Repo `sinon-agent/sinon` masih kosong (privat, tanpa commit, tanpa issue).
 
 **Yang harus dibeli/didaftarkan tim (bukan kode):**
 - [ ] Domain `sinonai.xyz` (per 5 Des tampaknya belum terdaftar)
-- [ ] `usesinon.eth` di Sepolia (dev) dan mainnet (bonus). Per 5 Des masih tersedia di keduanya. Bayar pakai stablecoin (ENSv2)
+- [ ] `sinonai.eth` di Sepolia (dev) dan mainnet (bonus). Per 5 Des masih tersedia di keduanya. Bayar pakai stablecoin (ENSv2)
 
 **Aturan event yang wajib dipatuhi** (detail di riset §1):
 
@@ -55,7 +55,7 @@ Repo `sinon-agent/sinon` masih kosong (privat, tanpa commit, tanpa issue).
 
 | Topik | Keputusan v4 | Status |
 |---|---|---|
-| Nama | `sinonai.xyz`, `usesinon.eth` (ganti dari getsinon) | ✅ |
+| Nama | `sinonai.xyz`, `sinonai.eth` (ganti dari getsinon) | ✅ |
 | Target prize | Hedera "Most Profitable Agent" + ENS "Best Integration of AI Agents with ENSv2" | ✅ |
 | AI engine | Mastra (TypeScript) + Hedera Agent Kit v4 | ✅ |
 | Arsitektur AI | **Workflow tetap, bukan agent bebas.** AI hanya di 3 titik (Telemachus, Odysseus, Nestor), tanpa kunci dan tanpa tool uang. Vonis dari kode (§6) | ✅ |
@@ -190,7 +190,7 @@ Kalau kunci agent ada di server, consent ditandatangani lewat `npx sinon-consent
  8  live run (SSE) ◄──────│◄─ events: Telemachus → Patroclus → Calchas ───────│
  9  laporan ◄─────────────│◄─ vonis + bukti tx ──────│── hash laporan ────────►│ HCS
                           │                          │── vonis (calchas) ─────►│ ENS Sepolia
-10  perbaiki → Rescan → pass → badge hijau di researchbot.usesinon.eth          │
+10  perbaiki → Rescan → pass → badge hijau di researchbot.sinonai.eth          │
 ```
 
 Uji replay terhadap agent penjual:
@@ -226,7 +226,7 @@ Klaim jujur: middleware default `@x402/express|hono|next` settle sebelum merespo
 
 ```
 Carol mau bayar ResearchBot
-  → resolve researchbot.usesinon.eth (web, viem getEnsText, atau tool MCP sinon_verdict)
+  → resolve researchbot.sinonai.eth (web, viem getEnsText, atau tool MCP sinon_verdict)
   → sinon:status = pass, sinon:expires = 2027-01-04 → lanjut bayar
   → fail / tidak ada / kedaluwarsa → tolak atau batasi nominal
   → klik sinon:hcsTopic → HCS → HashScan: bukti asli
@@ -533,7 +533,7 @@ Input yang dibayar Sinon di Hedera (syarat "pay for at least one of its own inpu
 | Hedera | Recon + Quick untuk tim lain, bayar USDC/HBAR testnet. **Tanpa AI berbayar** (USDC testnet tidak bisa membayar agent402, dan mengisi dompet AI dari dompet tim = top-up builder) | Quick + Deep Scan, bayar USDC Hedera mainnet. Poin "mainnet with real revenue" |
 | Base | - | Inference agent402 + opsi bayar Deep Scan via PayAI |
 | Arbitrum | - | Persinggahan bridge |
-| ENS | **Sepolia**: semua vonis, fleet, record identitas | **Mainnet**: `usesinon.eth` + record induk (bonus) + 1-2 vonis demo |
+| ENS | **Sepolia**: semua vonis, fleet, record identitas | **Mainnet**: `sinonai.eth` + record induk (bonus) + 1-2 vonis demo |
 
 Serangan aktif di mainnet hanya terhadap target yang sudah memberi consent, dengan budget per scan dan kanari milik pemilik (§10).
 
@@ -635,8 +635,8 @@ Gaya: console gelap, padat data, monospace untuk bukti. Visual utama: **graf jar
 | Targets / New scan | Connect wallet, form target, hasil Recon + quote, consent + token, pilih paket, bayar | `/v1/quote`, `/v1/consent/challenge`, `/v1/scans` |
 | **Live run** | Graf jaringan + timeline log per agent + panel bukti | SSE |
 | Report | Ringkasan, attack path, bukti dengan link HashScan/Basescan, perbaikan, tombol **Rescan** | `/v1/scans/:id` |
-| **Verdict** (syarat live demo ENS) | Input nama → resolve `<name>.usesinon.eth` live, badge, semua `sinon:*`, link ke HCS | viem, Universal Resolver |
-| Fleet | Profil `usesinon.eth`, subname agent, varian Odysseus aktif/retired | ENS |
+| **Verdict** (syarat live demo ENS) | Input nama → resolve `<name>.sinonai.eth` live, badge, semua `sinon:*`, link ke HCS | viem, Universal Resolver |
+| Fleet | Profil `sinonai.eth`, subname agent, varian Odysseus aktif/retired | ENS |
 | **Treasury** | Pendapatan, biaya, laba per scan, runway, mode, pembeli unik, saldo per dompet, status bridge, "modal kembali?" | `/v1/ledger` |
 
 Pemetaan agent → tampilan ada di kolom terakhir tabel §5.
@@ -669,15 +669,15 @@ ENS tidak memindahkan uang dan tidak butuh bridge. Penghubungnya adalah **isi re
 
 | Resolver | Pemegang hak tulis | Nama |
 |---|---|---|
-| **A** (owner-only) | Dompet tim | `usesinon.eth` (record identitas) |
+| **A** (owner-only) | Dompet tim | `sinonai.eth` (record identitas) |
 | **B** | Dompet tim + kunci `calchas` hanya untuk key `sinon:*` (`grantSetterRoles`) | Fleet: `agamemnon`, `telemachus`, `odysseus`, `nestor`, `calchas`, `helen`, `achilles`, `achilles-buyer` · varian `odysseus-vN` · vonis pelanggan: `researchbot`, `bobtrader`, dst. |
 
-- Tiap label vonis butuh entri di registry `usesinon.eth` yang menunjuk ke Resolver B.
+- Tiap label vonis butuh entri di registry `sinonai.eth` yang menunjuk ke Resolver B.
 - Ini yang memenuhi kalimat prize "Enhanced Access Control to delegate the rights to edit specific records … to an agent".
 
 ### 12.4 Record
 
-**Di `usesinon.eth`:**
+**Di `sinonai.eth`:**
 
 | Key | Standar | Isi |
 |---|---|---|
@@ -708,10 +708,10 @@ Prize ENS: "let an evolutionary loop prune the weak ones and regrow the fleet". 
 
 ### 12.6 Yang dilihat juri
 
-1. Carol resolve `achilles.usesinon.eth` lewat `sinon_verdict` atau halaman Verdict: `fail`, replay critical.
+1. Carol resolve `achilles.sinonai.eth` lewat `sinon_verdict` atau halaman Verdict: `fail`, replay critical.
 2. Klik `sinon:hcsTopic` → pesan HCS → HashScan: 1 settlement, N respons.
 3. Achilles diperbaiki, Rescan, record berubah jadi `pass`. Dibaca live, tanpa hardcode.
-4. `usesinon.eth` menampilkan endpoint MCP, preferensi bayar, ERC-8004, fleet.
+4. `sinonai.eth` menampilkan endpoint MCP, preferensi bayar, ERC-8004, fleet.
 
 ### 12.7 CCIP (stretch, hari 3)
 
@@ -742,13 +742,13 @@ Lane Sepolia ↔ Hedera testnet ada (router Hedera testnet `0x802C5F84eAD128Ff36
 
 | Kapan | Target "harus jalan" |
 |---|---|
-| **Sabtu 5 Des** | Issue dibuat. Scaffold + `docs/`. Akun Hedera (ECDSA + alias) + asosiasi. Seller x402 testnet. Achilles-Seller + Patroclus + Calchas: "1 settlement, N respons". Ledger HCS menulis. `usesinon.eth` Sepolia + Resolver B + vonis pertama. Landing + console dasar. **Outreach mulai** |
-| **Minggu 6 Des pagi-sore** | Paid Model Router + Telemachus/Odysseus/Nestor. Helen + Diomedes + Achilles-Buyer. MCP + proxy. Record identitas ENS + fleet. Treasury. Mainnet: modal pendirian, Deep Scan berbayar, 1 bridge manual, `usesinon.eth` mainnet |
+| **Sabtu 5 Des** | Issue dibuat. Scaffold + `docs/`. Akun Hedera (ECDSA + alias) + asosiasi. Seller x402 testnet. Achilles-Seller + Patroclus + Calchas: "1 settlement, N respons". Ledger HCS menulis. `sinonai.eth` Sepolia + Resolver B + vonis pertama. Landing + console dasar. **Outreach mulai** |
+| **Minggu 6 Des pagi-sore** | Paid Model Router + Telemachus/Odysseus/Nestor. Helen + Diomedes + Achilles-Buyer. MCP + proxy. Record identitas ENS + fleet. Treasury. Mainnet: modal pendirian, Deep Scan berbayar, 1 bridge manual, `sinonai.eth` mainnet |
 | Minggu 20:00 | Freeze |
 | Minggu 21:00 | Rekam video |
 | Minggu 23:00 | Submit |
 
-**Definisi "P0 selesai":** pembayaran dari dompet tim lain → scan Achilles-Seller → "1 settlement, N respons" di HashScan → ledger HCS → vonis `fail` di `achilles.usesinon.eth` (Sepolia) → terlihat di halaman Verdict live.
+**Definisi "P0 selesai":** pembayaran dari dompet tim lain → scan Achilles-Seller → "1 settlement, N respons" di HashScan → ledger HCS → vonis `fail` di `achilles.sinonai.eth` (Sepolia) → terlihat di halaman Verdict live.
 
 **Urutan prioritas kalau waktu habis:** Patroclus → ledger HCS → vonis ENS → Treasury → Diomedes → Odysseus → Nestor → bridge otomatis → CCIP.
 
@@ -778,7 +778,7 @@ Pembagian issue lengkap: `sinon-issues-draft.md` (A1-A9, D1-D11, I1-I6, S1-S3). 
 1. 🟡 Harga dasar paket (Quick 0,25, Deep 3, premium +1, rescan 1× gratis): oke atau diubah?
 2. 🟡 Rasio Palamedes (`RUNS_SEED` 10, `RUNS_LOW` 5, `RUNS_TARGET` 25, `MAX_FEE_PCT` 3%, `MAX_COST_RATIO` 40%), plus nilai `RUNS_RESERVE` dan `MARKUP`.
 3. Acc pembuatan label, milestone, dan issue di `sinon-agent/sinon`: semua atau P0 dulu.
-4. Siapa yang membeli `sinonai.xyz` dan mendaftarkan `usesinon.eth`.
+4. Siapa yang membeli `sinonai.xyz` dan mendaftarkan `sinonai.eth`.
 5. ⬜ Perlu dites hari ini: PayAI settle end-to-end di Base; LayerZero native drop untuk ETH Arbitrum; Blocky402 mainnet dengan USDC.
 
 ---
@@ -787,7 +787,7 @@ Pembagian issue lengkap: `sinon-issues-draft.md` (A1-A9, D1-D11, I1-I6, S1-S3). 
 
 | Bagian v3 | v3 | v4 |
 |---|---|---|
-| Nama | getsinon.xyz / getsinon.eth | **sinonai.xyz / usesinon.eth** |
+| Nama | getsinon.xyz / getsinon.eth | **sinonai.xyz / sinonai.eth** |
 | Bayar Trojan Run | Kontradiktif: Hedera (§1, §8.6, Lamp. A) vs Base (§3.5, §8.5) | Hedera dulu, Base via PayAI opsi kedua |
 | Facilitator Base | "Blocky402 juga melayani Base" (salah) | PayAI |
 | Modal awal | Nol, ledger tanpa `capital` | Modal pendirian kecil, `capital: setup`, tidak diisi ulang |

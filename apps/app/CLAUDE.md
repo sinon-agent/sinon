@@ -8,7 +8,7 @@ chains as nodes; attacks and money as edges) driven by the SSE stream (`ScanEven
 `@sinon/shared`).
 
 Pages: new scan (connect wallet, target, recon + quote, consent, pay), live run, report (with
-Rescan), verdict (`<name>.usesinon.eth` resolved live, no hardcoded values), fleet, treasury (from
+Rescan), verdict (`<name>.sinonai.eth` resolved live, no hardcoded values), fleet, treasury (from
 the HCS ledger).
 
 Layout changes animate smoothly and respect `prefers-reduced-motion`.

@@ -1,9 +1,9 @@
 # packages/ens
 
-Owner: Axel. ENSv2 on Sepolia (verdicts) and mainnet (`usesinon.eth`). viem 2.58+ to read, ENSjs
+Owner: Axel. ENSv2 on Sepolia (verdicts) and mainnet (`sinonai.eth`). viem 2.58+ to read, ENSjs
 5.4 to write (ens-cli has no data records or role grants).
 
-- Two PermissionedResolvers: A (team only) holds `usesinon.eth`; B holds the fleet and every
+- Two PermissionedResolvers: A (team only) holds `sinonai.eth`; B holds the fleet and every
   verdict subname. Calchas's key gets setter roles for `sinon:*` keys on B only, because a per-key
   grant applies to every name in a resolver.
 - Read through the Universal Resolver. Do not gate on `supportsInterface(0xecbfada3)`: it returns

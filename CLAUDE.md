@@ -66,7 +66,7 @@ apps/landing (sinonai.xyz)      apps/app (sinonai.xyz/app, console + live graph)
                   |             the backend router.
                   v
    Hedera (x402 via Blocky402, HCS ledger, Mirror Node)   Base (agent402 inference, PayAI)
-   ENS Sepolia (verdicts) / mainnet (usesinon.eth)        contracts/ (UUPS, verified)
+   ENS Sepolia (verdicts) / mainnet (sinonai.eth)        contracts/ (UUPS, verified)
 ```
 
 ## Rules that hold everywhere
