@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Sinon",
   description: "Automated red team for AI agents that hold money.",
-  icons: { icon: "/app/sinon-mark.svg" },
+  icons: { icon: "/sinon-mark.svg" },
 };
 
 export const viewport: Viewport = { themeColor: "#000" };
