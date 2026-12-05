@@ -58,3 +58,16 @@ Source of truth for scripts: `packages/ens/deployments/sepolia.json`.
 | HCS-14 UAID | `uaid:aid:8WwiYBjSAgdXgYEHraqj8Ebh6je5TdHKE7WdkNsrmXJTstPhRmn8HXEfWhX2myqa9J;uid=0;registry=erc-8004;nativeId=eip155:11155111:0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` |
 
 Recreate or update: `pnpm --filter @sinon/ens erc8004:register` (reads `AGENT_PRIVATE_KEY`, `HEDERA_ACCOUNT_ID`, `SEPOLIA_RPC_URL`).
+
+## Identity records on `sinonai.eth` (Sepolia, Resolver A)
+
+| Record | Standard | Value |
+| --- | --- | --- |
+| `agent-context` | ENSIP-26 text | What Sinon does, how to pay, accounts, registries, rules of engagement |
+| `agent-endpoint[mcp]` / `[web]` | ENSIP-26 text | `https://mcp.sinonai.xyz` / `https://sinonai.xyz` |
+| `agent-registration[0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e][11672]` | ENSIP-25 text | `1` (ERC-8004 agent #11672 on Sepolia) |
+| `payment-preference` | ENSIP-31 data | USDC on Hedera testnet as `eip155:296` (`0x00010000020128140000000000000000000000000000000000068cda`) |
+| `accounts[11155111]`, `accounts[296]` + proofs | ENSIP-28 data | Sinon's key, consent signed by that key (EIP-712), valid 180 days |
+| `accounts-chains` | ENSIP-28 data | `11155111, 296` |
+
+Write: [tx](https://sepolia.etherscan.io/tx/0xa30d7b978968b5e76a12eee18441f85f40b967d6d9ccbb5b061a8a053f1c0537). Re-check any time: `node --experimental-strip-types packages/ens/scripts/set-identity-records.ts --verify-only`.
