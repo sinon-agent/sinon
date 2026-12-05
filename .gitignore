@@ -1,0 +1,47 @@
+# ---------- dependencies ----------
+node_modules/
+# restored by `pnpm contracts:deps`, see contracts/README.md
+contracts/lib/
+
+# ---------- build output ----------
+dist/
+out/
+build/
+.next/
+.turbo/
+.mastra/
+*.tsbuildinfo
+next-env.d.ts
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+
+# ---------- coverage ----------
+coverage/
+lcov.info
+
+# ---------- secrets & environment ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+
+# ---------- logs ----------
+*.log
+
+# ---------- editors & os ----------
+.DS_Store
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ---------- misc ----------
+.vercel
+
+# Indonesian planning notes, kept out of the repo (see docs/CLAUDE.md)
+/sinon-issues-draft.md
+/sinon-research-*.md
