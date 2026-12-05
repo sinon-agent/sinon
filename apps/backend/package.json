@@ -16,7 +16,10 @@
     "@sinon/hedera": "workspace:*",
     "@sinon/shared": "workspace:*",
     "@sinon/x402": "workspace:*",
-    "hono": "^4.10.0"
+    "@x402/core": "~2.33.0",
+    "@x402/evm": "~2.33.0",
+    "hono": "^4.10.0",
+    "viem": "^2.58.10"
   },
   "devDependencies": {
     "@sinon/tsconfig": "workspace:*",
