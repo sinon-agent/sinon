@@ -1,3 +1,4 @@
+export { type CreatedAccount, createAliasedAccount } from "./accounts.ts";
 export { createClient, type HederaSigner } from "./client.ts";
 export {
   createTopic,
