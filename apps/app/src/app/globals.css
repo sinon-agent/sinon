@@ -1,26 +1,728 @@
 @import "tailwindcss";
 
+/* Fonts and colours match the landing page (apps/landing). */
+@font-face {
+  font-family: "Geist Pixel Square";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-pixel/GeistPixel-Square.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-mono/GeistMono-Regular.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-mono/GeistMono-Medium.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --site: #000;
+  --panel: rgba(10, 10, 11, 0.86);
+  --line: rgba(252, 252, 252, 0.1);
+  --line-soft: rgba(252, 252, 252, 0.06);
+  --ink-1: #fcfcfc;
+  --ink-2: #a4a4aa;
+  --ink-3: #88888e;
+  --acc: #f2120b;
+  --pass: #7be38f;
+  --warn: #e2e626;
+  --bronze: #d9b58a;
+  --font-pixel: "Geist Pixel Square", "Geist Mono", ui-monospace, monospace;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--site);
+}
+body {
+  min-height: 100dvh;
+  margin: 0;
+  font: 400 13px / 1.55 var(--font-mono);
+  color: var(--ink-1);
+  background:
+    linear-gradient(rgba(252, 252, 252, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(252, 252, 252, 0.035) 1px, transparent 1px) 0 0 / 48px 48px,
+    var(--site);
+  -webkit-font-smoothing: antialiased;
+}
+code {
+  font: 500 0.92em var(--font-mono);
+  color: var(--ink-1);
+}
+/* Every scrollbar: a thin dark-red thumb on a clear track, no arrow buttons. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #7a0a06 transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #7a0a06;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a50f08;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Header ----------
+   The landing page's header: rigid, square, mono, Sinon's prompt on the left, the pages in the
+   middle. It stays put across the top while the page scrolls. */
+.hd {
+  --hd-h: 56px;
+  --hd-line: rgba(252, 252, 252, 0.1);
+  --hd-acc: #f2120b;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: var(--hd-h);
+  padding: 0 24px;
+  background: rgba(0, 0, 0, 0.88);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 var(--hd-line);
+  font: 500 13px / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-2);
+}
+/* Lead and an empty side of equal width keep the pages centred. */
+.hd__lead,
+.hd__side {
+  display: flex;
+  flex: 1 1 0;
+}
+
+.hd__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--hd-h);
+  color: var(--ink-1);
+}
+.hd__mark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.hd__prompt {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.hd__path {
+  color: var(--ink-1);
+  transition: color 300ms var(--ease-out);
+}
+.hd__sign {
+  margin-left: 0.6ch;
+  color: var(--ink-1);
+}
+.hd__caret {
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.45ch;
+  background: var(--ink-1);
+  animation: hd-caret 1.06s steps(1) infinite;
+}
+@keyframes hd-caret {
+  50% {
+    opacity: 0;
   }
 }
 
+.hd__nav {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--hd-h);
+}
+.hd__nav a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7ch;
+  padding: 0 14px;
+  color: var(--ink-2);
+  transition: color 160ms var(--ease-out);
+}
+.hd__sl {
+  color: var(--ink-3);
+  transition: color 160ms var(--ease-out);
+}
+.hd__nav a[aria-current] {
+  color: var(--ink-1);
+}
+.hd__nav a[aria-current] .hd__sl {
+  color: var(--hd-acc);
+}
+/* The page in view: a rigid bar along the bottom edge. */
+.hd__pip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--hd-acc);
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-expo),
+    width 420ms var(--ease-expo),
+    opacity 160ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+.hd__nav.is-on .hd__pip {
+  opacity: 1;
+}
+
+.hd a:focus-visible {
+  outline: 1px solid var(--hd-acc);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hd__nav a:hover {
+    color: var(--ink-1);
+  }
+  .hd__nav a:hover .hd__sl {
+    color: var(--hd-acc);
+  }
+}
+.hd {
+  animation: hd-in 600ms var(--ease-expo) backwards;
+}
+@keyframes hd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@media (max-width: 1060px) {
+  .hd__nav a {
+    padding: 0 9px;
+  }
+  .hd__sl {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .hd__side {
+    display: none;
+  }
+  .hd__nav a {
+    padding: 0 8px;
+  }
+  .hd {
+    padding: 0 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd__caret {
+    animation: none;
+  }
+}
+
+/* The page scrolls in its own box under the header, so its scrollbar starts below the header in
+   every browser and the header spans the full width. */
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  height: 100%;
+  overflow: hidden;
+}
+.scroller {
+  position: fixed;
+  inset: 56px 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+/* ---------- Page: one centred column ---------- */
+.pg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* boxes never outgrow the column */
+  gap: 16px;
+  max-width: 880px;
+  margin-inline: auto;
+}
+.pg__by {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.ph {
+  padding: 8px 0;
+}
+.ph__t {
+  margin: 0;
+  font: 400 40px / 0.98 var(--font-pixel);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.ph__sub {
+  display: block;
+  margin-top: 0.12em;
+  color: var(--acc);
+}
+.ph__p {
+  max-width: none;
+  margin: 16px 0 0;
+  color: var(--ink-2);
+}
+@media (max-width: 600px) {
+  .ph__t {
+    font-size: 30px;
+  }
+}
+
+/* A panel: mono, a head row, thin rules. */
+.box {
+  font: 500 12px / 1.45 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  background: var(--panel);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 48px -20px rgba(0, 0, 0, 0.9);
+}
+.box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 40px;
+  padding: 0 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.box__meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+}
+.box__meta i {
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+}
+.box__foot {
+  margin: 0;
+  padding: 10px 16px;
+  color: var(--ink-3);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.box__foot b {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+/* The resolver line. */
+.rsv {
+  display: flex;
+  align-items: stretch;
+  height: 48px;
+  margin: 0;
+  font-size: 14px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.rsv__ps {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 16px;
+  color: var(--acc);
+  white-space: nowrap;
+}
+.rsv__in {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 0 0 12px;
+  border: 0;
+  font: inherit;
+  text-align: right;
+  color: var(--ink-1);
+  background: transparent;
+  caret-color: var(--acc);
+}
+.rsv__in::placeholder {
+  color: var(--ink-3);
+  opacity: 0.6;
+}
+.rsv__in:focus-visible {
+  outline: none;
+}
+.rsv:focus-within {
+  background: rgba(252, 252, 252, 0.03);
+}
+.rsv__sfx {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.rsv__btn,
+.btn {
+  flex: none;
+  padding: 0 16px;
+  border: 0;
+  font: 500 12px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0a0a0b;
+  background: var(--acc);
+  cursor: pointer;
+  transition:
+    background-color 200ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.btn {
+  height: 32px;
+}
+.rsv__btn:focus-visible,
+.btn:focus-visible {
+  outline: 1px solid var(--ink-1);
+  outline-offset: -4px;
+}
+.rsv__err {
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--acc);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.rsv__try {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.rsv__try span {
+  margin-right: 4px;
+}
+.rsv__try button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+  cursor: pointer;
+}
+.rsv__try button:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rsv__btn:hover,
+  .btn:hover {
+    color: var(--acc);
+    background: #0a0a0b;
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+  .rsv__try button:hover {
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+}
+@media (max-width: 600px) {
+  .rsv__ps {
+    display: none;
+  }
+  .rsv__in {
+    padding-left: 16px;
+  }
+}
+
+/* Result. */
+.box--empty .empty {
+  margin: 0;
+  padding: 20px 16px;
+  font: 400 13px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.res__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.st {
+  --st: var(--ink-3);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 16px;
+  box-shadow:
+    inset 3px 0 0 var(--st),
+    inset 0 -1px 0 var(--line);
+  animation: st-in 420ms var(--ease-out);
+}
+.st__word {
+  font: 400 40px / 1 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--st);
+}
+.st__say {
+  margin: 0;
+  max-width: 52ch;
+  font: 400 13px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-1);
+}
+.st--pass {
+  --st: var(--pass);
+}
+.st--fail {
+  --st: var(--acc);
+}
+.st--fail .st__word {
+  padding: 4px 10px 2px;
+  color: #0a0a0b;
+  background: var(--acc);
+}
+.st--pass .st__word {
+  padding: 4px 10px 2px;
+  color: #0a0a0b;
+  background: var(--pass);
+}
+.st--expired {
+  --st: var(--bronze);
+}
+.st--inconclusive,
+.st--partial {
+  --st: var(--warn);
+}
+.st--error {
+  --st: var(--acc);
+}
+.st--none .st__word,
+.st--reading .st__word,
+.st--error .st__word {
+  font-size: 28px;
+}
+.st--reading .st__word {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+@media (max-width: 600px) {
+  .st {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .st .btn,
+  .st__word {
+    justify-self: start;
+  }
+}
+@keyframes st-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+
+/* Findings: one row per attack, its level on the right. */
+.fnd {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.fnd__row {
+  --lv: var(--ink-3);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  box-shadow: inset -1px 0 0 var(--line-soft);
+}
+.fnd__a {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.fnd__x {
+  display: block;
+  margin-top: 2px;
+  font: 400 11px / 1.4 var(--font-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.fnd__l {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lv);
+}
+.lv--critical,
+.lv--high {
+  --lv: var(--acc);
+}
+.lv--medium,
+.lv--low {
+  --lv: var(--warn);
+}
+
+/* Records: key left, value right. */
+.rec {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+  padding: 4px 16px 8px;
+}
+.rec > div {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  gap: 16px;
+  padding: 8px 0;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.rec > div:last-child {
+  box-shadow: none;
+}
+.rec dt {
+  color: var(--ink-3);
+}
+.rec dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink-1);
+}
+.is-muted,
+.rec dd.is-muted {
+  color: var(--ink-3);
+}
+.dim {
+  color: var(--ink-3);
+}
+.line {
+  display: block;
+}
+.c-pass {
+  color: var(--pass);
+  font-weight: 500;
+}
+.c-fail {
+  color: var(--acc);
+}
+.lnk {
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 18, 11, 0.6);
+  text-underline-offset: 3px;
+}
+.lnk:hover {
+  color: var(--acc);
+}
+.lnk:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .rec {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* The agent context, folded. */
+.ctx {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.ctx summary {
+  padding: 10px 16px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.ctx summary:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: -4px;
+}
+.ctx pre {
+  max-height: 280px;
+  margin: 0;
+  padding: 0 16px 14px;
+  overflow: auto;
+  font: 400 11px / 1.5 var(--font-mono);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st,
+  .st--reading .st__word {
+    animation: none;
+  }
 }
