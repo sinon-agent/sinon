@@ -5,6 +5,7 @@ import { initArmy } from "./army.js";
 import { initCloud } from "./cloud.js";
 import { initGlow } from "./glow.js";
 import { initHeader, initHero } from "./header.js";
+import { initLedger } from "./ledger.js";
 import { initMotion } from "./motion.js";
 import { initParallax } from "./parallax.js";
 import { initPersuade } from "./persuade.js";
@@ -48,6 +49,7 @@ export function start() {
   initSnap(scroll);
   initGlow(".panel");
   initVerdict();
+  void initLedger(); // handles its own errors: the dashes stay
   heroOut();
 
   // The HUD frames the head; on wide screens the bust stands right.
