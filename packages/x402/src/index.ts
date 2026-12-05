@@ -13,5 +13,6 @@ export {
   recordRevenue,
   type SettledPayment,
   settlementToLedger,
+  type TeamOf,
 } from "./ledger.ts";
 export { createSeller, type HederaPrice, hederaAccepts, type SellerConfig } from "./seller.ts";
