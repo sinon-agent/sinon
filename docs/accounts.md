@@ -71,3 +71,9 @@ Recreate or update: `pnpm --filter @sinon/ens erc8004:register` (reads `AGENT_PR
 | `accounts-chains` | ENSIP-28 data | `11155111, 296` |
 
 Write: [tx](https://sepolia.etherscan.io/tx/0xa30d7b978968b5e76a12eee18441f85f40b967d6d9ccbb5b061a8a053f1c0537). Re-check any time: `node --experimental-strip-types packages/ens/scripts/set-identity-records.ts --verify-only`.
+
+## Fleet subtree (Sepolia, Resolver B)
+
+`agamemnon`, `telemachus`, `odysseus`, `nestor`, `calchas`, `helen`, `achilles`, `achilles-buyer` under `sinonai.eth`, each with `description`, `sinon:kind` and `sinon:fleet`. Odysseus payload variants live as `odysseus-vN` with `sinon:status` (`active` / `retired`), `sinon:parent` and `sinon:score` (`proven/attempts`).
+
+Calchas holds the registrar role on the user registry and setter roles for `sinon:status`, `sinon:parent`, `sinon:score`, so it prunes and regrows variants with its own key while the team wallet keeps ownership of every name. Setup: `pnpm --filter @sinon/ens fleet:setup`; evolve: `pnpm --filter @sinon/ens fleet:evolve <scores.json>`.
