@@ -1,0 +1,7 @@
+sh scripts/check-banned-words.sh --msg "$1"
+
+# Conventional, scoped by area: feat(backend): ..., fix(contracts): ..., docs: ...
+if ! head -1 "$1" | grep -Eq '^(feat|fix|docs|chore|refactor|test|ci|build|perf|style)(\([a-z0-9-]+\))?!?: .+'; then
+  echo "error: commit message must be conventional, e.g. 'feat(backend): add scan route'" >&2
+  exit 1
+fi
