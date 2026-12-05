@@ -1,9 +1,53 @@
 import { serve } from "@hono/node-server";
+import { isHederaNetwork } from "@sinon/hedera";
+import { fetchWellKnown, mirrorAccountKey } from "./ajax/consent.ts";
+import { createRateLimit } from "./ajax/rate-limit.ts";
 import { createApp } from "./app.ts";
 import { config } from "./config.ts";
+import type { ScanRunner } from "./scans/routes.ts";
+import { eventHub, memoryStore } from "./scans/store.ts";
 
-const app = createApp({ network: config.hederaNetwork, ledgerTopicId: config.ledgerTopicId });
+if (!isHederaNetwork(config.hederaNetwork))
+  throw new Error(`unsupported HEDERA_NETWORK ${config.hederaNetwork}`);
+const network = config.hederaNetwork;
 
-serve({ fetch: app.fetch, port: config.port }, (info) => {
-  console.log(`sinon backend on :${info.port} (${config.hederaNetwork})`);
+/** Replaced by the Agamemnon workflow (D2). Until then a paid scan fails loudly instead of faking a verdict. */
+const notWired: ScanRunner = async () => {
+  throw new Error("scan runner not wired yet (D2)");
+};
+
+const store = memoryStore();
+const app = createApp({
+  network,
+  ledgerTopicId: config.ledgerTopicId,
+  scans: {
+    store,
+    hub: eventHub(store),
+    network,
+    prices: {
+      asset: config.priceAsset,
+      network,
+      base: config.prices,
+      targetCalls: { quick: 1, deep: 3, "premium-report": 0 },
+      quoteTtlMs: config.quoteTtlMs,
+    },
+    consent: {
+      accountKey: mirrorAccountKey(network),
+      wellKnown: fetchWellKnown(),
+      now: () => new Date(),
+    },
+    runner: notWired,
+    rateLimit: createRateLimit({ limit: config.rateLimitPerHour, windowMs: 60 * 60 * 1000 }),
+    ...(config.helenUrl
+      ? { mission: { seller: config.helenUrl, budget: config.missionBudget } }
+      : {}),
+    allowPrivateTargets: config.allowPrivateTargets,
+  },
 });
+
+serve(
+  { fetch: app.fetch, port: config.port, hostname: process.env.HOST ?? "127.0.0.1" },
+  (info) => {
+    console.log(`sinon backend on :${info.port} (${network})`);
+  },
+);
