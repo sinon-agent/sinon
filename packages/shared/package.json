@@ -1,0 +1,22 @@
+{
+  "name": "@sinon/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schemas shared by every app: SSE scan events, HCS ledger entries, consent (Zod)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}
