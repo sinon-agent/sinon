@@ -1,7 +1,6 @@
+import { redirect } from "next/navigation";
+
+// The new-scan console comes next; until then the console opens on the verdict check.
 export default function Home() {
-  return (
-    <main className="flex min-h-screen items-center justify-center">
-      <h1 className="font-mono text-xl">Sinon</h1>
-    </main>
-  );
+  redirect("/verdict");
 }
