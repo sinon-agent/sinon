@@ -1,9 +1,9 @@
 /* Live run: the network graph, the timeline, the report. Same panels and colours as the console. */
 
 .rn__id {
-  font-size: 0.5em;
   letter-spacing: 0.02em;
   text-transform: none;
+  color: var(--acc);
 }
 
 /* A steady red square while the scan runs. */
@@ -16,58 +16,200 @@
   padding: 12px 8px 8px;
   overflow-x: auto;
 }
+
+/* The run at a glance: the verdict leads, wider, with its colour down the left edge. */
+.rf {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.rf > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  box-shadow: inset -1px 0 0 var(--line-soft);
+}
+.rf > div:last-child {
+  box-shadow: none;
+}
+.rf dt {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.rf dd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font: 400 30px / 1 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.rf dd small {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.rf__s {
+  margin-top: auto;
+  font: 400 11px / 1.45 var(--font-mono);
+  color: var(--ink-3);
+}
+.rf__v {
+  background: linear-gradient(90deg, var(--rf, transparent) 0 3px, transparent 3px);
+}
+.rf__v dd {
+  font-size: 40px;
+  color: var(--rf-ink, var(--ink-1));
+}
+.rf--fail {
+  --rf: var(--acc);
+  --rf-ink: var(--acc);
+}
+.rf--pass {
+  --rf: var(--pass);
+  --rf-ink: var(--pass);
+}
+.rf--not-proven {
+  --rf: var(--warn);
+  --rf-ink: var(--warn);
+}
+.rf--open .rf__v dd {
+  color: var(--ink-3);
+}
+/* One mark per answer: the paid one green, the rest served on the same payment. */
+.rf__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.rf__dots i {
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+}
+.rf__dots i.is-paid {
+  background: var(--pass);
+}
+.rf--pass .rf__dots i:not(.is-paid) {
+  background: var(--ink-3);
+}
+/* One tick per event along the run. */
+.rf__ticks {
+  position: relative;
+  height: 8px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.rf__ticks > i {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 8px;
+  margin-left: -1px;
+  background: var(--ink-2);
+}
+@media (max-width: 760px) {
+  .rf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rf__v {
+    grid-column: 1 / -1;
+  }
+  .rf > div {
+    box-shadow:
+      inset -1px 0 0 var(--line-soft),
+      inset 0 -1px 0 var(--line-soft);
+  }
+}
+/* Drawn at most at its own size, centred: wider panels do not blow the labels up. */
 .gr {
   display: block;
   width: 100%;
+  max-width: 880px;
+  margin-inline: auto;
   min-width: 600px;
   height: auto;
   font-family: var(--font-mono);
 }
-.gr__n rect {
-  fill: #0a0a0b;
-  stroke: var(--line);
-  stroke-width: 1;
+.gr__ring {
+  fill: none;
+  stroke: rgba(252, 252, 252, 0.05);
+}
+.gr__spoke {
+  stroke: rgba(252, 252, 252, 0.08);
   transition: stroke 240ms var(--ease-out);
 }
-.gr__n .gr__bar {
-  fill: var(--ink-3);
-  stroke: none;
-  transition: fill 240ms var(--ease-out);
+.gr__spoke.is-on {
+  stroke: rgba(252, 252, 252, 0.22);
+}
+.gr__n circle {
+  fill: #0a0a0b;
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+  transition:
+    fill 240ms var(--ease-out),
+    stroke 240ms var(--ease-out);
 }
 .gr__name {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.08em;
-  fill: var(--ink-1);
+  fill: var(--ink-2);
 }
 .gr__role {
-  font-size: 10px;
+  font-size: 9.5px;
   fill: var(--ink-3);
 }
+/* Not in this scan (yet): faint. */
 .gr__n--idle {
-  opacity: 0.55;
+  opacity: 0.4;
 }
-.gr__n--idle .gr__bar {
-  fill: var(--line);
-}
-.gr__n--running rect:first-child {
-  stroke: var(--acc);
-}
-.gr__n--running .gr__bar {
+.gr__n--running circle {
   fill: var(--acc);
+  stroke: rgba(242, 18, 11, 0.35);
+  stroke-width: 6;
   animation: pulse 0.9s ease-in-out infinite alternate;
 }
-.gr__n--done .gr__bar {
-  fill: var(--pass);
-}
-.gr__n--failed rect:first-child {
-  stroke: rgba(242, 18, 11, 0.5);
-}
-.gr__n--failed .gr__bar {
+.gr__n--running .gr__name {
   fill: var(--acc);
 }
-.gr__n--chain .gr__name {
+.gr__n--done circle {
+  fill: var(--pass);
+  stroke: var(--pass);
+}
+.gr__n--done .gr__name {
+  fill: var(--ink-1);
+}
+.gr__n--failed circle {
+  stroke: var(--acc);
+}
+/* The target and the chains: bronze rings, outside the line-up. */
+.gr__n--out circle {
+  stroke: var(--bronze);
+}
+.gr__n--out.gr__n--done circle {
   fill: var(--bronze);
+}
+.gr__n.gr__n--lead circle {
+  fill: var(--acc);
+  stroke: rgba(242, 18, 11, 0.3);
+  stroke-width: 6;
+}
+.gr__n--lead.gr__n--idle {
+  opacity: 1;
+}
+.gr__n--lead .gr__name {
+  fill: var(--ink-1);
+}
+.gr__lock {
+  fill: none;
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+  transition: transform 420ms var(--ease-out);
 }
 
 .gr__e path {
@@ -95,7 +237,8 @@
   fill: var(--acc);
 }
 .gr__e--done path {
-  stroke: var(--ink-3);
+  stroke: rgba(242, 18, 11, 0.6);
+  stroke-dasharray: 3 4;
 }
 .gr__e--failed path {
   stroke: rgba(242, 18, 11, 0.55);
@@ -226,15 +369,100 @@
 
 @media (prefers-reduced-motion: reduce) {
   .rn__pip,
-  .gr__n--running .gr__bar,
+  .gr__n--running circle,
   .gr__e--running path,
+  .gr__e--done path,
   .tl__row,
   .rn__report {
     animation: none;
   }
-  .gr__n rect,
-  .gr__n .gr__bar,
+  .gr__n circle,
+  .gr__lock,
   .gr__e path {
     transition: none;
+  }
+}
+
+/* Before a scan: the network at rest, so the panel shows what will move. */
+.rn__graph--idle {
+  opacity: 0.55;
+}
+
+/* Panels a scan will fill, shown empty before there is one: dimmed, so they read as "not yet". */
+.rn__empty .st__word {
+  color: var(--ink-3);
+}
+.rn__empty .box__head {
+  color: var(--ink-2);
+}
+
+/* ---------- The live run's layout: panels placed by area ---------- */
+.rv {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.rv__a {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.rv__a > .box {
+  flex: 1;
+}
+.rv__a--figs {
+  grid-area: figs;
+}
+.rv__a--graph {
+  grid-area: graph;
+}
+.rv__a--report {
+  grid-area: report;
+}
+.rv__a--time {
+  grid-area: time;
+}
+.rv__a--details {
+  grid-area: details;
+}
+
+/* Bento: the figures across the top; the small network over the timeline beside the report. */
+.rv {
+  grid-template-areas:
+    "figs figs figs figs figs figs figs figs figs figs figs figs"
+    "graph graph graph graph graph report report report report report report report"
+    "time time time time time report report report report report report report"
+    "details details details details details details details details details details details details";
+  grid-template-rows: auto auto 1fr auto;
+}
+/* The network, small: names only, larger in the drawing so they stay readable at this size. */
+.rv .rn__graph {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  overflow: hidden;
+}
+.rv .gr {
+  min-width: 0;
+}
+.rv .gr__name {
+  font-size: 17px;
+}
+.rv .gr__role {
+  display: none;
+}
+.rv .gr__e text {
+  font-size: 15px;
+}
+
+@media (max-width: 1000px) {
+  .rv {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: none;
+  }
+  .rv__a {
+    grid-area: auto;
   }
 }
