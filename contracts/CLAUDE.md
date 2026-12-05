@@ -32,8 +32,8 @@ Deploy: `script/DeployVerdictGate.s.sol` (registry + one wallet behind UUPS prox
 Verify the implementation before its address goes into the README, `docs/` or any package:
 
 ```sh
-script/verify.sh hedera_testnet <impl> src/Foo.sol:Foo   # HashScan, through Sourcify
-script/verify.sh sepolia <impl> src/Foo.sol:Foo           # Etherscan
+script/verify.sh 296 <impl> src/Foo.sol:Foo        # Hedera testnet (HashScan reads Sourcify)
+script/verify.sh 11155111 <impl> src/Foo.sol:Foo   # Sepolia
 ```
 
 Hedera: verify on chain 296 (testnet) or 295 (mainnet) and check the green "verified" badge on
