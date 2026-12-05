@@ -2,7 +2,7 @@
 
 Every account is ECDSA secp256k1 with an EVM alias (its `evm_address` is not the long-zero form),
 and has unlimited automatic token associations, so USDC arrives without a separate association.
-Private keys live only in gitignored env files (`contracts/.env`, `.env.accounts`) and are shared
+Private keys live only in gitignored env files (`contracts/.env`) and are shared
 between teammates out of band, never in the repo, an issue or a chat log.
 
 ## Hedera testnet
@@ -29,7 +29,7 @@ Revenue from Helen and Achilles is ours, so it never counts as revenue in the le
 
 ```sh
 pnpm --filter @sinon/hedera topics:create
-pnpm --filter @sinon/hedera accounts:create ../../.env.accounts helen achilles_seller achilles_buyer canary
+pnpm --filter @sinon/hedera accounts:create ../../contracts/.env helen achilles_seller achilles_buyer canary
 ```
 
 Both read `HEDERA_NETWORK`, `HEDERA_ACCOUNT_ID` and `HEDERA_PRIVATE_KEY` (the operator).

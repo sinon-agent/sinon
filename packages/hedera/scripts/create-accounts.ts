@@ -1,6 +1,6 @@
 // Creates the test accounts Sinon needs and appends their keys to a gitignored env file.
 //   HEDERA_NETWORK=hedera:testnet HEDERA_ACCOUNT_ID=0.0.x HEDERA_PRIVATE_KEY=0x... \
-//     pnpm --filter @sinon/hedera accounts:create ../../.env.accounts helen achilles_seller ...
+//     pnpm --filter @sinon/hedera accounts:create ../../contracts/.env helen achilles_seller ...
 import { appendFileSync, chmodSync, existsSync } from "node:fs";
 import { createAliasedAccount } from "../src/accounts.ts";
 import { createClient } from "../src/client.ts";
