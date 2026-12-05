@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { createClient, isHederaNetwork, writeLedger } from "@sinon/hedera";
+import { createClient, createTeamDirectory, isHederaNetwork, writeLedger } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
 import { createSeller } from "@sinon/x402";
 import type { Address } from "viem";
@@ -41,6 +41,14 @@ const ledger = hcs
   ? async (entry: LedgerEntry) => {
       await writeLedger(hcs, network, config.ledgerTopicId as string, entry);
     }
+  : undefined;
+
+/**
+ * Live team account list from the registry topic (cache 5 min). Used to drop revenue from our own
+ * accounts in the summary and to tag new revenue lines. Off (tag-only) without the topic id.
+ */
+const teamDirectory = config.teamRegistryTopicId
+  ? createTeamDirectory({ network, topicId: config.teamRegistryTopicId })
   : undefined;
 
 const store = memoryStore();
@@ -116,6 +124,7 @@ const app = createApp({
   network,
   ledgerTopicId: config.ledgerTopicId,
   allowedOrigins: config.allowedOrigins,
+  ...(teamDirectory ? { teamOf: teamDirectory.teamOf } : {}),
   verdict: {
     gate: gateReader ? gateReader.read : null,
     ...(gateReader ? { registryUrl: gateReader.registryUrl } : {}),
@@ -149,6 +158,7 @@ const app = createApp({
     modelRouter,
     ...(payments ? { payments } : {}),
     ...(ledger ? { ledger } : {}),
+    ...(teamDirectory ? { teamOf: teamDirectory.teamOf } : {}),
     rateLimit: createRateLimit({ limit: config.rateLimitPerHour, windowMs: 60 * 60 * 1000 }),
     ...(config.helenUrl
       ? { mission: { seller: config.helenUrl, budget: config.missionBudget } }

@@ -73,6 +73,11 @@ export interface ScanDeps {
   recon?: typeof defaultRecon;
   rateLimit?: (key: string) => boolean;
   ledger?: (entry: LedgerEntry) => Promise<void>;
+  /**
+   * Live team directory lookup (`createTeamDirectory(...).teamOf`). Tags a revenue line whose payer
+   * is one of our own accounts so it never counts as revenue; absent means every payer is external.
+   */
+  teamOf?: (account: string | undefined) => Promise<string | undefined>;
   mission?: { seller: string; budget: string };
   allowPrivateTargets?: boolean;
   now?: () => Date;
@@ -171,6 +176,11 @@ export function scanRoutes(deps: ScanDeps) {
     if (!hasPayment(c.req.raw)) return { response: await deps.payments.required(price, resource) };
     const settled = await deps.payments.settle(c.req.raw, price, resource);
     if (!settled.ok) return { response: Response.json({ error: settled.reason }, { status: 402 }) };
+    // Tag the payer if it is one of our own accounts; a lookup that throws tags the line
+    // "unverified", so an outage never turns our own payment into counted revenue.
+    const payer = settled.payment.payer;
+    const team =
+      payer && deps.teamOf ? await deps.teamOf(payer).catch(() => "unverified") : undefined;
     await deps.ledger?.({
       v: 1,
       type: "revenue",
@@ -179,7 +189,7 @@ export function scanRoutes(deps: ScanDeps) {
       txId: settled.payment.txId,
       asset: settled.payment.asset,
       amount: settled.payment.amount,
-      ...(settled.payment.payer ? { counterparty: { account: settled.payment.payer } } : {}),
+      ...(payer ? { counterparty: { account: payer, ...(team ? { team } : {}) } } : {}),
       purpose: `scan ${price.package}`,
       scanId: scan.id,
       agent: "ajax",

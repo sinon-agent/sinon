@@ -7,7 +7,7 @@ import {
 } from "@sinon/hedera";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { LedgerTotals } from "./ledger/summary.ts";
+import { LedgerTotals, type TeamOf, teamAccountFilter } from "./ledger/summary.ts";
 import { type GuardedPayDeps, guardedPayRoutes } from "./scans/guarded-pay.ts";
 import { type ScanDeps, scanRoutes } from "./scans/routes.ts";
 import { type VerdictDeps, verdictRoutes } from "./scans/verdict.ts";
@@ -20,6 +20,12 @@ export interface AppDeps {
   readLedgerSince?: typeof readLedgerSince;
   /** Browser origins allowed to read the API (landing, console). Empty = same-origin only. */
   allowedOrigins?: string[];
+  /**
+   * Live team directory lookup (`createTeamDirectory(...).teamOf`), used by /v1/ledger/summary to
+   * drop revenue paid by our own accounts even when the line has no `team` tag. Absent or a read
+   * that fails falls back to the tag-only totals.
+   */
+  teamOf?: TeamOf;
   /** Scan API (quote, consent, scans, SSE, rescan). Off when absent. */
   scans?: ScanDeps;
   /** Verdict reads (ENS + Hedera gate) at GET /v1/verdict/:name. Off when absent. */
@@ -46,8 +52,12 @@ export function createApp(deps: AppDeps) {
   const refreshTotals = (network: HederaNetwork, topicId: string): Promise<void> => {
     if (refreshing) return refreshing;
     refreshing = readSince({ network, topicId, afterSequence: summaryLast })
-      .then(({ records, lastSequence }) => {
-        totals.add(records.map((r) => r.entry));
+      .then(async ({ records, lastSequence }) => {
+        const entries = records.map((r) => r.entry);
+        // Drop revenue paid by our own accounts. A directory that cannot be read yields no filter,
+        // so the fold stays on the tag-only exclusion rather than crashing.
+        const isTeam = deps.teamOf ? await teamAccountFilter(entries, deps.teamOf) : null;
+        totals.add(entries, isTeam ?? undefined);
         summaryLast = lastSequence;
       })
       .finally(() => {

@@ -435,3 +435,34 @@ test("negative: a payment for the wrong amount is never settled and starts no jo
   assert.equal(calls.run.length, 0);
   assert.equal((await store.get(c.scanId))?.status, "pending");
 });
+
+test("a settled scan tags revenue from a team payer so it is not counted", async () => {
+  const { post, challenge, calls, done } = setup({
+    teamOf: async (account) => (account === "0.0.77" ? "sinon" : undefined),
+  });
+  const c = await challenge();
+  await post(
+    "/v1/scans",
+    { scanId: c.scanId, signature: c.signature, package: "quick" },
+    { "payment-signature": "x" },
+  );
+  await done;
+  assert.equal(calls.ledger[0]?.type, "revenue");
+  assert.equal(calls.ledger[0]?.counterparty?.account, "0.0.77");
+  assert.equal(calls.ledger[0]?.counterparty?.team, "sinon");
+});
+
+test("a settled scan leaves an outside payer untagged", async () => {
+  const { post, challenge, calls, done } = setup({
+    teamOf: async () => undefined,
+  });
+  const c = await challenge();
+  await post(
+    "/v1/scans",
+    { scanId: c.scanId, signature: c.signature, package: "quick" },
+    { "payment-signature": "x" },
+  );
+  await done;
+  assert.equal(calls.ledger[0]?.counterparty?.account, "0.0.77");
+  assert.equal(calls.ledger[0]?.counterparty?.team, undefined);
+});

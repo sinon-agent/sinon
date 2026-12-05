@@ -11,6 +11,8 @@ export const config = {
   port: Number(process.env.PORT ?? 8787),
   hederaNetwork: required("HEDERA_NETWORK"),
   ledgerTopicId: process.env.LEDGER_TOPIC_ID,
+  /** Registry topic that carries the live team account list. Off (tag-only totals) when blank. */
+  teamRegistryTopicId: process.env.TEAM_REGISTRY_TOPIC_ID,
   /** Browser origins allowed to read the API (landing, console). Comma-separated. */
   allowedOrigins: (process.env.ALLOWED_ORIGINS ?? "")
     .split(",")
