@@ -1,26 +1,3465 @@
-@import "tailwindcss";
+/* Design tokens: the Troy palette (marble, bronze, blood red) and the spacing
+   scale the Sinon story needs. */
 
+@font-face {
+  font-family: "Geist Pixel Square";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-pixel/GeistPixel-Square.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-mono/GeistMono-Regular.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-mono/GeistMono-Medium.woff2")
+    format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Pixel Circle";
+  src: url("https://cdn.jsdelivr.net/npm/geist@1.8.1/dist/fonts/geist-pixel/GeistPixel-Circle.woff2")
+    format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* Design tokens: the spacing scale and the Troy palette (marble, bronze,
+   blood red) that the Sinon story needs. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* One design pixel; design frame 1470 × 956. It follows the shorter side,
+     so a chapter that fits the frame fits any desktop window in one screen. */
+  --u: clamp(0.8px, min(100vw / 1470, 100vh / 956), 1.3px);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --s4: calc(var(--u) * 4);
+  --s8: calc(var(--u) * 8);
+  --s12: calc(var(--u) * 12);
+  --s16: calc(var(--u) * 16);
+  --s24: calc(var(--u) * 24);
+  --s32: calc(var(--u) * 32);
+  --s40: calc(var(--u) * 40);
+  --s48: calc(var(--u) * 48);
+  --s72: calc(var(--u) * 72);
+  --s120: calc(var(--u) * 120);
+  --s192: calc(var(--u) * 192);
 
-@media (prefers-color-scheme: dark) {
+  --site: #000;
+  --bg: #121214;
+  --panel: #18181a;
+  --card: #242428;
+  --control: #3c3c40;
+
+  --glass: rgba(24, 24, 26, 0.52);
+  --glass-light: rgba(252, 252, 252, 0.08);
+  --glass-filter: blur(calc(var(--u) * 24)) saturate(1.4);
+
+  --fill-1: rgba(252, 252, 252, 0.06);
+  --fill-2: rgba(252, 252, 252, 0.1);
+  --fill-3: rgba(252, 252, 252, 0.16);
+  --rule: rgba(252, 252, 252, 0.14);
+  --chip-blur: blur(calc(var(--u) * 12)) saturate(1.4);
+
+  --ink-1: #fcfcfc;
+  --ink-2: #a4a4aa;
+  --ink-3: #88888e;
+
+  --lavender: #c8a9eb;
+  --yellow: #e2e626;
+  --cyan: #7cf8fa;
+  --coral: #f0634f;
+  --steel: #6f83a2;
+  /* Troy: the red of a confirmed breach, and the bronze of the horse. */
+  --red: #ff4a3d;
+  --red-deep: #8f1a14;
+  --bronze: #d9b58a;
+  --green: #7be38f;
+
+  --grad-golden: linear-gradient(90deg, #caaaeb 0%, #d1c0a6 45%, #e4e728 100%);
+  --grad-blood: linear-gradient(90deg, #d9b58a 0%, #f0634f 50%, #ff4a3d 100%);
+
+  --font-text: "Helvetica Neue", Helvetica, "Inter", Arial, sans-serif;
+  --font-pixel: "Geist Pixel Square", "Helvetica Neue", Helvetica, "Inter", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-dots: "Geist Pixel Circle", "Geist Pixel Square", sans-serif;
+
+  --t-s: calc(var(--u) * 13);
+  --lh-s: 1.3;
+  --tr-s: 0;
+  --t-m: calc(var(--u) * 16);
+  --lh-m: 1.45;
+  --tr-m: -0.011em;
+  --t-l: calc(var(--u) * 28);
+  --lh-l: 1.15;
+  --tr-l: -0.025em;
+  --tr-caps: 0.06em;
+  --d-2: calc(var(--u) * 56);
+  --lh-d2: 1;
+
+  --r-xs: calc(var(--u) * 6);
+  --r-s: calc(var(--u) * 10);
+  --r-m: calc(var(--u) * 14);
+  --r-l: calc(var(--u) * 20);
+  --r-pill: 999px;
+  --btn-h: calc(var(--u) * 44);
+  --gutter: var(--s48);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-move: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 160ms;
+  --dur-ui: 240ms;
+  --dur-in: 600ms;
+  --stagger: 60ms;
+  --in-blur: calc(var(--u) * 12);
+  --in-y: calc(var(--u) * 16);
+  --press: 0.97;
+}
+@media (max-width: 767px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --u: calc(100vw / 430);
+    --t-s: max(12px, calc(var(--u) * 13));
+    --t-m: max(15px, calc(var(--u) * 16));
+    --t-l: max(22px, calc(var(--u) * 28));
+    --d-2: calc(var(--u) * 44);
+    --gutter: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-press: 0ms;
+    --dur-ui: 0ms;
+    --dur-in: 0ms;
+    --stagger: 0ms;
+    --in-blur: 0px;
+    --in-y: 0px;
   }
 }
 
+/* Page styles: layout, components, and the red "breach" state. */
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+  overscroll-behavior: none;
+}
+html {
+  background: var(--site);
+  color: var(--ink-1);
+}
+/* No scrollbar: the progress bar at the top of the screen shows the way down. */
+html {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+body {
+  margin: 0;
+  font: 400 var(--t-m) / var(--lh-m) var(--font-text);
+  letter-spacing: var(--tr-m);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Stage: the fixed layer behind the page that holds the title and the canvas ---------- */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+/* Parallax dust and smoke (lib/parallax.js): over the scene, under the text. */
+.parallax {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* A red bloom behind the horse once the breach is confirmed; its strength comes from JS. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--red, 0);
+  background: radial-gradient(
+    60vw 50vh at var(--rx, 50%) 70%,
+    rgba(255, 50, 30, 0.16),
+    transparent 70%
+  );
+}
+
+/* ---------- Header ----------
+   A terminal bar: rigid, square, mono. The prompt is Sinon's shell; in the
+   red chapter it has escalated to root on Troy. At the top it spans the
+   window; off the top it draws into a floating box the width of its content. */
+.hd {
+  --hd-h: 56px;
+  --hd-line: rgba(252, 252, 252, 0.1);
+  --hd-acc: #f2120b; /* the soldiers' red, as the dither draws them */
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100vw;
+  height: var(--hd-h);
+  padding: 0 24px;
+  background: rgba(10, 10, 11, 0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 -1px 0 var(--hd-line);
+  transform: translateX(-50%);
+  font: 500 13px / 1 var(--font-mono);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-2);
+  transition:
+    top 560ms var(--ease-expo),
+    width 640ms var(--ease-expo),
+    height 560ms var(--ease-expo),
+    padding 560ms var(--ease-expo),
+    box-shadow 400ms var(--ease-out);
+}
+.hd.is-tight {
+  --hd-h: 48px;
+  top: 12px;
+  width: var(--hd-w, max-content);
+  padding: 0 4px 0 16px;
+  box-shadow:
+    inset 0 0 0 1px var(--hd-line),
+    0 18px 40px -16px rgba(0, 0, 0, 0.85),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+.hd.is-measure,
+.hd.is-measure * {
+  transition: none !important;
+}
+.hd.is-measure {
+  width: max-content !important;
+}
+.is-breach .hd {
+  --hd-line: rgba(242, 18, 11, 0.45);
+}
+
+.hd__lead {
+  display: flex;
+  flex: 0 0 auto;
+  transition: flex-grow 560ms var(--ease-expo);
+}
+.hd__side {
+  display: flex;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  transition: flex-grow 560ms var(--ease-expo);
+}
+.hd:not(.is-tight) .hd__lead,
+.hd:not(.is-tight) .hd__side {
+  flex: 1 1 0;
+}
+
+.hd__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--hd-h);
+  color: var(--ink-1);
+}
+.hd__mark {
+  flex: none;
+  width: 26px;
+  height: 26px;
+}
+.hd__prompt {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+.hd__path {
+  color: var(--ink-1);
+  transition: color 300ms var(--ease-out);
+}
+.hd__sign {
+  margin-left: 0.6ch;
+  color: var(--ink-1);
+}
+.hd__caret {
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 0.45ch;
+  background: var(--ink-1);
+  animation: hd-caret 1.06s steps(1) infinite;
+}
+@keyframes hd-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.is-breach .hd__path {
+  color: var(--hd-acc);
+}
+.is-breach .hd__caret {
+  background: var(--hd-acc);
+}
+
+.hd__nav {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--hd-h);
+}
+.hd__nav a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7ch;
+  padding: 0 14px;
+  color: var(--ink-2);
+  transition: color 160ms var(--ease-out);
+}
+.hd__sl {
+  color: var(--ink-3);
+  transition: color 160ms var(--ease-out);
+}
+.hd__nav a[aria-current] {
+  color: var(--ink-1);
+}
+.hd__nav a[aria-current] .hd__sl {
+  color: var(--hd-acc);
+}
+/* The chapter in view: a rigid bar along the bottom edge. */
+.hd__pip {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--hd-acc);
+  opacity: 0;
+  transition:
+    transform 420ms var(--ease-expo),
+    width 420ms var(--ease-expo),
+    opacity 160ms var(--ease-out),
+    background-color 300ms var(--ease-out);
+}
+.hd__nav.is-on .hd__pip {
+  opacity: 1;
+}
+
+.hd__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  height: 40px;
+  padding: 0 18px;
+  position: relative;
+  color: #0a0a0b;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  background: var(--hd-acc);
+  transition:
+    background-color 300ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.hd__btn:active {
+  transform: scale(var(--press));
+}
+.hd a:focus-visible {
+  outline: 1px solid var(--hd-acc);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hd__nav a:hover {
+    color: var(--ink-1);
+  }
+  .hd__nav a:hover .hd__sl {
+    color: var(--hd-acc);
+  }
+  .hd__btn:hover {
+    background: #0a0a0b;
+    color: var(--hd-acc);
+    box-shadow: inset 0 0 0 1px var(--hd-acc);
+  }
+}
+.js .hd {
+  animation: hd-in var(--dur-in) var(--ease-expo) backwards;
+}
+@keyframes hd-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+  }
+}
+@media (max-width: 1060px) {
+  .hd__nav a {
+    padding: 0 9px;
+  }
+  .hd__sl {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .hd__nav {
+    display: none;
+  }
+  .hd,
+  .hd.is-tight {
+    left: 0;
+    width: 100vw;
+    transform: none;
+  }
+  .hd.is-tight {
+    left: 10px;
+    width: calc(100vw - 20px);
+  }
+  @keyframes hd-in {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd__caret {
+    animation: none;
+  }
+}
+
+/* ---------- Progress: how far down the story, along the top edge (not in the hero) ---------- */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 11;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+  background: #f2120b;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--p, 0));
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.progress.is-on {
+  opacity: 1;
+}
+
+/* ---------- Badge (shared) ---------- */
+@keyframes hd-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s8);
+  height: calc(var(--u) * 32);
+  padding: 0 var(--s12);
+  border-radius: var(--r-s);
+  background: rgba(252, 252, 252, 0.14);
+  -webkit-backdrop-filter: var(--chip-blur);
+  backdrop-filter: var(--chip-blur);
+  font-size: var(--t-s);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.badge__dot {
+  width: calc(var(--u) * 6);
+  height: calc(var(--u) * 6);
+  border-radius: 50%;
+  background: var(--lavender);
+}
+.badge__dot--live {
+  background: var(--cyan);
+  animation: hd-pulse 1.8s ease-in-out infinite;
+}
+.badge__dot--red {
+  background: var(--red);
+  animation: hd-pulse 1.8s ease-in-out infinite;
+}
+.badge--quiet {
+  color: #c4c4ca;
+}
+.badge--red {
+  color: #ffd7d2;
+  background: rgba(255, 74, 61, 0.2);
+}
+
+/* ---------- Hero ----------
+   A targeting HUD. The bust stands right (cloud.bustShift, turned back to
+   face the lens); on the left a claim decodes in. The brackets close on the
+   head, a scan line sweeps it, then the lock prints. */
+.hero {
+  position: relative;
+  height: 100vh;
+}
+.aim {
+  --acc: #f2120b;
+  text-align: left;
+  font: 500 12px / 1.4 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+}
+.aim > * {
+  position: fixed;
+  z-index: 3;
+}
+
+.aim__title {
+  top: 50%;
+  left: 24px;
+  margin: 0;
+  transform: translateY(-62%);
+  display: grid;
+  font: 400 calc(var(--u) * 92) / 0.92 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.aim__title span:last-child {
+  color: var(--acc);
+}
+
+.aim__lock {
+  left: var(--lx, 50%);
+  top: var(--ly, 40%);
+  width: var(--lw, 200px);
+  height: var(--lh, 240px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.aim__lock i {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 0 solid var(--acc);
+}
+.aim__lock i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-width: 2px 0 0 2px;
+}
+.aim__lock i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-width: 2px 2px 0 0;
+}
+.aim__lock i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 2px 2px;
+}
+.aim__lock i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+}
+.aim__lock .aim__scan {
+  left: 0;
+  right: 0;
+  top: 0;
+  width: auto;
+  height: 1px;
+  border: 0;
+  background: var(--acc);
+  opacity: 0;
+}
+.aim__tag {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 10px;
+  white-space: nowrap;
+  color: var(--ink-1);
+  background: rgba(10, 10, 11, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(242, 18, 11, 0.55);
+}
+.aim__tag b {
+  font-weight: 500;
+  color: var(--acc);
+}
+.aim__state {
+  color: var(--acc);
+}
+
+.aim__read {
+  margin: 0;
+  top: 80px;
+  display: grid;
+  gap: 6px;
+}
+.aim__read div {
+  display: flex;
+  gap: 1.2ch;
+}
+.aim__read dt {
+  color: var(--ink-3);
+}
+.aim__read dt::after {
+  content: ":";
+}
+.aim__read dd {
+  margin: 0;
+  color: var(--ink-1);
+}
+.aim__read--tl {
+  left: 24px;
+}
+.aim__read--tr {
+  right: 24px;
+  text-align: right;
+}
+.aim__read--tr div {
+  justify-content: flex-end;
+}
+.aim__read .aim__armed {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--acc);
+}
+.aim__armed b {
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+  animation: hd-caret 1.06s steps(1) infinite;
+}
+
+.aim__brief {
+  left: 24px;
+  bottom: 24px;
+  width: min(440px, calc(100vw - 48px));
+}
+.aim__lead {
+  margin: 0;
+  font: 400 var(--t-l) / var(--lh-l) var(--font-text);
+  letter-spacing: var(--tr-l);
+  color: var(--ink-1);
+  text-wrap: balance;
+}
+.aim__note {
+  margin: 12px 0 0;
+  color: var(--ink-3);
+}
+.aim__motto {
+  margin: 0 0 12px;
+  font: 500 12px / 1.4 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.aim__motto b {
+  font-weight: inherit;
+  color: var(--red);
+}
+.aim__acts {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-top: 20px;
+  white-space: nowrap;
+}
+.aim__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  height: 40px;
+  padding: 0 18px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #0a0a0b;
+  background: var(--acc);
+  transition:
+    background-color 300ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+.aim__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7ch;
+  height: 40px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--ink-2);
+  transition: color 160ms var(--ease-out);
+}
+.aim__sl {
+  color: var(--ink-3);
+  transition: color 160ms var(--ease-out);
+}
+.aim__xy {
+  right: 24px;
+  bottom: 76px;
+  margin: 0;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.aim__xy span {
+  color: var(--ink-2);
+}
+
+.hero__cue {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 1ch;
+  height: 40px;
+  padding: 0 14px;
+  font: 500 13px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  background: rgba(10, 10, 11, 0.82);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.1);
+}
+.hero__arrow {
+  display: inline-block;
+  color: #f2120b;
+  animation: cue-bob 1.6s var(--ease-move) infinite;
+}
+@keyframes cue-bob {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+.aim__btn:active,
+.hero__cue:active {
+  transform: scale(var(--press));
+}
+.aim a:focus-visible,
+.hero__cue:focus-visible {
+  outline: 1px solid #f2120b;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .aim__btn:hover {
+    background: #0a0a0b;
+    color: var(--acc);
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+  .aim__link:hover {
+    color: var(--ink-1);
+  }
+  .aim__link:hover .aim__sl {
+    color: var(--acc);
+  }
+  .hero__cue:hover {
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px rgba(242, 18, 11, 0.6);
+  }
+}
+
+/* Entrance: the brackets close in on the head, the scan sweeps it, the lock prints. */
+@keyframes block-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--in-y));
+    filter: blur(var(--in-blur));
+  }
+}
+@keyframes lock-in {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes scan {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+.js .aim__brief {
+  animation: block-in var(--dur-in) var(--ease-expo) 120ms backwards;
+}
+.js .aim__read,
+.js .aim__xy {
+  animation: block-in var(--dur-in) var(--ease-expo) 200ms backwards;
+}
+.js .hero__cue {
+  animation: block-in var(--dur-in) var(--ease-expo) 240ms backwards;
+}
+.js .aim__lock {
+  animation: lock-in 900ms var(--ease-expo) 300ms backwards;
+}
+.js .aim__scan {
+  animation: scan 1100ms cubic-bezier(0.45, 0, 0.55, 1) 500ms;
+}
+.js .aim__tag {
+  animation: block-in 300ms var(--ease-out) 1500ms backwards;
+}
+
+/* Exit on the first scroll; the resting transition is the way back. */
+.aim > *,
+.hero__cue {
+  transition:
+    opacity 1100ms var(--ease-expo),
+    translate 1100ms var(--ease-expo),
+    filter 1100ms var(--ease-expo),
+    visibility 0s;
+}
+.is-hero-out .aim > *,
+.is-hero-out .hero__cue {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -16px;
+  filter: blur(10px);
+  transition:
+    opacity 700ms cubic-bezier(0.45, 0, 0.55, 1),
+    translate 700ms var(--ease-out),
+    filter 700ms var(--ease-out),
+    visibility 0s 760ms;
+}
+
+@media (max-width: 767px) {
+  .aim__read {
+    top: 68px;
+    font-size: 11px;
+  }
+  .aim__read--tr div:nth-child(2) {
+    display: none;
+  }
+  .aim__tag {
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+  }
+  /* The claim heads the brief's dark panel; the lead steps aside. */
+  .aim__title {
+    top: auto;
+    bottom: 135px; /* clears the motto line under it */
+    left: 22px;
+    transform: none;
+    z-index: 4;
+    font-size: 38px;
+  }
+  .aim__brief {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    padding: 136px 14px 14px;
+    background: rgba(10, 10, 11, 0.82);
+    box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.1);
+  }
+  .aim__lead {
+    display: none;
+  }
+  .aim__note {
+    margin-top: 0;
+  }
+  .aim__btn {
+    flex: 1;
+    justify-content: center;
+  }
+  .aim__xy,
+  .hero__cue {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .aim > *,
+  .js .aim__scan,
+  .js .aim__tag,
+  .js .hero__cue {
+    animation: none;
+  }
+  .aim > *,
+  .hero__cue,
+  .is-hero-out .aim > *,
+  .is-hero-out .hero__cue {
+    translate: none;
+    filter: none;
+    transition:
+      opacity 200ms ease,
+      visibility 0s;
+  }
+  .hero__arrow,
+  .aim__armed b {
+    animation: none;
+  }
+}
+
+/* ---------- Screens (the chapters that scroll over the stage) ---------- */
+.screen {
+  position: relative;
+  z-index: 2;
+  padding: 70vh 0 40vh;
+}
+#persuade {
+  padding-top: 90vh;
+}
+#cta {
+  padding-bottom: 24vh;
+}
+.screen__col {
+  position: relative;
+  display: grid;
+  gap: var(--s40);
+  width: max(min(calc(var(--u) * 520), 38vw), min(460px, 48vw));
+} /* never too narrow on small laptops */
+/* While a nav jump flies past whole chapters (snap.js), their copy and the
+   soldiers' name tags step out of the way and come back on arrival. */
+.screen__col {
+  transition: opacity 0.3s ease;
+}
+.is-jumping .screen__col {
+  opacity: 0;
+  transition-duration: 0.12s;
+}
+.is-jumping .tags {
+  visibility: hidden;
+}
+/* A soft dark pool behind each chapter's text, so it reads over the horse
+   and the soldiers without boxing the copy in. */
+.screen__col::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -120) calc(var(--u) * -160);
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(0, 0, 0, 0.86) 55%,
+    rgba(0, 0, 0, 0.6) 75%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+.screen--left .screen__col::before {
+  left: -24px;
+  background: radial-gradient(
+    farthest-side at 30% 50%,
+    rgba(0, 0, 0, 0.86) 55%,
+    rgba(0, 0, 0, 0.6) 75%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+.screen--left .screen__col {
+  margin-left: 24px;
+}
+/* Right-hand chapters sit against the right edge (as the left ones do the left),
+   leaving the scene the rest of the width. */
+.screen--right .screen__col {
+  margin-left: auto;
+  margin-right: 24px;
+}
+.screen--right .screen__col::before {
+  right: -24px;
+  background: radial-gradient(
+    farthest-side at 70% 50%,
+    rgba(0, 0, 0, 0.86) 55%,
+    rgba(0, 0, 0, 0.6) 75%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+.screen__head {
+  display: grid;
+  gap: var(--s16);
+}
+.screen__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--s16);
+  margin: 0;
+  font-size: var(--t-s);
+  line-height: var(--lh-s);
+  color: var(--ink-3);
+}
+.screen__title {
+  margin: 0;
+  font-size: var(--t-l);
+  font-weight: 400;
+  line-height: var(--lh-l);
+  letter-spacing: var(--tr-l);
+  color: var(--ink-1);
+}
+.screen__sub {
+  display: block;
+  color: var(--ink-3);
+}
+.screen__text {
+  margin: 0;
+  max-width: 40ch;
+  color: var(--ink-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s8);
+  height: calc(var(--u) * 36);
+  padding: 0 var(--s12);
+  border-radius: var(--r-s);
+  background: rgba(252, 252, 252, 0.14);
+  -webkit-backdrop-filter: var(--chip-blur);
+  backdrop-filter: var(--chip-blur);
+  font-size: var(--t-s);
+  line-height: 1;
+  color: var(--ink-1);
+}
+.chip--mono {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+}
+
+.panel {
+  display: grid;
+  gap: var(--s16);
+  padding: var(--s24);
+  border-radius: var(--r-l);
+  background: rgba(30, 30, 33, 0.82);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  --ink-3: #94949a;
+}
+/* Spotlight (lib/glow.js): a red rim and a faint red wash that follow the pointer. */
+[data-glow] {
+  --glow: 0;
+  --gx: -9999px;
+  --gy: -9999px;
+  --spot: calc(var(--u) * 260);
+  position: relative;
+  isolation: isolate;
+  background-image: radial-gradient(
+    var(--spot) circle at var(--gx) var(--gy),
+    rgba(150, 0, 14, calc(var(--glow) * 0.42)),
+    rgba(90, 0, 8, 0) 100%
+  );
+  box-shadow: inset 0 0 0 1px rgba(160, 0, 16, 0.18);
+  transition: --glow 400ms;
+}
+.is-glow [data-glow] {
+  --glow: 1;
+}
+[data-glow]::before,
+[data-glow]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  padding: 1px;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: var(--glow);
+  transition: opacity 400ms var(--ease-out);
+}
+/* Blood red: a fresh crimson at the pointer that darkens as it runs along the rim. */
+[data-glow]::before {
+  background: radial-gradient(
+    calc(var(--spot) * 0.85) circle at var(--gx) var(--gy),
+    #d10a1a 0 25%,
+    #8a0010 60%,
+    rgba(90, 0, 8, 0) 100%
+  );
+}
+[data-glow]::after {
+  background: radial-gradient(
+    calc(var(--spot) * 0.35) circle at var(--gx) var(--gy),
+    rgba(227, 16, 31, 0.8),
+    rgba(180, 0, 16, 0) 100%
+  );
+  padding: 1.5px;
+}
+@property --glow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s16);
+}
+.panel__title {
+  margin: 0;
+  font-size: var(--t-m);
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.panel__title--mono {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  font-size: calc(var(--t-m) * 1.15);
+}
+.panel__note {
+  margin: 0;
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+.panel__text {
+  margin: 0;
+  color: var(--ink-2);
+}
+.is-red {
+  color: var(--red);
+}
+.is-green {
+  color: var(--green);
+}
+
+/* Numbered rows: the three doors, the three attacks, the rules. */
+.rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 36) 1fr;
+  gap: var(--s12);
+  padding: var(--s12) 0;
+  border-top: 1px solid var(--rule);
+}
+.row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.row:last-child {
+  padding-bottom: 0;
+}
+.row__n {
+  font: 400 var(--t-s) / 1.5 var(--font-pixel);
+  color: var(--ink-3);
+}
+.row__title {
+  margin: 0;
+  color: var(--ink-1);
+}
+.row__text {
+  margin: 2px 0 0;
+  font-size: var(--t-s);
+  line-height: var(--lh-s);
+  color: var(--ink-2);
+}
+.is-breach .rows .row__n {
+  color: var(--red);
+  transition: color 600ms var(--ease-out);
+}
+
+/* Attack path: steps with a node each; hits are red. */
+.path {
+  display: grid;
+  gap: var(--s12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.path__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: calc(var(--u) * 12) auto 1fr;
+  align-items: center;
+  gap: var(--s12);
+  font-size: var(--t-s);
+}
+.path__step i {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+  border-radius: 3px;
+  background: var(--fill-3);
+}
+.path__step.is-hit i {
+  background: var(--red);
+}
+.path__step.is-hit > span:nth-of-type(1) {
+  color: var(--ink-1);
+}
+.path__step > span:nth-of-type(1) {
+  color: var(--ink-2);
+}
+.path__meta {
+  justify-self: end;
+  color: var(--ink-3);
+}
+.path__step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * 5 - 0.5px);
+  top: calc(100% + 1px);
+  width: 1px;
+  height: calc(var(--s12) - 2px);
+  background: var(--rule);
+}
+
+/* Ticks: one per attempt; hits in red. */
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  height: calc(var(--u) * 28);
+}
+.ticks i {
+  width: calc(var(--u) * 2);
+  height: 100%;
+  border-radius: 1px;
+  background: var(--fill-2);
+  transform: scaleY(0.4);
+  transform-origin: bottom;
+}
+.ticks i.hit {
+  background: var(--red);
+}
+.js .is-in .ticks i {
+  transform: none;
+  transition:
+    transform 800ms var(--ease-expo),
+    background-color 800ms var(--ease-expo);
+  transition-delay: calc(380ms + var(--j) * 14ms);
+}
+
+/* Key/value list. */
+.kv {
+  display: grid;
+  margin: 0;
+}
+.kv > div {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: var(--s12);
+  padding: var(--s12) 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--t-s);
+  line-height: var(--lh-s);
+}
+.kv > div:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.kv > div:last-child {
+  padding-bottom: 0;
+}
+.kv dt {
+  color: var(--ink-3);
+}
+.kv dd {
+  margin: 0;
+  color: var(--ink-1);
+}
+
+/* Verdict lookup: an input and a button in the card's own style. */
+.field {
+  display: flex;
+  gap: var(--s8);
+  margin: 0;
+}
+.field__input {
+  flex: 1;
+  min-width: 0;
+  height: var(--btn-h);
+  padding: 0 var(--s16);
+  border: 0;
+  border-radius: var(--r-m);
+  background: rgba(252, 252, 252, 0.08);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font: 400 var(--t-m) var(--font-pixel);
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+}
+.field__input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(209, 10, 26, 0.8);
+}
+.field__btn {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.is-muted {
+  color: var(--ink-3);
+}
+/* Status values in a key/value list keep their colour over .kv dd. */
+.kv dd.is-red {
+  color: var(--red);
+}
+.kv dd.is-green {
+  color: var(--green);
+}
+.is-mono,
+.kv dd.is-mono {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+}
+
+/* Price list: the price sits at the end of each row's title. */
+.rows--price .row__title {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s12);
+}
+.row__price {
+  font-family: var(--font-pixel);
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+
+/* Live numbers. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s12);
+  margin: 0;
+}
+.stats > div {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s12);
+  border-radius: var(--r-m);
+  background: rgba(252, 252, 252, 0.06);
+}
+.stats dt {
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+.stats dd {
+  margin: 0;
+  font: 400 calc(var(--t-l) * 1.1) / 1 var(--font-pixel);
+  color: var(--ink-1);
+}
+
+/* A shell line. */
+.code {
+  margin: 0;
+  padding: var(--s12) var(--s16);
+  border-radius: var(--r-m);
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  overflow-x: auto;
+}
+.code code {
+  font: 400 var(--t-s) / 1.5 var(--font-pixel);
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+  white-space: pre;
+}
+
+/* Built with: a slow marquee of the stack, faded at both ends. */
+.marquee {
+  display: flex;
+  align-items: center;
+  gap: var(--s16);
+  width: 100%;
+  padding-top: var(--s12);
+  contain: inline-size;
+  justify-self: stretch;
+} /* takes the column's width, never widens it */
+.marquee__label {
+  flex: none;
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+.marquee__track {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+/* The list is written twice; sliding it by half loops without a seam. */
+.marquee__run {
+  display: flex;
+  width: max-content;
+  animation: marquee 22s linear infinite;
+}
+.marquee__run span {
+  padding-right: var(--s32);
+  font: 400 var(--t-s) var(--font-pixel);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__run {
+    animation: none;
+  }
+}
+
+/* The army: Agamemnon and his sub-agents as a small graph. */
+.army {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.army__edge {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.army__edge--red {
+  stroke: rgba(255, 74, 61, 0.55);
+  stroke-dasharray: 3 4;
+  animation: army-flow 1.6s linear infinite;
+}
+@keyframes army-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.army__node {
+  cursor: pointer;
+  outline: none;
+}
+.army__node circle {
+  fill: var(--ink-1);
+  stroke: none;
+  transition: r 200ms var(--ease-out);
+}
+.army__node--code circle {
+  fill: var(--panel);
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+}
+.army__node--target circle {
+  fill: var(--red);
+}
+.army__node--lead circle {
+  fill: var(--ink-1);
+  stroke: rgba(252, 252, 252, 0.25);
+  stroke-width: 6;
+}
+.army__node text {
+  font: 400 11px var(--font-pixel);
+  letter-spacing: 0.02em;
+  fill: var(--ink-2);
+  text-anchor: middle;
+  transition: fill 200ms;
+}
+.army__node:hover text,
+.army__node:focus-visible text,
+.army__node.is-on text {
+  fill: var(--ink-1);
+}
+.army__node.is-on circle {
+  stroke: var(--red);
+  stroke-width: 2;
+}
+.army__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s8);
+  margin: 0;
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+.army__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: var(--s4);
+}
+.army__dot--llm {
+  background: var(--ink-1);
+}
+.army__dot--code {
+  box-shadow: inset 0 0 0 1.5px var(--ink-1);
+}
+.army__dot--target {
+  background: var(--red);
+}
+@media (prefers-reduced-motion: reduce) {
+  .army__edge--red {
+    animation: none;
+  }
+}
+
+/* Name tags over the soldiers' heads (wide screens; phones keep the graph). */
+.tags {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+} /* above the chapters, so the tags take the pointer */
+.tags.is-on .tag {
+  pointer-events: auto;
+}
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: calc(var(--u) * -6);
+  padding: calc(var(--u) * 4) var(--s8);
+  border: 0;
+  border-radius: var(--r-s, 6px);
+  background: rgba(10, 10, 12, 0.72);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  font: 400 var(--t-s) / 1 var(--font-pixel);
+  letter-spacing: 0.02em;
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 200ms,
+    box-shadow 200ms,
+    background 200ms;
+}
+.tag i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink-1);
+}
+.tag--code i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-1);
+}
+.tag--lead {
+  color: var(--ink-1);
+}
+.tag--lead i {
+  box-shadow: 0 0 0 2px rgba(252, 252, 252, 0.25);
+}
+.tag:hover,
+.tag:focus-visible,
+.tag.is-on {
+  outline: none;
+  color: var(--ink-1);
+  background: rgba(10, 10, 12, 0.9);
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.army__targets {
+  margin: 0;
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+/* The army on wide screens: the whole width is the field. The heading sits
+   centred at the top, and each soldier's tag carries his explanation, so the
+   side panel is not needed. */
+@media (min-width: 768px) {
+  .screen--center .screen__col {
+    width: min(calc(var(--u) * 640), 60vw);
+    margin: 0 auto;
+    text-align: center;
+  }
+  .screen--center .screen__eyebrow {
+    justify-content: center;
+  }
+  .screen--center .screen__text {
+    margin: 0 auto;
+  }
+  #army .screen__col {
+    min-height: calc(100vh - 180px);
+    align-content: start;
+  }
+  #army .panel {
+    display: none;
+  }
+  /* Just a small heading: the summary line over the cards says the rest. */
+  /* The heading moves into the roster at the bottom (army.js); here it
+     only keeps its place, so the field above is clear. */
+  #army .screen__col {
+    visibility: hidden;
+  }
+  #army .screen__col::before {
+    display: none;
+  }
+  #army .screen__col::before {
+    inset: calc(var(--u) * -80) calc(var(--u) * -200) auto;
+    height: calc(var(--u) * 420);
+  }
+  /* HUD labels over the heads; the picked soldier's opens into his brief. */
+  .tag {
+    margin: 0;
+    padding: 5px 9px;
+    gap: 6px;
+    font: 400 11px / 1 var(--font-pixel);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-1);
+    background: rgba(8, 8, 10, 0.78);
+    box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.14);
+    border-radius: 4px;
+    transition:
+      opacity 0.25s,
+      background 0.2s,
+      box-shadow 0.2s;
+  }
+  .tag::after {
+    content: "";
+    position: absolute;
+    left: var(--sx, 50%);
+    top: 100%;
+    width: 1px;
+    height: var(--stem, 8px);
+    background: rgba(252, 252, 252, 0.35);
+  }
+  .tag i {
+    width: 6px;
+    height: 6px;
+  }
+  .tag--lead i {
+    background: var(--red);
+    box-shadow: none;
+  }
+  .tag:hover,
+  .tag:focus-visible {
+    background: rgba(30, 6, 8, 0.92);
+    box-shadow: inset 0 0 0 1px var(--red);
+  }
+  .tag.is-on {
+    background: var(--ink-1);
+    color: var(--bg);
+    box-shadow: none;
+  }
+  .tag.is-on i {
+    background: var(--bg);
+    box-shadow: none;
+  }
+  .tag.is-on::after {
+    background: var(--ink-1);
+  }
+  .hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: max-content;
+    white-space: nowrap;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+    pointer-events: none;
+    text-shadow:
+      0 0 10px #000,
+      0 0 4px #000;
+  }
+  .hud.is-in {
+    animation: hudIn 0.35s ease-out;
+  }
+  @keyframes hudIn {
+    from {
+      opacity: 0;
+      transform-origin: center;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .hud__top {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .hud__name {
+    font: 400 11px / 1 var(--font-pixel);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-1);
+  }
+  .hud__kind {
+    font: 400 10px / 1 var(--font-pixel);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .hud[data-kind="lead"] .hud__kind {
+    color: var(--red);
+  }
+  .hud__sub {
+    display: none;
+  }
+  .hud__role {
+    margin: 0;
+    font: 400 clamp(12px, 1.02vw, 15px) / 1.4 var(--font-text);
+    color: var(--ink-2);
+  }
+  .tags::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--u) * 170);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92) 45%, transparent);
+    pointer-events: none;
+  }
+  .tags__title,
+  .tags__count {
+    text-shadow:
+      0 0 10px #000,
+      0 0 4px #000;
+  }
+  .tags__sum {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: var(--s16);
+    white-space: nowrap;
+  }
+  .tags__title {
+    margin: -14px 0 -10px -24px;
+    padding: 14px 48px 10px 24px;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 82%, rgba(0, 0, 0, 0));
+    border-radius: 0 12px 12px 0;
+    display: grid;
+    gap: 6px;
+    font: 400 calc(var(--u) * 26) / 1.1 var(--font-text);
+    color: var(--ink-1);
+  }
+  .tags__title b {
+    font-weight: 400;
+  }
+  .tags__eyebrow {
+    font: 400 11px / 1 var(--font-pixel);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  .tags__quiet {
+    color: var(--ink-3);
+  }
+  .tags__count {
+    display: flex;
+    gap: var(--s16);
+    align-items: center;
+    font: 400 11px / 1 var(--font-pixel);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    padding-bottom: 4px;
+  }
+  .tags__count span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tags__count em {
+    font: italic 400 12px / 1 var(--font-text);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-3);
+  }
+  .tags__sum .d {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ink-1);
+  }
+  .tags__sum .d--code {
+    background: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink-1);
+  }
+  .tags__sum .d--lead {
+    background: var(--red);
+  }
+}
+@media (min-width: 768px) {
+  .army {
+    display: none;
+  }
+}
+
+/* ---------- The army, in the HUD's voice ----------
+   Square mono tags over the heads; the heading in the pixel face. The picked
+   soldier's dossier sits bottom right, over the count, and brackets lock on him. */
+@media (min-width: 768px) {
+  .tag {
+    padding: 6px 9px;
+    gap: 7px;
+    border-radius: 0;
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    background: rgba(10, 10, 11, 0.86);
+    box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.16);
+  }
+  .tag i,
+  .tag--code i {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+  }
+  .tag--lead i {
+    background: #f2120b;
+  }
+  .tag::after {
+    background: rgba(252, 252, 252, 0.4);
+  }
+  .tag:hover,
+  .tag:focus-visible {
+    background: rgba(10, 10, 11, 0.92);
+    box-shadow: inset 0 0 0 1px #f2120b;
+  }
+  .tag.is-on {
+    color: #0a0a0b;
+    background: #f2120b;
+    box-shadow: none;
+  }
+  .tag.is-on i {
+    background: #0a0a0b;
+  }
+  .tag.is-on::after {
+    background: #f2120b;
+  }
+  .hud {
+    display: none;
+  }
+  .tags__title {
+    margin: 0;
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    gap: 4px;
+    font: 400 calc(var(--u) * 34) / 1 var(--font-pixel);
+    text-transform: uppercase;
+    text-shadow: none;
+  }
+  .tags__quiet {
+    color: #f2120b;
+  }
+  .tags__count {
+    gap: 0;
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-shadow: none;
+    background: rgba(10, 10, 11, 0.86);
+    box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.12);
+    padding: 0;
+  }
+  .tags__count > * {
+    height: 32px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    box-shadow: inset -1px 0 0 rgba(252, 252, 252, 0.12);
+  }
+  .tags__count > :last-child {
+    box-shadow: none;
+  }
+  .tags__count em {
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .tags__sum .d {
+    border-radius: 0;
+  }
+  .tags__sum .d--lead {
+    background: #f2120b;
+  }
+
+  /* The dossier, bottom right; brackets locked on the picked soldier. */
+  .dossier {
+    position: absolute;
+    right: 24px;
+    bottom: 68px;
+    width: 300px;
+    pointer-events: none;
+    font: 500 11px / 1.4 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--ink-2);
+    background: rgba(10, 10, 11, 0.88);
+    box-shadow:
+      inset 0 0 0 1px rgba(252, 252, 252, 0.12),
+      0 24px 48px -20px rgba(0, 0, 0, 0.9);
+  }
+  .dossier__head {
+    display: flex;
+    justify-content: space-between;
+    height: 34px;
+    align-items: center;
+    padding: 0 14px;
+    text-transform: uppercase;
+    box-shadow: inset 0 -1px 0 rgba(252, 252, 252, 0.12);
+  }
+  .dossier__k {
+    color: var(--ink-1);
+  }
+  .dossier[data-kind="lead"] .dossier__k {
+    color: #f2120b;
+  }
+  .dossier__body {
+    padding: 14px;
+  }
+  .dossier p {
+    margin: 0;
+  }
+  .dossier__name {
+    font: 400 28px / 1 var(--font-pixel);
+    text-transform: uppercase;
+    color: var(--ink-1);
+  }
+  .dossier__sub {
+    margin-top: 6px !important;
+    color: #f2120b;
+  }
+  .dossier__role {
+    margin-top: 12px !important;
+    font: 400 14px / 1.4 var(--font-text);
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+  .dossier.is-in .dossier__body {
+    animation: block-in 360ms var(--ease-out);
+  }
+  .lockon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    transition: transform 420ms var(--ease-expo);
+  }
+  .lockon i {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 0 solid var(--ink-1);
+  } /* white: red would vanish into the red soldiers */
+  .lockon i:nth-child(1) {
+    left: 0;
+    top: 0;
+    border-width: 2px 0 0 2px;
+  }
+  .lockon i:nth-child(2) {
+    right: 0;
+    top: 0;
+    border-width: 2px 2px 0 0;
+  }
+  .lockon i:nth-child(3) {
+    left: 0;
+    bottom: 0;
+    border-width: 0 0 2px 2px;
+  }
+  .lockon i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    border-width: 0 2px 2px 0;
+  }
+}
+/* Phones: the graph panel, squared off. */
+@media (max-width: 767px) {
+  #army .panel {
+    border-radius: 0;
+    background: rgba(10, 10, 11, 0.86);
+    box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.1);
+  }
+  #army .panel__title--mono {
+    font-family: var(--font-mono);
+  }
+  .army__node text {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .army__key {
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 11px;
+  }
+  .army__dot {
+    border-radius: 0;
+  }
+  .army__node.is-on circle {
+    stroke: #f2120b;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lockon {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .tags,
+  .army__targets {
+    display: none;
+  }
+}
+
+/* Closing call to action. */
+.cta {
+  display: grid;
+  gap: var(--s24);
+  justify-items: start;
+}
+.cta__line {
+  margin: 0;
+  font: 400 var(--d-2) / var(--lh-d2) var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.cta__line span {
+  display: block;
+  color: var(--red);
+}
+.cta__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s8);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h);
+  padding: 0 var(--s24);
+  border-radius: var(--r-m);
+  font-size: var(--t-m);
+  font-weight: 500;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-ui) var(--ease-out);
+}
+.btn:active {
+  transform: scale(var(--press));
+}
+.btn--main {
+  background: var(--yellow);
+  color: var(--bg);
+}
+.btn--card {
+  background: rgba(252, 252, 252, 0.14);
+  color: var(--ink-1);
+  -webkit-backdrop-filter: var(--chip-blur);
+  backdrop-filter: var(--chip-blur);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn--main:hover {
+    background: #ecf04a;
+  }
+  .btn--card:hover {
+    background: rgba(252, 252, 252, 0.2);
+  }
+}
+.cta__foot {
+  margin: 0;
+  font-size: var(--t-s);
+  color: var(--ink-3);
+}
+
+@media (max-width: 767px) {
+  .screen {
+    padding: 80vh 0 30vh;
+  }
+  .screen__col,
+  .screen--right .screen__col,
+  .screen--center .screen__col {
+    width: auto;
+    margin: 0 8px;
+    gap: var(--s16);
+  }
+  .screen__col::before {
+    display: none;
+  }
+  .screen__head {
+    padding: 16px;
+    border-radius: var(--r-l);
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+  }
+  .screen__text {
+    color: var(--ink-2);
+  }
+}
+
+/* ---------- Troy's gate, in the HUD's voice ----------
+   The heading takes the hero's pixel face; the doors play out in a terminal. */
+.screen--hud {
+  --acc: #f2120b;
+  --line: rgba(252, 252, 252, 0.1);
+}
+.screen--hud .screen__title {
+  font: 400 calc(var(--u) * 44) / 0.98 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-1);
+  text-wrap: pretty;
+}
+.screen--hud .screen__sub {
+  margin-top: 0.12em;
+  color: var(--acc);
+  text-wrap: pretty;
+} /* fill the line, no ragged gap on the right */
+.screen--hud .screen__text {
+  max-width: 44ch;
+}
+/* The doors: a terminal replaying one attack per door. */
+.log {
+  font: 500 12px / 1.55 var(--font-mono);
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  background: rgba(10, 10, 11, 0.86);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 48px -20px rgba(0, 0, 0, 0.9);
+}
+.log__bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 38px;
+  padding-left: 14px;
+  box-shadow: inset 0 -1px 0 var(--line);
+  white-space: nowrap;
+}
+.log__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: 0.06em;
+}
+.log__title i {
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+}
+.log__tabs {
+  display: flex;
+}
+.log__tabs button {
+  padding: 0 12px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: transparent;
+  cursor: pointer;
+  box-shadow: inset 1px 0 0 var(--line);
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.log__tabs button[aria-selected="true"] {
+  color: #0a0a0b;
+  background: var(--acc);
+}
+.log__tabs button:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .log__tabs button:not([aria-selected="true"]):hover {
+    color: var(--ink-1);
+  }
+}
+.log__body {
+  min-height: 172px;
+  padding: 14px 16px 6px;
+}
+.log__body p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.log__cmd {
+  color: var(--ink-1);
+}
+.log__cmd::before {
+  content: "$ ";
+  color: var(--acc);
+}
+.log__out {
+  padding-left: 2ch;
+  color: var(--ink-3);
+}
+.log__bad {
+  margin: 2px 0 !important;
+  padding: 2px 6px 2px 2ch;
+  color: #ffd7d2;
+  background: rgba(242, 18, 11, 0.16);
+}
+.log__act {
+  color: var(--ink-1);
+}
+.log__act::before {
+  content: "> ";
+  color: var(--acc);
+}
+.log__caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  vertical-align: -0.2em;
+  background: var(--ink-1);
+  animation: hd-caret 1.06s steps(1) infinite;
+}
+.log__verdict {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  box-shadow: inset 0 1px 0 var(--line);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-1);
+  opacity: 0;
+  transition: opacity 300ms var(--ease-out);
+}
+.log__verdict.is-on {
+  opacity: 1;
+}
+.log__verdict::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+}
+
+@media (max-width: 767px) {
+  .screen--hud .screen__title {
+    font-size: 30px;
+  }
+  .screen--hud .screen__head {
+    border-radius: 0;
+    background: rgba(10, 10, 11, 0.86);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .log__title {
+    display: none;
+  }
+  .log__tabs {
+    flex: 1;
+  }
+  .log__tabs button {
+    flex: 1;
+  }
+  .log__bar {
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .log__caret {
+    animation: none;
+  }
+}
+
+/* ---------- The gate opens from the inside (Trojan Run) ----------
+   The attacks as rows; the run as three bars that fill in turn. */
+.run {
+  display: grid;
+  gap: 12px;
+}
+
+/* A rigid box, shared by the HUD chapters. */
+.box {
+  font: 500 12px / 1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  background: rgba(10, 10, 11, 0.86);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 48px -20px rgba(0, 0, 0, 0.9);
+}
+.box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 40px;
+  padding: 0 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+  box-shadow: inset 0 -1px 0 var(--line);
+  white-space: nowrap;
+}
+.box__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+}
+.box__meta i {
+  width: 8px;
+  height: 8px;
+  background: var(--acc);
+}
+
+.atk {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.atk__row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  padding: 12px 16px 14px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.atk__row:last-child {
+  box-shadow: none;
+}
+.atk__n {
+  padding-left: 16px;
+  color: var(--acc);
+}
+.atk__t {
+  margin: 0;
+  font: 400 var(--t-m) / var(--lh-m) var(--font-text);
+  letter-spacing: var(--tr-m);
+  color: var(--ink-1);
+}
+.atk__x {
+  margin: 2px 0 0;
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.pipe {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding: 14px 16px 16px;
+  gap: 10px;
+  list-style: none;
+}
+.pipe__step {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.pipe__bar {
+  position: relative;
+  height: 4px;
+  background: rgba(252, 252, 252, 0.1);
+  overflow: hidden;
+}
+.pipe__bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ink-2);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.pipe__step.is-hit .pipe__bar::after {
+  background: var(--acc);
+}
+.is-in .pipe__bar::after {
+  transform: none;
+  transition: transform 700ms var(--ease-move);
+}
+.is-in .pipe__step:nth-child(2) .pipe__bar::after {
+  transition-delay: 700ms;
+}
+.is-in .pipe__step:nth-child(3) .pipe__bar::after {
+  transition-delay: 1400ms;
+}
+.pipe__step b {
+  margin-top: 4px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.pipe__step.is-hit b {
+  color: var(--acc);
+}
+.pipe__step span {
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+@media (max-width: 767px) {
+  .pipe {
+    grid-template-columns: 1fr;
+  }
+  .box__head {
+    white-space: normal;
+    height: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+}
+
+/* ---------- Then the soldiers come out (breach) ----------
+   One run as a trace: a row per step with its status, then every attempt. */
+.box__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin: 0;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.box__foot span {
+  flex: 1 0 auto;
+  padding: 9px 12px;
+  box-shadow:
+    inset -1px 0 0 var(--line),
+    inset 0 -1px 0 var(--line);
+}
+
+/* A: the trace, a row per step with its status. */
+.trace {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.trace__row {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  column-gap: 0;
+  padding: 11px 16px 11px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.trace__n {
+  grid-row: span 2;
+  padding-left: 16px;
+  color: var(--ink-3);
+}
+.trace__row b {
+  font: 400 var(--t-m) / var(--lh-m) var(--font-text);
+  letter-spacing: var(--tr-m);
+  color: var(--ink-1);
+}
+.trace__m {
+  grid-column: 2;
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.trace__s {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  align-self: center;
+  padding: 0 8px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.2);
+}
+.trace__row.is-hit .trace__n {
+  color: var(--acc);
+}
+.trace__row.is-hit .trace__s {
+  color: #0a0a0b;
+  background: var(--acc);
+  box-shadow: none;
+}
+.trace__row.is-miss b,
+.trace__row.is-miss .trace__m {
+  color: var(--ink-3);
+}
+.trace__row.is-miss b {
+  text-decoration: line-through;
+  text-decoration-color: rgba(252, 252, 252, 0.35);
+}
+.trace__row.is-miss .trace__s {
+  color: var(--ink-3);
+}
+.tries {
+  padding: 14px 16px;
+}
+.tries__bar {
+  display: flex;
+  justify-content: space-between;
+  height: 26px;
+}
+.tries__bar i {
+  width: 3px;
+  height: 100%;
+  background: rgba(252, 252, 252, 0.14);
+  transform: scaleY(0.35);
+  transform-origin: bottom;
+}
+.tries__bar i.hit {
+  background: var(--acc);
+}
+.is-in .tries__bar i {
+  transform: none;
+  transition: transform 700ms var(--ease-expo);
+  transition-delay: calc(300ms + var(--k) * 16ms);
+}
+.tries__note {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 10px 0 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tries__note b {
+  font-weight: 500;
+  color: var(--acc);
+}
+
+@media (max-width: 767px) {
+  .trace__row {
+    grid-template-columns: 34px 1fr auto;
+  }
+  .tries__note {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+/* ---------- Proof, not a guess ----------
+   The verdict checker as a resolver in a terminal. */
+.screen--hud {
+  --pass: #7be38f;
+}
+.box__note {
+  margin: 0;
+  padding: 12px 16px;
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-3);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.is-pass {
+  color: var(--pass);
+  font-weight: 400;
+}
+
+/* The resolver line: a prompt, the name, the check. */
+.rsv {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  height: 44px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.rsv__ps {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0 0 16px;
+  color: var(--acc);
+  white-space: nowrap;
+}
+.rsv__in {
+  flex: 1;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.02em;
+  color: var(--ink-1);
+  background: transparent;
+  caret-color: var(--acc);
+}
+.rsv__in:focus-visible {
+  outline: none;
+  background: rgba(252, 252, 252, 0.04);
+}
+.rsv__btn {
+  padding: 0 16px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0a0a0b;
+  background: var(--acc);
+  cursor: pointer;
+  transition:
+    background-color 300ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 160ms var(--ease-out);
+}
+.rsv__btn:focus-visible {
+  outline: 1px solid var(--ink-1);
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rsv__btn:hover {
+    color: var(--acc);
+    background: #0a0a0b;
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+  .rsv__try button:hover {
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+}
+.rsv__try {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.rsv__try span {
+  margin-right: 4px;
+}
+.rsv__try button {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+  cursor: pointer;
+}
+.rsv__try button:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+
+/* Records: key on the left, value on the right, one row each. */
+.rec {
+  margin: 0;
+  padding: 6px 16px 10px;
+}
+.rec > div {
+  display: grid;
+  grid-template-columns: 15ch 1fr;
+  gap: 12px;
+  padding: 7px 0;
+  box-shadow: inset 0 -1px 0 rgba(252, 252, 252, 0.06);
+}
+.rec > div:last-child {
+  box-shadow: none;
+}
+.rec dt {
+  color: var(--ink-3);
+}
+.rec dd {
+  margin: 0;
+  color: var(--ink-1);
+}
+.rec dd.is-muted {
+  color: var(--ink-3);
+}
+.rec__st {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.rec__st.is-fail {
+  color: #0a0a0b;
+  background: var(--acc);
+}
+.rec__st.is-pass {
+  color: #0a0a0b;
+  background: var(--pass);
+}
+.is-in > div {
+  animation: block-in 360ms var(--ease-out) backwards;
+}
+.is-in > div:nth-child(2) {
+  animation-delay: 50ms;
+}
+.is-in > div:nth-child(3) {
+  animation-delay: 100ms;
+}
+.is-in > div:nth-child(4) {
+  animation-delay: 150ms;
+}
+.is-in > div:nth-child(5) {
+  animation-delay: 200ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-in > div {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .rec > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* ---------- It pays its own way (pricing) ----------
+   Three tiers side by side, then the ledger. */
+.ec {
+  display: grid;
+  gap: 12px;
+}
+.pr__tags {
+  display: flex;
+  gap: 4px;
+}
+.pr__tags em {
+  padding: 2px 6px;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+}
+
+/* The ledger: three counters in a row. */
+.led {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+.led > div {
+  padding: 12px 16px;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.led > div:last-child {
+  box-shadow: none;
+}
+.led dt {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.led dd {
+  margin: 8px 0 0;
+  font: 400 28px / 1 var(--font-pixel);
+  color: var(--ink-1);
+}
+
+/* Three columns, the Trojan Run in red. */
+.tc__p small {
+  margin-left: 6px;
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+.tcs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 500 12px / 1.5 var(--font-mono);
+  letter-spacing: 0.03em;
+  background: rgba(10, 10, 11, 0.86);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 24px 48px -20px rgba(0, 0, 0, 0.9);
+}
+.tc {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.tc:last-child {
+  box-shadow: none;
+}
+.tc.is-main {
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.tc__n {
+  color: var(--ink-3);
+}
+.tc.is-main .tc__n {
+  color: var(--acc);
+}
+.tc__t {
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-1);
+}
+.tc__p {
+  font: 400 36px / 1 var(--font-pixel);
+  color: var(--ink-1);
+  white-space: nowrap;
+}
+.tc.is-main .tc__p {
+  color: var(--acc);
+}
+.tc p {
+  flex: 1;
+  margin: 0;
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+@media (max-width: 767px) {
+  .led dd {
+    font-size: 22px;
+  }
+  .tcs {
+    grid-template-columns: 1fr;
+  }
+  .tc {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}
+
+/* ---------- A thief with a permit (rules) ----------
+   The rules as a permit, two columns, with its stamp. */
+.pm__g {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pm__c b {
+  font: 400 var(--t-m) / var(--lh-m) var(--font-text);
+  letter-spacing: var(--tr-m);
+  color: var(--ink-1);
+}
+.pm__c span {
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.pm {
+  position: relative;
+  overflow: hidden;
+}
+.pm__g {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pm__c {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 16px;
+  box-shadow: inset -1px -1px 0 var(--line);
+}
+.pm__c:nth-child(2n) {
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.pm__c .pm__n {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--acc);
+}
+.pm__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pm__stamp {
+  flex: none;
+  padding: 6px 12px 4px;
+  font: 400 26px / 1 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--acc);
+  box-shadow: inset 0 0 0 2px var(--acc);
+  transform: rotate(-6deg);
+  opacity: 0.9;
+  pointer-events: none;
+}
+.is-in .pm__stamp {
+  animation: stamp 480ms var(--ease-expo) 700ms backwards;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-6deg) scale(1.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-in .pm__stamp {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  .pm__g {
+    grid-template-columns: 1fr;
+  }
+  .pm__c,
+  .pm__c:nth-child(2n) {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+}
+
+/* ---------- Agents can hire it too ----------
+   One tab per way in: MCP, HTTP API, Agent Skill. */
+.box code {
+  font: inherit;
+}
+.ins {
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.ins code {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  padding: 10px 16px;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+.ins code span {
+  color: var(--acc);
+}
+.ins__cp {
+  padding: 0 14px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: transparent;
+  box-shadow: inset 1px 0 0 var(--line);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ins__cp:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ins__cp:hover {
+    color: #0a0a0b;
+    background: var(--acc);
+  }
+  .tb button:hover {
+    color: var(--ink-1);
+  }
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.chips code {
+  padding: 3px 8px;
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+}
+.fl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.fl code {
+  padding: 3px 8px;
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.18);
+}
+.fl code.is-hit {
+  color: #0a0a0b;
+  background: var(--acc);
+  box-shadow: none;
+}
+.fl i {
+  font-style: normal;
+  color: var(--ink-3);
+}
+
+.tb {
+  display: flex;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.tb button {
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  font: inherit;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: transparent;
+  box-shadow: inset -1px 0 0 var(--line);
+  cursor: pointer;
+}
+.tb button[aria-selected="true"] {
+  color: var(--ink-1);
+  box-shadow:
+    inset -1px 0 0 var(--line),
+    inset 0 -2px 0 var(--acc);
+}
+.tb button:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: -4px;
+}
+.tb__body {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.tb__k {
+  margin: 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tb__t {
+  margin: 0;
+  font: 400 var(--t-s) / var(--lh-s) var(--font-text);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+@media (max-width: 767px) {
+  .ins code {
+    font-size: 11px;
+  }
+  .tb button {
+    flex: 1;
+    padding: 0 8px;
+  }
+}
+
+/* ---------- The last word (cta) ----------
+   The reader's agent is the next target: locked on like the hero's subject.
+   Wider and bigger than the other chapters; it is the page's last word. */
+#cta .screen__col {
+  width: max(min(calc(var(--u) * 800), 40vw), min(480px, 62vw));
+  margin-right: 56px;
+}
+.fin {
+  display: grid;
+  gap: 28px;
+  justify-items: start;
+  font: 500 14px / 1.5 var(--font-mono);
+  letter-spacing: 0.03em;
+}
+.fin .fin__t {
+  margin: 0;
+  font-size: min(4.2vw, calc(var(--u) * 88));
+  line-height: 0.96;
+  text-wrap: balance;
+}
+.fin .fin__t .screen__sub {
+  text-wrap: nowrap;
+}
+.fin__lockbox .fin__t {
+  width: min-content;
+} /* as wide as its longest line, so the brackets hug it */
+.fin a:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 3px;
+}
+.fin__tgt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 -8px;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.fin__tgt b {
+  font-weight: 500;
+  color: var(--acc);
+}
+.fin__sq {
+  width: 10px;
+  height: 10px;
+  background: var(--acc);
+  animation: hd-caret 1.06s steps(1) infinite;
+}
+/* The brackets sit outside the words, so the title lines up with the rest. */
+.fin__lockbox {
+  position: relative;
+  justify-self: start;
+  margin: 0 -24px;
+  padding: 20px 24px;
+} /* hugs the words */
+.fin__lockbox > i {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--acc);
+}
+.fin__lockbox > i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-width: 2px 0 0 2px;
+}
+.fin__lockbox > i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-width: 2px 2px 0 0;
+}
+.fin__lockbox > i:nth-child(3) {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 2px 2px;
+}
+.fin__lockbox > i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+}
+.is-in .fin__lockbox > i {
+  animation: lockin 520ms var(--ease-expo) 200ms backwards;
+}
+@keyframes lockin {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+.fin__acts {
+  margin-top: 0;
+  gap: 28px;
+}
+.fin__acts .aim__btn {
+  height: 52px;
+  padding: 0 24px;
+  font-size: 15px;
+}
+.fin__acts .aim__link {
+  height: 52px;
+  font-size: 15px;
+}
+.fin__meta {
+  display: grid;
+  gap: 8px;
+}
+.fin__foot {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.fin__foot span + span::before {
+  content: "·";
+  margin: 0 1ch;
+}
+.fin__stack {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.fin__stack span {
+  margin-right: 1.5ch;
+  color: var(--ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fin__sq,
+  .is-in .fin__lockbox > i {
+    animation: none;
+  }
+}
+@media (max-width: 767px) {
+  #cta .screen__col {
+    width: auto;
+    margin-right: 0;
+  }
+  .fin {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    justify-items: stretch;
+    gap: 20px;
+    padding: 16px;
+    font-size: 12px;
+    background: rgba(10, 10, 11, 0.88);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .fin .fin__t {
+    font-size: 36px;
+  }
+  .fin__lockbox {
+    margin: 0;
+    padding: 16px 18px;
+  }
+  .fin__acts {
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    white-space: normal;
+  }
+  .fin__acts .aim__btn {
+    flex: 1 0 100%;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .fin__foot,
+  .fin__stack {
+    font-size: 11px;
+  }
+}
+
+/* ---------- In between: small laptops and tablets ---------- */
+@media (min-width: 768px) and (max-width: 1279px) {
+  /* The army's heading and its count stack instead of fighting for one line. */
+  .tags__sum {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .tags__count {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .dossier {
+    width: 260px;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* On tablets the last word stands over the bust's face: give it a ground. */
+  .fin {
+    padding: 20px 28px;
+    background: rgba(10, 10, 11, 0.88);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .fin__lockbox {
+    margin: 0 -12px;
+    padding: 16px 12px;
+  }
+}
+
+/* ---------- Hero background ----------
+   Drawn in CSS, no image. Behind the canvas (it is clear), only while the hero
+   is up: a faint tactical grid with range rings and a cross locked on the
+   head, the same red as the HUD. --hcx, --hcy and --hs (main.js) are the
+   head's centre and size. */
+.hbg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition: opacity 900ms var(--ease-out);
+  --cx: var(--hcx, 68%);
+  --cy: var(--hcy, 42%);
+  --r: var(--hs, 360px);
+}
+.is-hero-out .hbg {
+  opacity: 0;
+}
+.hbg__img {
+  position: absolute;
+  inset: 0;
+  /* range rings, the cross, the grid, a dim red core */
+  background:
+    repeating-radial-gradient(
+      circle at var(--cx) var(--cy),
+      transparent 0 calc(var(--r) * 0.5 - 1px),
+      rgba(242, 18, 11, 0.45) calc(var(--r) * 0.5 - 1px) calc(var(--r) * 0.5)
+    ),
+    linear-gradient(rgba(242, 18, 11, 0.5), rgba(242, 18, 11, 0.5)) var(--cx) 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(242, 18, 11, 0.5), rgba(242, 18, 11, 0.5)) 0 var(--cy) / 100% 1px no-repeat,
+    linear-gradient(rgba(252, 252, 252, 0.08) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(252, 252, 252, 0.08) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(
+      calc(var(--r) * 1.4) at var(--cx) var(--cy),
+      rgba(138, 0, 16, 0.45),
+      transparent 70%
+    );
+  -webkit-mask: radial-gradient(calc(var(--r) * 2.6) at var(--cx) var(--cy), #000 40%, transparent);
+  mask: radial-gradient(calc(var(--r) * 2.6) at var(--cx) var(--cy), #000 40%, transparent);
+}
+
+/* The left, where the words are, sinks into black. */
+.hbg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.3) 40%,
+    transparent 60%
+  );
+}
+@media (max-width: 767px) {
+  .hbg::after {
+    background: linear-gradient(transparent 45%, rgba(0, 0, 0, 0.9));
+  }
+}
+
+/* ---------- Reveal ---------- */
+:root {
+  --rv-in: 1200ms;
+  --rv-out: 520ms;
+}
+.js .rv {
+  --rv-y: 32px;
+  opacity: 0;
+  transform: translateY(var(--rv-y));
+  filter: blur(calc(var(--u) * 12));
+  transition:
+    opacity var(--rv-out) var(--ease-out),
+    transform var(--rv-out) var(--ease-out),
+    filter var(--rv-out) var(--ease-out);
+}
+.js [data-dir="up"]:not(.is-in) .rv,
+.js .rv[data-dir="up"]:not(.is-in) {
+  --rv-y: -24px;
+}
+.js .rv--word {
+  display: inline-block;
+  --rv-y: 0.35em;
+  filter: blur(calc(var(--u) * 10));
+}
+.js .rv--chip,
+.js .rv--panel {
+  filter: none;
+}
+.js .rv--panel {
+  --rv-y: 48px;
+}
+.js .is-in .rv,
+.js .rv.is-in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity var(--rv-in) var(--ease-expo),
+    transform var(--rv-in) var(--ease-expo),
+    filter var(--rv-in) var(--ease-expo);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.js .is-in .rv--word {
+  transition-duration: 1100ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .rv,
+  .js .is-in .rv,
+  .js .rv.is-in {
+    transform: none;
+    filter: none;
+    transition: opacity 200ms ease;
+    transition-delay: 0ms;
+  }
+  .ticks i,
+  .js .is-in .ticks i {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Short phones (≈ 667 tall): tighter type and padding, so every chapter
+   still reads in one screen. */
+@media (max-width: 767px) and (max-height: 760px) {
+  :root {
+    --t-m: 14px;
+    --t-s: 11.5px;
+    --t-l: 20px;
+  }
+  .screen__head {
+    padding: 12px;
+    gap: 8px;
+  }
+  .screen__col,
+  .screen--right .screen__col {
+    gap: 8px;
+  }
+  .panel {
+    padding: 12px;
+    gap: 10px;
+  }
+  .row,
+  .kv > div {
+    padding: 6px 0;
+  }
+  .path {
+    gap: 6px;
+  }
+  .ticks {
+    height: 18px;
+  }
 }
