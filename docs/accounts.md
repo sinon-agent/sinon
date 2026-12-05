@@ -49,3 +49,12 @@ Created only after the testnet flow is proven (#8).
 | User registry (`*.sinonai.eth`) | [`0x30e338cb4E93338205A57aB7A573D028D5fA5d9F`](https://sepolia.etherscan.io/address/0x30e338cb4E93338205A57aB7A573D028D5fA5d9F) |
 
 Source of truth for scripts: `packages/ens/deployments/sepolia.json`.
+
+## Agent identity
+
+| Standard | Value |
+| --- | --- |
+| ERC-8004 (Sepolia) | agent [#11672](https://sepolia.etherscan.io/tx/0x5bb0a52f47dbca20cc5a248d814d46cc738387b6e43f6e04155ec4383a95c679) in `0x8004A818BFB912233c491871b3d84c89A494BD9e`, owned by Sinon's key; the agentURI is an on-chain data URI (registration-v1) listing web, MCP, ENS, both wallets and the HCS-14 id |
+| HCS-14 UAID | `uaid:aid:8WwiYBjSAgdXgYEHraqj8Ebh6je5TdHKE7WdkNsrmXJTstPhRmn8HXEfWhX2myqa9J;uid=0;registry=erc-8004;nativeId=eip155:11155111:0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` |
+
+Recreate or update: `pnpm --filter @sinon/ens erc8004:register` (reads `AGENT_PRIVATE_KEY`, `HEDERA_ACCOUNT_ID`, `SEPOLIA_RPC_URL`).
