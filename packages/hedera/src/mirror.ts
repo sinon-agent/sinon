@@ -60,3 +60,47 @@ export async function readLedger({
   }
   return records;
 }
+
+export interface ReadLedgerSinceOptions {
+  network: HederaNetwork;
+  topicId: string;
+  /** Only messages with a higher sequence number are returned. 0 reads the whole topic. */
+  afterSequence: number;
+  fetch?: typeof fetch;
+}
+
+/**
+ * Reads every ledger message after `afterSequence`, oldest first, across all pages. Meant for
+ * running totals: keep the last sequence number and only fetch what is new. Invalid messages are
+ * skipped; the returned `lastSequence` still advances past them so they are not re-read.
+ */
+export async function readLedgerSince({
+  network,
+  topicId,
+  afterSequence,
+  fetch: doFetch = fetch,
+}: ReadLedgerSinceOptions): Promise<{ records: LedgerRecord[]; lastSequence: number }> {
+  const base = mirrorNodeUrl(network);
+  const records: LedgerRecord[] = [];
+  let lastSequence = afterSequence;
+  let next: string | null =
+    `/api/v1/topics/${topicId}/messages?order=asc&limit=100&sequencenumber=gte:${afterSequence + 1}`; // the Mirror Node rejects gt:0
+  while (next) {
+    const res = await doFetch(`${base}${next}`);
+    if (res.status === 404) break;
+    if (!res.ok) throw new Error(`mirror node ${res.status} for topic ${topicId}`);
+    const page = (await res.json()) as MirrorPage;
+    for (const m of page.messages) {
+      lastSequence = Math.max(lastSequence, m.sequence_number);
+      const entry = decodeEntry(Buffer.from(m.message, "base64"));
+      if (entry)
+        records.push({
+          sequenceNumber: m.sequence_number,
+          consensusTimestamp: m.consensus_timestamp,
+          entry,
+        });
+    }
+    next = page.links?.next ?? null;
+  }
+  return { records, lastSequence };
+}

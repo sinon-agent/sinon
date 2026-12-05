@@ -9,7 +9,13 @@ export {
   type WrittenEntry,
   writeLedger,
 } from "./ledger.ts";
-export { type LedgerRecord, type ReadLedgerOptions, readLedger } from "./mirror.ts";
+export {
+  type LedgerRecord,
+  type ReadLedgerOptions,
+  type ReadLedgerSinceOptions,
+  readLedger,
+  readLedgerSince,
+} from "./mirror.ts";
 export {
   type HederaNetwork,
   hashscanTopic,
