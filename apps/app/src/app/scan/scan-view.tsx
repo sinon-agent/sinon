@@ -103,7 +103,11 @@ export function ScanView() {
   // A session from an earlier visit comes back without a click.
   useEffect(() => {
     restore().then(
-      (a) => a && setAccount(a),
+      (a) => {
+        if (!a) return;
+        setAccount(a);
+        setCanary((c) => c || a);
+      },
       () => {},
     );
   }, []);
