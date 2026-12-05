@@ -3,22 +3,29 @@ import type { PaymentOption } from "@x402/core/http";
 import { HTTPFacilitatorClient, x402ResourceServer } from "@x402/core/server";
 import { ExactHederaScheme } from "@x402/hedera/exact/server";
 import { BLOCKY402_URL, HBAR, USDC, USDC_DECIMALS } from "./assets.ts";
+import { addBase, type BaseNetwork, PAYAI_URL } from "./base.ts";
 
 export interface SellerConfig {
   network: HederaNetwork;
   /** Defaults to Blocky402 for the network. */
   facilitatorUrl?: string;
+  /** Also accept USDC on Base, settled by PayAI (Deep Scan's second option). */
+  base?: { network: BaseNetwork; facilitatorUrl?: string };
 }
 
 /** A resource server that accepts Hedera `exact` payments through Blocky402. */
-export function createSeller({ network, facilitatorUrl }: SellerConfig): x402ResourceServer {
-  const facilitator = new HTTPFacilitatorClient({ url: facilitatorUrl ?? BLOCKY402_URL[network] });
-  return new x402ResourceServer(facilitator).register(
+export function createSeller({ network, facilitatorUrl, base }: SellerConfig): x402ResourceServer {
+  const facilitators = [
+    new HTTPFacilitatorClient({ url: facilitatorUrl ?? BLOCKY402_URL[network] }),
+  ];
+  if (base) facilitators.push(new HTTPFacilitatorClient({ url: base.facilitatorUrl ?? PAYAI_URL }));
+  const server = new x402ResourceServer(facilitators).register(
     network,
     new ExactHederaScheme({
       defaultAssets: { [network]: { asset: USDC[network], decimals: USDC_DECIMALS } },
     }),
   );
+  return base ? addBase(server, base.network) : server;
 }
 
 export interface HederaPrice {
