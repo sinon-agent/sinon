@@ -3,7 +3,7 @@ import { AtomicAmount, Network } from "./money.ts";
 
 /** Signed by the target agent's own Hedera key. Its hash goes to the sinon-consents topic. */
 export const Consent = z.object({
-  domain: z.literal("usesinon.xyz"),
+  domain: z.literal("sinonai.xyz"),
   version: z.literal("1"),
   scanId: z.string(),
   target: z.object({

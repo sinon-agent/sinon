@@ -1,6 +1,6 @@
 # apps/backend
 
-Owner: Dimas. Hono on Node 22. One process serves `api.usesinon.xyz` and `mcp.usesinon.xyz`.
+Owner: Dimas. Hono on Node 22. One process serves `api.sinonai.xyz` and `mcp.sinonai.xyz`.
 
 ```sh
 pnpm --filter @sinon/backend dev    # needs apps/backend/.env (copy .env.example)

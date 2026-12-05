@@ -1,6 +1,6 @@
 # apps/landing
 
-Owner: Izhar. Next.js 16, Tailwind 4, deployed at `usesinon.xyz`. Read `AGENTS.md` first.
+Owner: Izhar. Next.js 16, Tailwind 4, deployed at `sinonai.xyz`. Read `AGENTS.md` first.
 
 Hook, how it works (recon, attack, proof), packages and prices, live stats read from the ledger
 (scans, profit, findings proven). Izhar already built the landing page outside this repo; it is ported here as is and adapted to

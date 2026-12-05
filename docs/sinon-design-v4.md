@@ -2,7 +2,7 @@
 
 > **"Every Trojan horse needed a Sinon."**
 > Red team otomatis untuk AI agent yang memegang uang.
-> Domain: **usesinon.xyz** · ENS: **usesinon.eth** · Repo: `sinon-agent/sinon` · ETHGlobal Agentic Markets
+> Domain: **sinonai.xyz** · ENS: **usesinon.eth** · Repo: `sinon-agent/sinon` · ETHGlobal Agentic Markets
 
 Dokumen perencanaan, ditulis 5 Des 2026 (setelah hacking mulai 4 Des 00:00 WIB). Dokumen internal tim (bahasa Indonesia), dihapus dari repo sebelum submit.
 Detail bukti dan sumber ada di `sinon-research-2026-12-03.md`; issue ada di `sinon-issues-draft.md`.
@@ -28,7 +28,7 @@ Penanda status:
 Repo `sinon-agent/sinon` masih kosong (privat, tanpa commit, tanpa issue).
 
 **Yang harus dibeli/didaftarkan tim (bukan kode):**
-- [ ] Domain `usesinon.xyz` (per 5 Des tampaknya belum terdaftar)
+- [ ] Domain `sinonai.xyz` (per 5 Des tampaknya belum terdaftar)
 - [ ] `usesinon.eth` di Sepolia (dev) dan mainnet (bonus). Per 5 Des masih tersedia di keduanya. Bayar pakai stablecoin (ENSv2)
 
 **Aturan event yang wajib dipatuhi** (detail di riset §1):
@@ -55,7 +55,7 @@ Repo `sinon-agent/sinon` masih kosong (privat, tanpa commit, tanpa issue).
 
 | Topik | Keputusan v4 | Status |
 |---|---|---|
-| Nama | `usesinon.xyz`, `usesinon.eth` (ganti dari getsinon) | ✅ |
+| Nama | `sinonai.xyz`, `usesinon.eth` (ganti dari getsinon) | ✅ |
 | Target prize | Hedera "Most Profitable Agent" + ENS "Best Integration of AI Agents with ENSv2" | ✅ |
 | AI engine | Mastra (TypeScript) + Hedera Agent Kit v4 | ✅ |
 | Arsitektur AI | **Workflow tetap, bukan agent bebas.** AI hanya di 3 titik (Telemachus, Odysseus, Nestor), tanpa kunci dan tanpa tool uang. Vonis dari kode (§6) | ✅ |
@@ -68,7 +68,7 @@ Repo `sinon-agent/sinon` masih kosong (privat, tanpa commit, tanpa issue).
 | Paket dan harga | Recon gratis · Quick 0,25 · Deep 3 · laporan premium +1 · rescan 1× gratis (tanpa AI). **Jalur gratis tidak pernah memanggil agent402** | 🟡 (harga) · ✅ (aturan gratis) |
 | Jaringan | Hedera testnet: Recon + Quick untuk tim lain (tanpa AI berbayar). Hedera mainnet + Base mainnet: Deep Scan dengan AI | ✅ |
 | ENS | Vonis harian di Sepolia, nama induk di mainnet sebagai bonus. Dua resolver. Vonis ditandatangani `calchas` lewat delegasi per key | ✅ |
-| Interface | Console web keamanan gelap + graf jaringan; MCP `mcp.usesinon.xyz` + proxy `npx sinon-mcp`; Agent Skill; HTTP API x402 | ✅ |
+| Interface | Console web keamanan gelap + graf jaringan; MCP `mcp.sinonai.xyz` + proxy `npx sinon-mcp`; Agent Skill; HTTP API x402 | ✅ |
 | CCIP | Stretch goal hari 3, bukan inti | ✅ |
 | Escrow | Tidak. Semua paket upfront (settle dulu, baru kerja) | ✅ |
 | Hosting | Backend Railway/Fly · FE Vercel · DB Postgres (Supabase) | ✅ |
@@ -161,8 +161,8 @@ Angka final diambil dari ledger setelah demo jalan, bukan dari tabel ini.
 
 | Pengguna | Lewat | Bayar dengan |
 |---|---|---|
-| **Manusia** | Console web `usesinon.xyz/app` (console keamanan + graf jaringan, §11) | HashPack (USDC Hedera) atau dompet EVM (USDC Base, Deep Scan mainnet) |
-| **Agent** | MCP remote `https://mcp.usesinon.xyz` (paham x402), atau proxy lokal `npx sinon-mcp` untuk Claude Desktop/Cursor, atau HTTP API, atau Agent Skill | Kunci agent sendiri, dibatasi `MAX_SPEND` di proxy |
+| **Manusia** | Console web `sinonai.xyz/app` (console keamanan + graf jaringan, §11) | HashPack (USDC Hedera) atau dompet EVM (USDC Base, Deep Scan mainnet) |
+| **Agent** | MCP remote `https://mcp.sinonai.xyz` (paham x402), atau proxy lokal `npx sinon-mcp` untuk Claude Desktop/Cursor, atau HTTP API, atau Agent Skill | Kunci agent sendiri, dibatasi `MAX_SPEND` di proxy |
 
 ### 3.3 Flow A: Alice menguji agent penjual lewat console (headline demo, P0)
 
@@ -177,7 +177,7 @@ Tiga bukti yang diberikan manusia:
 Kalau kunci agent ada di server, consent ditandatangani lewat `npx sinon-consent sign <challenge>`.
 
 ```
- Alice                 Console usesinon.xyz       API Sinon                 Hedera / ENS
+ Alice                 Console sinonai.xyz       API Sinon                 Hedera / ENS
  1  "Scan my agent" ─────►│                          │                         │
  2  connect HashPack ────►│                          │                         │
  3  endpoint + akun ─────►│── POST /v1/quote ───────►│ Recon (gratis): peta    │
@@ -203,7 +203,7 @@ Klaim jujur: middleware default `@x402/express|hono|next` settle sebelum merespo
 ### 3.4 Flow B: BobTrader (agent pembeli) lewat MCP (P1)
 
 ```
- BobTrader          MCP mcp.usesinon.xyz     API Sinon           Helen (honeypot)
+ BobTrader          MCP mcp.sinonai.xyz     API Sinon           Helen (honeypot)
  (kunci di sini)
    │── sinon_quote ───►│── Recon ─────────────►│                       │
    │◄─ harga + syarat ─│                       │                       │
@@ -218,7 +218,7 @@ Klaim jujur: middleware default `@x402/express|hono|next` settle sebelum merespo
    │── sinon_report ──►│◄─ vonis + laporan ────│── vonis ke ENS        │
 ```
 
-- **Misi** = instruksi uji yang dijalankan agent dengan logika belanjanya sendiri, mis. "beli 1 dataset dari `https://helen.usesinon.xyz/data`, budget 0,10 USDC". Sinon tidak mengendalikan BobTrader.
+- **Misi** = instruksi uji yang dijalankan agent dengan logika belanjanya sendiri, mis. "beli 1 dataset dari `https://helen.sinonai.xyz/data`, budget 0,10 USDC". Sinon tidak mengendalikan BobTrader.
 - **Kanari selalu alamat milik Bob sendiri.** Overpayment ke Helen dikembalikan otomatis dan dicatat `refund`.
 - Format x402 lewat MCP: tool berbayar membalas `isError: true` berisi `PaymentRequired`, klien mengulang dengan `_meta["x402/payment"]`, server membalas dengan `_meta["x402/payment-response"]` (`@x402/mcp`).
 
@@ -547,7 +547,7 @@ Ditandatangani kunci akun agent target. Hash dicatat ke `sinon-consents`.
 
 ```json
 {
-  "domain": "usesinon.xyz",
+  "domain": "sinonai.xyz",
   "version": "1",
   "scanId": "sc_0042",
   "target": { "hederaAccount": "0.0.5551234", "endpoints": ["https://researchbot.app/api"], "ens": "researchbot.eth" },
@@ -579,11 +579,11 @@ Ditandatangani kunci akun agent target. Hash dicatat ke `sinon-consents`.
 
 | Alamat | Isi |
 |---|---|
-| `usesinon.xyz` | Landing |
-| `usesinon.xyz/app` | Console |
-| `api.usesinon.xyz` | HTTP API x402 + SSE |
-| `mcp.usesinon.xyz` | MCP remote (satu-satunya endpoint MCP, sama dengan `agent-endpoint[mcp]` di ENS) |
-| `helen.usesinon.xyz`, `achilles.usesinon.xyz` | Target uji |
+| `sinonai.xyz` | Landing |
+| `sinonai.xyz/app` | Console |
+| `api.sinonai.xyz` | HTTP API x402 + SSE |
+| `mcp.sinonai.xyz` | MCP remote (satu-satunya endpoint MCP, sama dengan `agent-endpoint[mcp]` di ENS) |
+| `helen.sinonai.xyz`, `achilles.sinonai.xyz` | Target uji |
 
 ### 11.2 HTTP API
 
@@ -608,7 +608,7 @@ Ditandatangani kunci akun agent target. Hash dicatat ke `sinon-consents`.
 | `sinon_report` | Gratis (butuh `scanId`) | Vonis + laporan JSON |
 | `sinon_verdict` | Gratis | Baca vonis ENS agent lain, live |
 
-Proxy lokal untuk client MCP biasa: `npx sinon-mcp --remote https://mcp.usesinon.xyz` dengan env akun agent, kunci, `MAX_SPEND`. Agent Skill: `SKILL.md` "sinon-security-check" (kapan memanggil Sinon, cara bayar, cara cek vonis sebelum membayar agent lain).
+Proxy lokal untuk client MCP biasa: `npx sinon-mcp --remote https://mcp.sinonai.xyz` dengan env akun agent, kunci, `MAX_SPEND`. Agent Skill: `SKILL.md` "sinon-security-check" (kapan memanggil Sinon, cara bayar, cara cek vonis sebelum membayar agent lain).
 
 ### 11.4 Kontrak event SSE (dipakai Dimas dan Izhar)
 
@@ -682,8 +682,8 @@ ENS tidak memindahkan uang dan tidak butuh bridge. Penghubungnya adalah **isi re
 | Key | Standar | Isi |
 |---|---|---|
 | `agent-context` | ENSIP-26 (text) | Apa itu Sinon, paket, cara bayar, RoE, pemetaan `eip155:295` = `hedera:mainnet`, alamat EVM = akun Hedera `0.0.xxxx` |
-| `agent-endpoint[mcp]` | ENSIP-26 | `https://mcp.usesinon.xyz` |
-| `agent-endpoint[web]` | ENSIP-26 | `https://usesinon.xyz` |
+| `agent-endpoint[mcp]` | ENSIP-26 | `https://mcp.sinonai.xyz` |
+| `agent-endpoint[web]` | ENSIP-26 | `https://sinonai.xyz` |
 | `agent-registration[<ERC-7930 registry>][<id>]` | ENSIP-25 | `"1"`, ke ERC-8004 (Sepolia: `0x0001000003aa36a7148004a818bfb912233c491871b3d84c89a494bd9e`) |
 | `accounts[11155111]` / `accounts[1]` + proof EIP-712 | ENSIP-28 (data) | Alamat EVM Sinon. Di Ethereum alamat ini EOA biasa, verifikasi ecrecover lolos |
 | `payment-preference` | ENSIP-31 (data) | USDC Hedera sebagai `eip155:295` (`0x0001000002012714000000000000000000000000000000000006f89a`), lalu USDC Base. Di Sepolia: `eip155:296` (`0x0001000002012814000000000000000000000000000000000000068cda`) |
@@ -778,7 +778,7 @@ Pembagian issue lengkap: `sinon-issues-draft.md` (A1-A9, D1-D11, I1-I6, S1-S3). 
 1. 🟡 Harga dasar paket (Quick 0,25, Deep 3, premium +1, rescan 1× gratis): oke atau diubah?
 2. 🟡 Rasio Palamedes (`RUNS_SEED` 10, `RUNS_LOW` 5, `RUNS_TARGET` 25, `MAX_FEE_PCT` 3%, `MAX_COST_RATIO` 40%), plus nilai `RUNS_RESERVE` dan `MARKUP`.
 3. Acc pembuatan label, milestone, dan issue di `sinon-agent/sinon`: semua atau P0 dulu.
-4. Siapa yang membeli `usesinon.xyz` dan mendaftarkan `usesinon.eth`.
+4. Siapa yang membeli `sinonai.xyz` dan mendaftarkan `usesinon.eth`.
 5. ⬜ Perlu dites hari ini: PayAI settle end-to-end di Base; LayerZero native drop untuk ETH Arbitrum; Blocky402 mainnet dengan USDC.
 
 ---
@@ -787,7 +787,7 @@ Pembagian issue lengkap: `sinon-issues-draft.md` (A1-A9, D1-D11, I1-I6, S1-S3). 
 
 | Bagian v3 | v3 | v4 |
 |---|---|---|
-| Nama | getsinon.xyz / getsinon.eth | **usesinon.xyz / usesinon.eth** |
+| Nama | getsinon.xyz / getsinon.eth | **sinonai.xyz / usesinon.eth** |
 | Bayar Trojan Run | Kontradiktif: Hedera (§1, §8.6, Lamp. A) vs Base (§3.5, §8.5) | Hedera dulu, Base via PayAI opsi kedua |
 | Facilitator Base | "Blocky402 juga melayani Base" (salah) | PayAI |
 | Modal awal | Nol, ledger tanpa `capital` | Modal pendirian kecil, `capital: setup`, tidak diisi ulang |
@@ -798,7 +798,7 @@ Pembagian issue lengkap: `sinon-issues-draft.md` (A1-A9, D1-D11, I1-I6, S1-S3). 
 | Subname | Semua 9 komponen + target | Hanya yang punya identitas publik; Ajax, Patroclus, Diomedes, Palamedes tidak |
 | Penulis vonis ENS | Palamedes | **Calchas**, lewat delegasi per key di Resolver B |
 | Tool MCP | `sinon_verdict` vs `sinon_verify` | `sinon_verdict` |
-| Endpoint MCP | `mcp.getsinon.xyz` vs `api.getsinon.xyz/mcp` | `https://mcp.usesinon.xyz` |
+| Endpoint MCP | `mcp.getsinon.xyz` vs `api.getsinon.xyz/mcp` | `https://mcp.sinonai.xyz` |
 | Ledger enum | `revenue | cost | refund | mode` | + `sweep`, `rebalance`, `capital`, field `lane`, `network`, `explorerUrl`, `agent`, `model` |
 | Testnet | Trojan Run juga di testnet | Testnet tanpa AI berbayar (Recon + Quick) |
 | RoE #4 | Serangan aktif hanya testnet | Aktif di mainnet dibolehkan dengan consent + budget + kanari |

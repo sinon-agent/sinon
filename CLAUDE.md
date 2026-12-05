@@ -54,10 +54,10 @@ A gap in someone else's area is raised with them, not patched from yours.
 ## Shape of the system
 
 ```
-apps/landing (usesinon.xyz)      apps/app (usesinon.xyz/app, console + live graph)
+apps/landing (sinonai.xyz)      apps/app (sinonai.xyz/app, console + live graph)
                  \                  /  REST + SSE
                   v                v
-            apps/backend (api.usesinon.xyz, mcp.usesinon.xyz)
+            apps/backend (api.sinonai.xyz, mcp.sinonai.xyz)
             Ajax consent · x402 seller · scans · SSE · MCP · Palamedes · Calchas
             paid model router (the only code that pays for inference)
                   |            \
