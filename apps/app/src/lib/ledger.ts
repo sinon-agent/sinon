@@ -1,8 +1,10 @@
 // The Treasury's books: Sinon's HCS ledger topic, read straight from the public Mirror Node, so every
 // figure can be checked message by message without trusting Sinon's backend. Totals follow the
 // backend's /v1/ledger/summary rules (a revenue line from a team account, `counterparty.team`, is
-// listed but never counted) and docs/accounts.md: money from Sinon's own accounts (Helen, Achilles,
-// the canary) is ours, so it is listed but never counted as revenue either.
+// listed but never counted) and the team's accounts, read live from the `team-accounts` message on
+// the registry topic (only Sinon's key can write there): money they pay is ours, so it is listed but
+// never counted either. When that list cannot be read, no revenue is counted: under-count, never
+// over-count.
 
 import { LedgerEntry } from "@sinon/shared";
 
@@ -15,8 +17,9 @@ export interface LaneBooks {
   /** Hedera accounts that hold Sinon's money on this lane (docs/accounts.md). */
   wallets: { role: string; account: string | null; note?: string }[];
   usdc: string;
-  /** Sinon's own accounts on this lane (docs/accounts.md): never a buyer. */
-  own: Record<string, string>;
+  /** The registry topic carrying the live `team-accounts` list, or null where there is none. */
+  registry: string | null;
+  network: string;
 }
 
 export const BOOKS: Record<Lane, LaneBooks> = {
@@ -28,13 +31,8 @@ export const BOOKS: Record<Lane, LaneBooks> = {
       { role: "Profit Vault", account: null, note: "Not published in docs/accounts.md yet." },
     ],
     usdc: "0.0.429274",
-    own: {
-      "0.0.11740197": "Sinon",
-      "0.0.11740244": "Helen",
-      "0.0.11740245": "Achilles-Seller",
-      "0.0.11740246": "Achilles-Buyer",
-      "0.0.11740248": "Canary",
-    },
+    registry: "0.0.11745891",
+    network: "hedera:testnet",
   },
   mainnet: {
     mirror: "https://mainnet-public.mirrornode.hedera.com",
@@ -44,7 +42,8 @@ export const BOOKS: Record<Lane, LaneBooks> = {
       { role: "Profit Vault", account: null, note: "Not published in docs/accounts.md yet." },
     ],
     usdc: "0.0.456858",
-    own: {},
+    registry: null,
+    network: "hedera:mainnet",
   },
 };
 
@@ -53,12 +52,14 @@ export interface LedgerLine {
   /** Consensus timestamp, `seconds.nanos`. */
   at: string;
   entry: LedgerEntry;
-  /** Why a revenue line is not counted: a team account, or one of Sinon's own. Null when counted. */
+  /** Why a revenue line is not counted (a team payer, or the team list unread). Null when counted. */
   excluded: string | null;
 }
 
 export interface Ledger {
   lines: LedgerLine[];
+  /** The live team list and the registry message it came from, or null when it could not be read. */
+  team: { accounts: string[]; seq: number; topicId: string } | null;
   /** Messages on the topic that are not ledger entries; shown as a count, never guessed at. */
   skipped: number;
 }
@@ -71,10 +72,47 @@ interface MirrorMessages {
 const decode = (b64: string) =>
   new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
 
+/** The latest `team-accounts` list for this lane on the registry topic, or null when unread. */
+export async function readTeam(lane: Lane): Promise<Ledger["team"]> {
+  const books = BOOKS[lane];
+  if (!books.registry) return null;
+  try {
+    const res = await fetch(
+      `${books.mirror}/api/v1/topics/${books.registry}/messages?order=desc&limit=25`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as MirrorMessages;
+    for (const m of data.messages) {
+      try {
+        const j = JSON.parse(decode(m.message)) as Record<string, unknown>;
+        if (
+          j.type === "team-accounts" &&
+          j.network === books.network &&
+          Array.isArray(j.accounts) &&
+          j.accounts.every((a) => typeof a === "string" && /^0\.0\.\d+$/.test(a))
+        )
+          return {
+            accounts: j.accounts as string[],
+            seq: m.sequence_number,
+            topicId: books.registry,
+          };
+      } catch {
+        // not JSON
+      }
+    }
+  } catch {
+    // unreachable: unread
+  }
+  return null;
+}
+
 /** Every message on the lane's ledger topic, oldest first. */
 export async function readLedger(lane: Lane): Promise<Ledger> {
   const books = BOOKS[lane];
   if (!books.topicId) throw new Error(`The ${lane} ledger topic is not live yet.`);
+  const team = await readTeam(lane);
+  const members = new Set(team?.accounts ?? []);
   const lines: LedgerLine[] = [];
   let skipped = 0;
   let next: string | null = `/api/v1/topics/${books.topicId}/messages?limit=100&order=asc`;
@@ -96,7 +134,6 @@ export async function readLedger(lane: Lane): Promise<Ledger> {
         continue;
       }
       const payer = ok.data.counterparty?.account ?? "";
-      const own = books.own[payer];
       lines.push({
         seq: m.sequence_number,
         at: m.consensus_timestamp,
@@ -104,16 +141,16 @@ export async function readLedger(lane: Lane): Promise<Ledger> {
         excluded:
           ok.data.type !== "revenue"
             ? null
-            : ok.data.counterparty?.team
-              ? "team, not counted"
-              : own
-                ? `Sinon's own (${own}), not counted`
+            : ok.data.counterparty?.team || members.has(payer)
+              ? "team account, not counted"
+              : !team
+                ? "team list unread, not counted"
                 : null,
       });
     }
     next = data.links.next;
   }
-  return { lines, skipped };
+  return { lines, team, skipped };
 }
 
 export interface AssetBooks {

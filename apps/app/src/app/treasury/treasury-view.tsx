@@ -77,8 +77,8 @@ export function TreasuryView() {
         </h1>
         <p className="ph__p">
           Every figure is summed from the messages on Sinon's ledger topic, read from the public
-          Mirror Node in your browser. Payments from the team or from Sinon's own accounts are
-          listed but never counted as revenue.
+          Mirror Node in your browser. Payments from the team's own accounts are listed but never
+          counted as revenue.
         </p>
       </header>
 
@@ -209,8 +209,8 @@ function Books({ totals, lane, topicId }: { totals: Totals; lane: Lane; topicId:
       </div>
       {totals.byAsset.length === 0 ? (
         <p className="tr__none">
-          Nothing counted yet. Every line so far is a test paid from Sinon's own accounts or the
-          team; each one is listed under Ledger below.
+          Nothing counted yet. Every line so far was paid by one of the team's own accounts; each
+          one is listed under Ledger below.
         </p>
       ) : (
         <div className="tr__scroll">
@@ -553,7 +553,16 @@ function Lines({ ledger, lane, topicId }: { ledger: Ledger; lane: Lane; topicId:
         </div>
       )}
       <p className="box__foot">
-        Read every message yourself on <Ext href={topicUrl(lane, topicId)}>HashScan</Ext>.
+        Read every message yourself on <Ext href={topicUrl(lane, topicId)}>HashScan</Ext>.{" "}
+        {ledger.team ? (
+          <>
+            Team accounts ({ledger.team.accounts.length}) are read live from{" "}
+            <Ext href={topicUrl(lane, ledger.team.topicId)}>registry message {ledger.team.seq}</Ext>
+            .
+          </>
+        ) : (
+          <b>The team list could not be read, so no revenue is counted.</b>
+        )}
       </p>
     </section>
   );
