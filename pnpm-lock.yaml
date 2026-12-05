@@ -184,8 +184,8 @@ importers:
   apps/backend:
     dependencies:
       '@hiero-ledger/sdk':
-        specifier: 2.91.0
-        version: 2.91.0
+        specifier: 2.90.1
+        version: 2.90.1
       '@hono/node-server':
         specifier: ^1.19.0
         version: 1.19.19(hono@4.13.23)
