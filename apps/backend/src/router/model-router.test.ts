@@ -20,7 +20,7 @@ const cfg: RouterConfig = {
 
 const paidDeep: RouterScan = { status: "running", package: "deep", payment: { amount: "3000000" } };
 
-function provider(quote = "1367", opts: { primaryDown?: boolean } = {}) {
+function provider(quote = "1367", opts: { primaryDown?: boolean; paidStatus?: number } = {}) {
   const seen: { url: string; paid: boolean; body?: { model: string; max_tokens: number } }[] = [];
   const fetch: typeof globalThis.fetch = (async (input: string, init?: RequestInit) => {
     const url = String(input);
@@ -62,9 +62,11 @@ function provider(quote = "1367", opts: { primaryDown?: boolean } = {}) {
         },
       });
     }
+    await new Promise((r) => setTimeout(r, 5));
     return Response.json(
       { choices: [{ message: { content: "recon map" } }] },
       {
+        status: opts.paidStatus ?? 200,
         headers: {
           "payment-response": encodePaymentResponseHeader({
             success: true,
@@ -82,6 +84,7 @@ function setup(
   scan: RouterScan | null = paidDeep,
   p = provider(),
   over: Partial<RouterConfig> = {},
+  pay?: () => Promise<string>,
 ) {
   const ledger: LedgerEntry[] = [];
   const payments: unknown[] = [];
@@ -90,6 +93,7 @@ function setup(
     {
       getScan: async () => scan,
       pay: async (pr) => {
+        if (pay) return pay();
         payments.push(pr);
         return "signed";
       },
@@ -211,4 +215,34 @@ test("probe reads a quote per agent without paying", async () => {
   const results = await router.probe({ telemachus: "a", odysseus: "b", nestor: "c" });
   assert.equal(results.filter((r) => r.quote === "1367").length, 6);
   assert.equal(payments.length, 0);
+});
+
+test("two parallel calls whose quotes fit the budget only once: one pays, one is refused", async () => {
+  const { router, payments } = setup({ ...paidDeep, payment: { amount: "20000" } });
+  const results = await Promise.allSettled([router.complete(ask), router.complete(ask)]);
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+  const refused = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
+  assert.equal(refused.reason.code, "budget");
+  assert.equal(payments.length, 1);
+  assert.equal(router.spentOn("sc_1"), "1367");
+});
+
+test("a provider error after payment still writes the cost line and counts the spend", async () => {
+  const { router, ledger } = setup(paidDeep, provider("1367", { paidStatus: 500 }));
+  await assert.rejects(router.complete(ask), /answered 500 after payment/);
+  assert.equal(ledger.length, 1);
+  assert.equal(ledger[0]?.type, "cost");
+  assert.equal(ledger[0]?.txId, "0xabc");
+  assert.equal(ledger[0]?.explorerUrl, "https://basescan.org/tx/0xabc");
+  assert.match(ledger[0]?.purpose ?? "", /provider answered 500/);
+  assert.equal(router.spentOn("sc_1"), "1367");
+});
+
+test("when signing fails nothing stays reserved and nothing is written", async () => {
+  const { router, ledger } = setup(paidDeep, provider(), {}, async () => {
+    throw new Error("signer offline");
+  });
+  await assert.rejects(router.complete(ask), /signer offline/);
+  assert.equal(router.spentOn("sc_1"), "0");
+  assert.equal(ledger.length, 0);
 });

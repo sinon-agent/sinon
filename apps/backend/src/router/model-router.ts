@@ -134,6 +134,12 @@ export function createModelRouter(cfg: RouterConfig, deps: RouterDeps) {
     return (BigInt(scan.payment.amount) * BigInt(cfg.budgetBps)) / 10000n;
   }
 
+  /** Counts a quote against the scan and the day before paying, so parallel calls cannot overspend. */
+  function reserve(scanId: string, amount: bigint) {
+    spent.set(scanId, (spent.get(scanId) ?? 0n) + amount);
+    day.spent += amount;
+  }
+
   function checkSpend(scanId: string, quoted: bigint, budget: bigint) {
     const today = now().toISOString().slice(0, 10);
     if (day.key !== today) Object.assign(day, { key: today, spent: 0n });
@@ -204,35 +210,41 @@ export function createModelRouter(cfg: RouterConfig, deps: RouterDeps) {
         throw new RouterRefusal("quote", `${base} offers no ${INFERENCE_NETWORK} option`);
       const quoted = BigInt(accept.amount);
       checkSpend(req.scanId, quoted, budget);
-
-      const signature = await deps.pay({ ...required, accepts: [accept] });
+      reserve(req.scanId, quoted);
+      let signature: string;
+      try {
+        signature = await deps.pay({ ...required, accepts: [accept] });
+      } catch (err) {
+        reserve(req.scanId, -quoted);
+        throw err;
+      }
       const paid = await doFetch(url, {
         method: "POST",
         headers: { ...headers, "payment-signature": signature },
         body,
         signal: AbortSignal.timeout(120000),
       });
-      if (!paid.ok) throw new Error(`${base} answered ${paid.status} after payment`);
       const settlement = paid.headers.get("payment-response");
       const txId = settlement ? decodePaymentResponseHeader(settlement).transaction : undefined;
-      spent.set(req.scanId, (spent.get(req.scanId) ?? 0n) + quoted);
-      day.spent += quoted;
+      if (settlement) {
+        await deps.ledger({
+          v: 1,
+          type: "cost",
+          lane: cfg.lane,
+          network: INFERENCE_NETWORK,
+          ...(txId ? { txId, explorerUrl: `https://basescan.org/tx/${txId}` } : {}),
+          asset: accept.asset,
+          amount: accept.amount,
+          quotedAmount: accept.amount,
+          purpose: paid.ok ? "inference" : `inference (provider answered ${paid.status})`,
+          scanId: req.scanId,
+          agent: req.agent,
+          model,
+          ts: now().toISOString(),
+        });
+      }
+      if (!paid.ok) throw new Error(`${base} answered ${paid.status} after payment`);
       const content = readContent(await paid.json());
-      await deps.ledger({
-        v: 1,
-        type: "cost",
-        lane: cfg.lane,
-        network: INFERENCE_NETWORK,
-        ...(txId ? { txId, explorerUrl: `https://basescan.org/tx/${txId}` } : {}),
-        asset: accept.asset,
-        amount: accept.amount,
-        quotedAmount: accept.amount,
-        purpose: "inference",
-        scanId: req.scanId,
-        agent: req.agent,
-        model,
-        ts: now().toISOString(),
-      });
       return { content, model, quoted: accept.amount, ...(txId ? { txId } : {}), dev: false };
     }
     throw new Error(`no inference provider reachable: ${String(lastError)}`);
