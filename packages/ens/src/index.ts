@@ -19,6 +19,18 @@ export {
   variantNumber,
 } from "./fleet.ts";
 export {
+  evmAddressOf,
+  type GateNetwork,
+  type GateStatus,
+  gateStatusCode,
+  HEDERA_GATE,
+  type HederaVerdict,
+  longZeroAddress,
+  readHederaVerdict,
+  VERDICT_REGISTRY_ABI,
+  writeHederaVerdict,
+} from "./gate.ts";
+export {
   type AccountProof,
   agentRegistrationKey,
   encodeAccounts,

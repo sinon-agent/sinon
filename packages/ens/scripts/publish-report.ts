@@ -5,9 +5,10 @@
 //     SEPOLIA_RPC_URL=... pnpm --filter @sinon/ens report:publish report.json [label]
 import { readFileSync } from "node:fs";
 import { createClient } from "@sinon/hedera";
-import { type Address, createWalletClient, type Hex, http } from "viem";
+import { type Address, createPublicClient, createWalletClient, type Hex, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { sepolia } from "viem/chains";
+import { HEDERA_GATE, readHederaVerdict } from "../src/gate.ts";
 import { labelForEndpoint, publishScanResult, type ScanReport } from "../src/publish.ts";
 import { ensPublicClient, readVerdict } from "../src/read.ts";
 
@@ -34,6 +35,13 @@ const client = createClient({
   privateKey: process.env.HEDERA_PRIVATE_KEY ?? "",
 });
 const label = labelArg ?? labelForEndpoint(report.target.endpoint);
+const gateCfg = HEDERA_GATE["hedera:testnet"];
+const gatePub = createPublicClient({ chain: gateCfg.chain, transport: http() });
+const gateWallet = createWalletClient({
+  chain: gateCfg.chain,
+  transport: http(),
+  account: privateKeyToAccount(process.env.CALCHAS_PRIVATE_KEY as Hex),
+});
 const out = await publishScanResult(report, label, {
   wallet,
   pub,
@@ -43,6 +51,7 @@ const out = await publishScanResult(report, label, {
     teamOwner: state.owner,
   },
   hcs: { client, network: "hedera:testnet", reportsTopic: process.env.REPORTS_TOPIC_ID ?? "" },
+  gate: { network: "hedera:testnet", wallet: gateWallet, pub: gatePub },
 });
 client.close();
 console.log(
@@ -60,3 +69,10 @@ for (let i = 0; i < 10 && read?.reportHash !== out.reportHash; i++) {
 }
 console.log("read back:", JSON.stringify(read));
 if (read?.reportHash !== out.reportHash) process.exit(1);
+if (out.gateTx && report.target.hederaAccount) {
+  const res = await fetch(`${gateCfg.mirror}/api/v1/accounts/${report.target.hederaAccount}`);
+  const evm = ((await res.json()) as { evm_address: Address }).evm_address;
+  const gate = await readHederaVerdict(gatePub, gateCfg.registry, evm);
+  console.log("hedera gate:", JSON.stringify(gate));
+  if (gate.reportHash !== out.reportHash) process.exit(1);
+}
