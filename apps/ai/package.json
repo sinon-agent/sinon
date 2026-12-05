@@ -1,0 +1,23 @@
+{
+  "name": "@sinon/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mastra: the fixed Trojan Run workflow (Agamemnon) and the three quarantined AI agents (Telemachus, Odysseus, Nestor). Holds no keys.",
+  "scripts": {
+    "dev": "mastra dev",
+    "build": "mastra build",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.87.0",
+    "@sinon/shared": "workspace:*",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "mastra": "^1.41.0",
+    "typescript": "^5.9.3"
+  }
+}
