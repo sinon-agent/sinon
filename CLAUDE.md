@@ -128,6 +128,7 @@ AI assistance is allowed and must be attributed: note it in the README "AI usage
 | `apps/ai/CLAUDE.md` | Mastra workflow and the quarantined agents |
 | `apps/app/CLAUDE.md` | console, live graph, verdict, treasury |
 | `apps/landing/CLAUDE.md` | marketing page |
+| `apps/status/CLAUDE.md` | public status page and its HCS history |
 | `packages/shared/CLAUDE.md` | schemas every app shares |
 | `packages/x402/CLAUDE.md` | seller and buyer, facilitators, spend guards |
 | `packages/hedera/CLAUDE.md` | account, HCS topics, Mirror Node, rebalance |

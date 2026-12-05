@@ -73,3 +73,30 @@ export async function createTopic(client: Client, memo: string): Promise<string>
   if (!receipt.topicId) throw new Error(`topic create failed: ${receipt.status.toString()}`);
   return receipt.topicId.toString();
 }
+
+/** Submits any JSON value (one chunk) to a topic. Used for logs that are not ledger lines, e.g. status runs. */
+export async function submitJson(
+  client: Client,
+  network: HederaNetwork,
+  topicId: string,
+  value: unknown,
+): Promise<WrittenEntry> {
+  const message = new TextEncoder().encode(JSON.stringify(value));
+  if (message.byteLength > MAX_ENTRY_BYTES) {
+    throw new Error(`message is ${message.byteLength} bytes, the limit is ${MAX_ENTRY_BYTES}`);
+  }
+  const response = await new TopicMessageSubmitTransaction()
+    .setTopicId(TopicId.fromString(topicId))
+    .setMessage(message)
+    .execute(client);
+  const receipt = await response.getReceipt(client);
+  if (receipt.status.toString() !== "SUCCESS")
+    throw new Error(`HCS submit failed: ${receipt.status.toString()}`);
+  const txId = response.transactionId.toString();
+  return {
+    topicId,
+    sequenceNumber: receipt.topicSequenceNumber?.toString() ?? "",
+    txId,
+    explorerUrl: hashscanTx(network, txId),
+  };
+}
