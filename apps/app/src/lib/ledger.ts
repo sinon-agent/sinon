@@ -28,7 +28,7 @@ export const BOOKS: Record<Lane, LaneBooks> = {
     topicId: "0.0.11740219",
     wallets: [
       { role: "Revenue Wallet", account: "0.0.11740197" },
-      { role: "Profit Vault", account: null, note: "Not published in docs/accounts.md yet." },
+      { role: "Profit Vault", account: "0.0.11749631" },
     ],
     usdc: "0.0.429274",
     registry: "0.0.11745891",
@@ -39,7 +39,7 @@ export const BOOKS: Record<Lane, LaneBooks> = {
     topicId: null,
     wallets: [
       { role: "Revenue Wallet", account: null, note: "Created after the testnet flow is proven." },
-      { role: "Profit Vault", account: null, note: "Not published in docs/accounts.md yet." },
+      { role: "Profit Vault", account: null, note: "Created after the testnet flow is proven." },
     ],
     usdc: "0.0.456858",
     registry: null,
