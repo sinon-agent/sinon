@@ -9,10 +9,16 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'",
+    "setup:sepolia": "node --experimental-strip-types scripts/setup-sepolia.ts",
+    "subname:create": "node --experimental-strip-types scripts/create-subname.ts",
+    "test:integration": "ENS_IT=1 node --test --experimental-strip-types src/verdict.integration.test.ts"
   },
   "dependencies": {
-    "@sinon/shared": "workspace:*"
+    "@ensdomains/ensjs": "5.4.0",
+    "@sinon/shared": "workspace:*",
+    "viem": "^2.58.10",
+    "zod": "^4.2.0"
   },
   "devDependencies": {
     "@sinon/tsconfig": "workspace:*",
