@@ -1,9 +1,12 @@
 import { serve } from "@hono/node-server";
-import { isHederaNetwork } from "@sinon/hedera";
+import { createClient, isHederaNetwork, writeLedger } from "@sinon/hedera";
+import type { LedgerEntry } from "@sinon/shared";
+import { createSeller } from "@sinon/x402";
 import { fetchWellKnown, mirrorAccountKey } from "./ajax/consent.ts";
 import { createRateLimit } from "./ajax/rate-limit.ts";
 import { createApp } from "./app.ts";
 import { config } from "./config.ts";
+import { x402Gate } from "./payments/x402-gate.ts";
 import type { ScanRunner } from "./scans/routes.ts";
 import { eventHub, memoryStore } from "./scans/store.ts";
 
@@ -15,6 +18,28 @@ const network = config.hederaNetwork;
 const notWired: ScanRunner = async () => {
   throw new Error("scan runner not wired yet (D2)");
 };
+
+const operator = process.env.HEDERA_ACCOUNT_ID;
+const operatorKey = process.env.HEDERA_PRIVATE_KEY;
+
+/** Scan payments go to the Revenue Wallet; without it POST /v1/scans answers 503. */
+const payments = operator
+  ? x402Gate({
+      network,
+      payTo: operator,
+      seller: createSeller({ network, facilitatorUrl: process.env.BLOCKY402_URL }),
+    })
+  : undefined;
+
+const hcs =
+  operator && operatorKey && config.ledgerTopicId
+    ? createClient({ network, accountId: operator, privateKey: operatorKey })
+    : undefined;
+const ledger = hcs
+  ? async (entry: LedgerEntry) => {
+      await writeLedger(hcs, network, config.ledgerTopicId as string, entry);
+    }
+  : undefined;
 
 const store = memoryStore();
 const app = createApp({
@@ -37,6 +62,8 @@ const app = createApp({
       now: () => new Date(),
     },
     runner: notWired,
+    ...(payments ? { payments } : {}),
+    ...(ledger ? { ledger } : {}),
     rateLimit: createRateLimit({ limit: config.rateLimitPerHour, windowMs: 60 * 60 * 1000 }),
     ...(config.helenUrl
       ? { mission: { seller: config.helenUrl, budget: config.missionBudget } }
