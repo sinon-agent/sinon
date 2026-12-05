@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { PrivateKey } from "@hiero-ledger/sdk";
 import type { LedgerEntry } from "@sinon/shared";
+import { encodePaymentSignatureHeader } from "@x402/core/http";
 import { consentBytes } from "../ajax/consent.ts";
+import { type X402GateConfig, x402Gate } from "../payments/x402-gate.ts";
 import type { PriceConfig } from "./pricing.ts";
 import type { TargetMap } from "./recon.ts";
 import { type PaymentGate, type RunContext, type ScanDeps, scanRoutes } from "./routes.ts";
@@ -292,4 +294,108 @@ test("scan status hides nothing but the endpoint token", async () => {
   const body = (await res.json()) as Record<string, unknown>;
   assert.equal(body.status, "awaiting_consent");
   assert.equal(JSON.stringify(body).includes(c.token), false);
+});
+
+const quick = (c: { scanId: string; signature: string }) => ({
+  scanId: c.scanId,
+  signature: c.signature,
+  package: "quick",
+});
+
+test("negative: a wrong .well-known token stops before any payment or job", async () => {
+  const { post, challenge, calls } = setup({
+    consent: {
+      accountKey: async () => ({ type: "ECDSA_SECP256K1", key: key.publicKey.toStringRaw() }),
+      wellKnown: async () => ({ token: "not-the-token" }),
+      now: () => new Date(),
+    },
+  });
+  const c = await challenge();
+  const res = await post("/v1/scans", quick(c), { "payment-signature": "x" });
+  assert.equal(res.status, 403);
+  assert.deepEqual(await res.json(), { error: "consent rejected", reason: "token-mismatch" });
+  assert.equal(calls.settle, 0);
+  assert.equal(calls.run.length, 0);
+});
+
+test("negative: a signature from another key stops before any payment or job", async () => {
+  const { post, challenge, calls } = setup();
+  const c = await challenge();
+  const other = PrivateKey.generateECDSA();
+  const signature = Buffer.from(other.sign(consentBytes(c.consent))).toString("hex");
+  const res = await post("/v1/scans", { ...quick(c), signature }, { "payment-signature": "x" });
+  assert.equal(res.status, 403);
+  assert.deepEqual(await res.json(), { error: "consent rejected", reason: "bad-signature" });
+  assert.equal(calls.settle, 0);
+  assert.equal(calls.run.length, 0);
+});
+
+test("negative: a target endpoint outside the consent stops before any payment or job", async () => {
+  const { post, challenge, calls } = setup({
+    recon: async () => ({
+      endpoint: "https://elsewhere.example/api",
+      reachable: true,
+      status: 402,
+      kind: "seller",
+      accepts: [],
+    }),
+  });
+  const c = await challenge();
+  const res = await post("/v1/scans", quick(c), { "payment-signature": "x" });
+  assert.equal(res.status, 403);
+  assert.deepEqual(await res.json(), { error: "target is outside the consent" });
+  assert.equal(calls.settle, 0);
+  assert.equal(calls.run.length, 0);
+});
+
+test("negative: a payment for the wrong amount is never settled and starts no job", async () => {
+  const settled: string[] = [];
+  const seller = {
+    initialize: async () => {},
+    buildPaymentRequirementsFromOptions: async (
+      opts: { price: { asset: string; amount: string } }[],
+    ) =>
+      opts.map((o) => ({
+        scheme: "exact",
+        network: "hedera:testnet",
+        asset: o.price.asset,
+        amount: o.price.amount,
+        payTo: "0.0.11740197",
+        maxTimeoutSeconds: 120,
+        extra: {},
+      })),
+    createPaymentRequiredResponse: async (accepts: unknown[]) => ({ x402Version: 2, accepts }),
+    findMatchingRequirements: (
+      reqs: { amount: string }[],
+      payload: { accepted: { amount: string } },
+    ) => reqs.find((r) => r.amount === payload.accepted.amount),
+    verifyPayment: async () => ({ isValid: true }),
+    settlePayment: async () => {
+      settled.push("settle");
+      return { success: true, transaction: "0.0.1@1", network: "hedera:testnet" };
+    },
+  } as unknown as X402GateConfig["seller"];
+  const { post, challenge, calls, store } = setup({
+    payments: x402Gate({ network: "hedera:testnet", payTo: "0.0.11740197", seller }),
+  });
+  const c = await challenge();
+  const header = encodePaymentSignatureHeader({
+    x402Version: 2,
+    accepted: {
+      scheme: "exact",
+      network: "hedera:testnet",
+      asset: "0.0.429274",
+      amount: "1",
+      payTo: "0.0.11740197",
+      maxTimeoutSeconds: 120,
+      extra: {},
+    },
+    payload: {},
+  } as never);
+  const res = await post("/v1/scans", quick(c), { "payment-signature": header });
+  assert.equal(res.status, 402);
+  assert.deepEqual(await res.json(), { error: "payment does not match the quoted price" });
+  assert.equal(settled.length, 0);
+  assert.equal(calls.run.length, 0);
+  assert.equal((await store.get(c.scanId))?.status, "pending");
 });
