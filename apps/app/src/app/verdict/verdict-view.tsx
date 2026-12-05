@@ -16,6 +16,7 @@ import {
   type VerdictRead,
 } from "@/lib/ens";
 import { GATE, type GateRead, readGate } from "@/lib/gate";
+import { GateDemo } from "./gate-demo";
 
 type State =
   | { phase: "idle" }
@@ -179,6 +180,7 @@ export function VerdictView() {
       {state.phase === "done" && state.read.kind !== "none" && (
         <Gate key={`${state.read.name}@${state.read.block}`} read={state.read} />
       )}
+      <GateDemo />
 
       <p className="pg__by">
         Verdicts are written by Sinon, <code>{PARENT}</code>, and signed by its agent Calchas.{" "}

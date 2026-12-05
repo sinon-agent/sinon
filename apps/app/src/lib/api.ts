@@ -225,3 +225,36 @@ export async function rescanFree(id: string): Promise<{ scanId: string }> {
   if (!res.ok || !data) throw new ApiError(error, res.status);
   return data;
 }
+
+export type DemoTarget = "achilles-seller" | "verified";
+
+/** One payment the guarded wallet tried, as the backend reports it after reading it back. */
+export type GuardedPayResult = { target: DemoTarget; address: string } & (
+  | { outcome: "paid"; txHash: string; explorerUrl: string }
+  | { outcome: "blocked"; reason: string }
+  | { outcome: "reverted" | "error"; reason: string; txHash?: string; explorerUrl?: string }
+);
+
+/**
+ * The Verdict Gate demo (testnet only): a buyer agent pays `target` through SinonGuardedWallet
+ * with a key held on the backend. Achilles-Seller should be blocked, the verified seller paid.
+ */
+export async function guardedPay(target: DemoTarget): Promise<GuardedPayResult> {
+  const { res, data, error } = await post<{ results: GuardedPayResult[] }>("/v1/demo/guarded-pay", {
+    target,
+  });
+  const result = data?.results?.find((r) => r.target === target);
+  if (!res.ok || !result) {
+    throw new ApiError(
+      res.status === 429
+        ? "Too many demo payments just now. Try again in a few minutes."
+        : res.status === 404
+          ? "This backend does not serve the demo yet."
+          : res.status === 503
+            ? `The demo is not set up on this backend (${error}).`
+            : error,
+      res.status,
+    );
+  }
+  return result;
+}
