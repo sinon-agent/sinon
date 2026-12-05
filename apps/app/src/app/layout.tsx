@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Header } from "@/components/header";
+import { Sidebar } from "@/components/sidebar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,9 +17,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
       </head>
       <body>
-        <Header />
-        <div className="scroller">
-          <main className="wrap">{children}</main>
+        <div className="shell">
+          <Sidebar />
+          <div className="scroller">
+            <main className="wrap">{children}</main>
+          </div>
         </div>
       </body>
     </html>

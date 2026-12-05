@@ -258,3 +258,14 @@ export async function guardedPay(target: DemoTarget): Promise<GuardedPayResult> 
   }
   return result;
 }
+
+/** `GET /health`: true when the backend answers, false when it does not. */
+export async function getHealth(): Promise<boolean> {
+  if (!apiConfigured) return false;
+  try {
+    const res = await fetch(`${API}/health`, { cache: "no-store" });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}

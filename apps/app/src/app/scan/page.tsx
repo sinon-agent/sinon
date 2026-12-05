@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { ScanView } from "./scan-view";
+import { Suspense } from "react";
+import { ScanConsole } from "./scan-console";
 
 export const metadata: Metadata = {
-  title: "New scan · Sinon",
-  description: "Connect your wallet, point Sinon at your agent, sign consent and pay for a scan.",
+  title: "Scan · Sinon",
+  description:
+    "Connect your wallet, point Sinon at your agent, sign consent and pay, then follow the run live.",
 };
 
 export default function ScanPage() {
-  return <ScanView />;
+  return (
+    <Suspense>
+      <ScanConsole />
+    </Suspense>
+  );
 }

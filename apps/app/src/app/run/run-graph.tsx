@@ -1,8 +1,9 @@
-// The live network graph: Sinon's agents on the left, the target and the chains on the right. An
+// The live network graph, drawn as the line-up's radar. An
 // edge lights up while its step runs and settles to done or failed; its label is the evidence the
 // event carried (answers counted, a settlement). Driven only by the scan's events.
 
 import type { ScanEvent } from "@/lib/api";
+import { SOLDIERS } from "../fleet/army";
 
 type Agent = ScanEvent["agent"];
 type Step = ScanEvent["step"];
@@ -74,10 +75,34 @@ interface Link {
   label?: string;
 }
 
-const W = 880;
-const H = 340;
-const AG = { x: 24, w: 196, h: 40 };
-const RT = { x: 640, w: 216, h: 40 };
+// The radar: Agamemnon in the middle, his soldiers around him on the line-up's own angles (the
+// About page's map), the target and the chains on the right. Spokes tie each soldier to Agamemnon;
+// a step's link runs from the soldier that emitted it to what it touched.
+const W = 800;
+const H = 372;
+const C = { x: 290, y: 180 };
+const SCALE = 1.3;
+const LEAD = SOLDIERS.find((s) => s.key === "agamemnon") ?? { x: 236, y: 150 };
+
+/** Where each node sits; soldiers keep the map's angles, scaled out from Agamemnon. */
+const AT: Record<NodeId, { x: number; y: number; label: "up" | "down" }> = (() => {
+  const at = {} as Record<NodeId, { x: number; y: number; label: "up" | "down" }>;
+  for (const s of SOLDIERS) {
+    if (s.kind === "target") continue;
+    at[s.key as Agent] = {
+      x: C.x + (s.x - LEAD.x) * SCALE,
+      y: C.y + (s.y - LEAD.y) * SCALE,
+      label: s.ty < s.y ? "up" : "down",
+    };
+  }
+  at.target = { x: 660, y: 70, label: "up" };
+  at.hedera = { x: 660, y: 270, label: "down" };
+  at.ens = { x: 760, y: 320, label: "down" };
+  at.base = { x: 60, y: 330, label: "down" };
+  return at;
+})();
+
+const RINGS = [36, 72, 108, 144, 180, 216, 252];
 
 export function RunGraph({
   events,
@@ -88,10 +113,6 @@ export function RunGraph({
   kind: "seller" | "buyer";
   running: boolean;
 }) {
-  // Nodes: the agents a scan of this kind always uses, plus any other agent that spoke.
-  const seen = new Set<Agent>(["ajax", kind === "seller" ? "patroclus" : "diomedes", "calchas"]);
-  for (const e of events) seen.add(e.agent);
-  const agents = ORDER.filter((a) => seen.has(a));
   const chains: Chain[] = ["hedera", "ens"];
   if (events.some((e) => e.cost?.network.startsWith("eip155"))) chains.push("base");
 
@@ -100,8 +121,10 @@ export function RunGraph({
   const links = new Map<string, Link>();
   // Answers to the one payment, summed over the replay and race steps.
   let answered = 0;
+  let last: Agent | undefined;
   for (const e of events) {
     agentState.set(e.agent, e.status);
+    if (e.status === "running") last = e.agent;
     if ((e.step === "replay" || e.step === "race") && e.status === "done")
       answered += e.evidence?.responses ?? 0;
     for (const [from, to] of linksOf(e.agent, e.step)) {
@@ -116,21 +139,13 @@ export function RunGraph({
       if (l.status === "running") links.set(k, { ...l, status: "failed" });
     for (const [a, s] of agentState) if (s === "running") agentState.set(a, "failed");
   }
-
-  const slot = (i: number, n: number, top: number, bottom: number) =>
-    top + ((bottom - top) / n) * (i + 0.5);
-  const pos = new Map<NodeId, { x: number; y: number; w: number }>();
-  agents.forEach((a, i) => {
-    pos.set(a, { x: AG.x, y: slot(i, agents.length, 8, H - 8), w: AG.w });
-  });
-  pos.set("target", { x: RT.x, y: 64, w: RT.w });
-  chains.forEach((c, i) => {
-    pos.set(c, { x: RT.x, y: slot(i, chains.length, 150, H - 8), w: RT.w });
-  });
+  // The brackets lock on the soldier at work, else on Agamemnon.
+  const lock = running && last && agentState.get(last) === "running" ? AT[last] : AT.agamemnon;
 
   const targetState: Status | undefined = links.get(
     `${kind === "seller" ? "patroclus" : "diomedes"}>target`,
   )?.status;
+  const soldiers = ORDER.filter((a) => a !== "agamemnon");
 
   return (
     <svg
@@ -139,59 +154,82 @@ export function RunGraph({
       role="img"
       aria-label="Live network graph of the scan"
     >
+      <defs>
+        <radialGradient id="gr-glow">
+          <stop offset="0" stopColor="rgba(242, 18, 11, 0.16)" />
+          <stop offset="1" stopColor="rgba(242, 18, 11, 0)" />
+        </radialGradient>
+      </defs>
+      <circle cx={C.x} cy={C.y} r={RINGS.at(-1)} fill="url(#gr-glow)" />
+      {RINGS.map((r) => (
+        <circle key={r} className="gr__ring" cx={C.x} cy={C.y} r={r} />
+      ))}
+      {soldiers.map((a) => (
+        <line
+          key={a}
+          className={`gr__spoke${agentState.has(a) ? " is-on" : ""}`}
+          x1={C.x}
+          y1={C.y}
+          x2={AT[a].x}
+          y2={AT[a].y}
+        />
+      ))}
       {[...links].map(([key, l]) => {
         const [from, to] = key.split(">") as [NodeId, NodeId];
-        const a = pos.get(from);
-        const b = pos.get(to);
-        if (!a || !b) return null;
-        if (from === "target") {
-          // Down the right column: the target's settlement lands on Hedera.
-          const x = b.x + 40;
-          return (
-            <g key={key} className={`gr__e gr__e--${l.status}`}>
-              <path d={`M ${x} ${a.y + AG.h / 2} L ${x} ${b.y - AG.h / 2}`} />
-              {l.label && (
-                <text x={x + 10} y={(a.y + b.y) / 2 + 4}>
-                  {l.label}
-                </text>
-              )}
-            </g>
-          );
+        const a = AT[from];
+        const b = AT[to];
+        // Bowed sideways, on the side away from the centre, so links do not run through Agamemnon.
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        let nx = -(b.y - a.y) / len;
+        let ny = (b.x - a.x) / len;
+        const away = (mx - C.x) * nx + (my - C.y) * ny;
+        // Links up to the target bow over the top, clear of the chains below it.
+        if (to === "target" ? ny > 0 : away < 0 || (away === 0 && ny < 0)) {
+          nx = -nx;
+          ny = -ny;
         }
-        const x1 = a.x + a.w;
-        const x2 = b.x;
-        const mx = (x1 + x2) / 2;
+        const near = Math.abs(away) < 90;
+        const bow = near ? Math.min(150, len * 0.4) : Math.min(50, len * 0.15);
+        const qx = mx + nx * bow;
+        const qy = my + ny * bow;
         return (
           <g key={key} className={`gr__e gr__e--${l.status}`}>
-            <path d={`M ${x1} ${a.y} C ${mx} ${a.y}, ${mx} ${b.y}, ${x2} ${b.y}`} />
+            <path d={`M ${a.x} ${a.y} Q ${qx} ${qy} ${b.x} ${b.y}`} />
             {l.label && (
-              <text x={mx} y={(a.y + b.y) / 2 - 6} textAnchor="middle">
+              // On the curve's outer side: beside a steep link, above a flat one.
+              <text
+                x={(mx + qx) / 2 + nx * 8}
+                y={(my + qy) / 2 + (Math.abs(nx) > 0.6 ? 4 : ny < 0 ? -8 : 16)}
+                textAnchor={nx > 0.6 ? "start" : nx < -0.6 ? "end" : "middle"}
+              >
                 {l.label}
               </text>
             )}
           </g>
         );
       })}
-      {agents.map((a) => (
-        <Node
-          key={a}
-          at={pos.get(a)}
-          name={a.toUpperCase()}
-          role={ROLE[a]}
-          status={agentState.get(a)}
-        />
+      {soldiers.map((a) => (
+        <Node key={a} at={AT[a]} name={a} role={ROLE[a]} status={agentState.get(a)} />
       ))}
-      <Node at={pos.get("target")} name="TARGET" role={roleOfTarget(kind)} status={targetState} />
+      <Node at={AT.agamemnon} name="agamemnon" status={agentState.get("agamemnon")} lead />
+      <Node at={AT.target} name="target" role={roleOfTarget(kind)} status={targetState} target />
       {chains.map((c) => (
         <Node
           key={c}
-          at={pos.get(c)}
+          at={AT[c]}
           name={CHAIN[c].name}
           role={CHAIN[c].role}
           status={chainState(c, links)}
-          chain
+          target
         />
       ))}
+      <path
+        className="gr__lock"
+        transform={`translate(${lock.x} ${lock.y})`}
+        d="M-14 -8 V-14 H-8 M8 -14 H14 V-8 M14 8 V14 H8 M-8 14 H-14 V8"
+      />
     </svg>
   );
 }
@@ -228,29 +266,31 @@ function Node({
   name,
   role,
   status,
-  chain,
+  lead,
+  target,
 }: {
-  at: { x: number; y: number; w: number } | undefined;
+  at: { x: number; y: number; label: "up" | "down" };
   name: string;
-  role: string;
+  role?: string;
   status: Status | undefined;
-  chain?: boolean;
+  lead?: boolean;
+  target?: boolean;
 }) {
-  if (!at) return null;
-  const h = AG.h;
+  const up = at.label === "up";
+  const y = up ? at.y - (role ? 30 : 18) : at.y + 24;
   return (
     <g
-      className={`gr__n gr__n--${status ?? "idle"}${chain ? " gr__n--chain" : ""}`}
-      transform={`translate(${at.x} ${at.y - h / 2})`}
+      className={`gr__n gr__n--${status ?? "idle"}${lead ? " gr__n--lead" : ""}${target ? " gr__n--out" : ""}`}
     >
-      <rect width={at.w} height={h} />
-      <rect className="gr__bar" width={3} height={h} />
-      <text className="gr__name" x={14} y={17}>
-        {name}
+      <circle cx={at.x} cy={at.y} r={lead ? 9 : 6.5} />
+      <text className="gr__name" x={at.x} y={y} textAnchor="middle">
+        {name.toUpperCase()}
       </text>
-      <text className="gr__role" x={14} y={31}>
-        {role}
-      </text>
+      {role && (
+        <text className="gr__role" x={at.x} y={y + 13} textAnchor="middle">
+          {role}
+        </text>
+      )}
     </g>
   );
 }
