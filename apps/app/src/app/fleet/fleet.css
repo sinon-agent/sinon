@@ -1,0 +1,503 @@
+/* About Sinon, in the landing page's HUD voice: square tags, a pixel dossier, a line-up map. */
+
+/* Kind dots: lead red, model solid, code hollow, target red ring. */
+.d {
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+}
+.d--lead {
+  background: var(--acc);
+}
+.d--llm {
+  background: var(--ink-1);
+}
+.d--code {
+  box-shadow: inset 0 0 0 1.5px var(--ink-1);
+}
+.d--target {
+  box-shadow: inset 0 0 0 1.5px var(--bronze);
+}
+
+/* ---------- The count strip ---------- */
+.cnt {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: rgba(10, 10, 11, 0.86);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cnt > * {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  box-shadow:
+    inset -1px 0 0 var(--line),
+    inset 0 -1px 0 var(--line-soft);
+}
+.cnt__root {
+  font: 400 15px / 1 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--acc);
+}
+.cnt em {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  font-style: normal;
+  color: var(--ink-3);
+  box-shadow: none;
+}
+
+/* ---------- The line-up: map and dossier ---------- */
+.army__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+.army__map {
+  display: grid;
+  align-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  box-shadow: inset -1px 0 0 var(--line);
+  background:
+    radial-gradient(circle at 48% 50%, rgba(242, 18, 11, 0.08), transparent 55%),
+    repeating-radial-gradient(
+      circle at 48% 50%,
+      transparent 0 47px,
+      rgba(252, 252, 252, 0.05) 47px 48px
+    );
+}
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.map__e {
+  stroke: rgba(252, 252, 252, 0.16);
+  stroke-width: 1;
+}
+.map__e--red {
+  stroke: rgba(242, 18, 11, 0.6);
+  stroke-dasharray: 3 4;
+  animation: map-flow 1.6s linear infinite;
+}
+@keyframes map-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+.map__n {
+  cursor: pointer;
+  outline: none;
+}
+.map__hit {
+  fill: transparent;
+}
+.map__n circle:not(.map__hit) {
+  fill: var(--ink-1);
+  transition: fill 200ms var(--ease-out);
+}
+.map__n--code circle:not(.map__hit) {
+  fill: #0a0a0b;
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+}
+.map__n--target circle:not(.map__hit) {
+  fill: #0a0a0b;
+  stroke: var(--bronze);
+  stroke-width: 1.5;
+}
+.map__n--lead circle:not(.map__hit) {
+  fill: var(--acc);
+  stroke: rgba(242, 18, 11, 0.3);
+  stroke-width: 6;
+}
+.map__n text {
+  font: 500 9.5px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--ink-3);
+  transition: fill 200ms;
+}
+.map__n:hover text,
+.map__n:focus-visible text,
+.map__n.is-on text {
+  fill: var(--ink-1);
+}
+.map__n:focus-visible .map__hit {
+  stroke: var(--acc);
+  stroke-width: 1;
+}
+.map__lock {
+  pointer-events: none;
+  transition: transform 420ms var(--ease-out);
+}
+.map__lock path {
+  fill: none;
+  stroke: var(--ink-1);
+  stroke-width: 1.5;
+}
+.army__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.army__key span {
+  display: inline-flex;
+  align-items: center;
+}
+.army__hint {
+  margin-left: auto;
+}
+
+/* The dossier on the picked soldier. */
+.dos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dos__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.dos__k {
+  color: var(--ink-1);
+}
+.dos[data-kind="lead"] .dos__k {
+  color: var(--acc);
+}
+.dos[data-kind="target"] .dos__k {
+  color: var(--bronze);
+}
+.dos__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 16px;
+  animation: dos-in 360ms var(--ease-out);
+}
+.dos :where(p) {
+  margin: 0;
+}
+.dos__name {
+  font: 400 34px / 1 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+.dos__sub {
+  margin-top: -4px;
+  color: var(--acc);
+}
+.dos__sub.is-muted {
+  color: var(--ink-3);
+}
+.dos__role {
+  font: 400 13px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.dos__rec {
+  display: grid;
+  margin: auto 0 0;
+  box-shadow: inset 0 1px 0 var(--line-soft);
+}
+.dos__rec > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.dos__rec dt {
+  color: var(--ink-3);
+}
+.dos__rec dd {
+  margin: 0;
+  color: var(--ink-1);
+}
+.dos__note {
+  margin-top: auto;
+  padding-top: 8px;
+  font: 400 12px / 1.5 var(--font-mono);
+  color: var(--ink-3);
+  box-shadow: inset 0 1px 0 var(--line-soft);
+}
+.dos__go {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  text-decoration: none;
+}
+@keyframes dos-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 760px) {
+  .army__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .army__map {
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .dos__name {
+    font-size: 28px;
+  }
+  .map__n text {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* ---------- How a verdict is written ---------- */
+.stp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.stp li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.stp li:last-child {
+  box-shadow: none;
+}
+/* An arrow on each divider: the scan moves left to right. */
+.stp li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 22px;
+  right: -4px;
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  background: #0a0a0b;
+  box-shadow:
+    inset -1px -1px 0 var(--ink-3),
+    inset 0 0 0 0 transparent;
+  transform: rotate(-45deg);
+}
+.stp__i {
+  font: 400 22px / 1 var(--font-pixel);
+  color: var(--ink-2);
+}
+.stp__s {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.stp .is-key {
+  background: rgba(242, 18, 11, 0.08);
+}
+.stp .is-key .stp__i,
+.stp .is-key .stp__s {
+  color: var(--acc);
+}
+.stp .is-end .stp__i {
+  color: var(--pass);
+}
+.stp__who,
+.stp__out {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.stp__out {
+  gap: 8px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  font: 500 11px / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  background: rgba(10, 10, 11, 0.86);
+  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.16);
+  cursor: pointer;
+}
+.chip i {
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  background: var(--ink-1);
+}
+.chip--code i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--ink-1);
+}
+.chip[aria-pressed="true"] {
+  color: #0a0a0b;
+  background: var(--acc);
+  box-shadow: none;
+}
+.chip[aria-pressed="true"] i {
+  background: #0a0a0b;
+  box-shadow: none;
+}
+.chip:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    color: var(--ink-1);
+    box-shadow: inset 0 0 0 1px var(--acc);
+  }
+}
+@media (max-width: 760px) {
+  .stp {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stp li {
+    display: grid;
+    grid-template-columns: 40px 96px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px 16px;
+    box-shadow: inset 0 -1px 0 var(--line);
+  }
+  .stp li:not(:last-child)::after {
+    display: none;
+  }
+  .stp__who {
+    flex-flow: row wrap;
+  }
+}
+
+/* ---------- sinonai.eth, as the terminal reads it ---------- */
+.tm__body {
+  padding: 16px;
+  font: 400 12px / 1.7 var(--font-mono);
+  letter-spacing: 0;
+}
+.tm__cmd {
+  margin: 0 0 6px;
+  color: var(--ink-1);
+}
+.tm__cmd b,
+.tm__ctx summary b {
+  font-weight: 500;
+  color: var(--acc);
+}
+.tm__kv {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 24px;
+  margin: 0 0 14px;
+  padding-left: 16px;
+}
+.tm__kv > div {
+  display: contents;
+}
+.tm__kv dt {
+  color: var(--ink-3);
+}
+.tm__kv dd {
+  margin: 0;
+  color: var(--ink-1);
+  overflow-wrap: anywhere;
+}
+.tm__ctx {
+  margin: 0 0 14px;
+}
+.tm__ctx summary {
+  color: var(--ink-1);
+  cursor: pointer;
+  list-style: none;
+}
+.tm__ctx summary::-webkit-details-marker {
+  display: none;
+}
+.tm__ctx summary::after {
+  content: " [+]";
+  color: var(--ink-3);
+}
+.tm__ctx[open] summary::after {
+  content: " [−]";
+}
+.tm__ctx summary:focus-visible {
+  outline: 1px solid var(--acc);
+  outline-offset: 2px;
+}
+.tm__ctx pre {
+  max-height: 280px;
+  margin: 6px 0 0;
+  padding-left: 16px;
+  overflow: auto;
+  font: inherit;
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tm__cur {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  vertical-align: -2px;
+  background: var(--acc);
+  animation: tm-blink 1s steps(1) infinite;
+}
+@keyframes tm-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (max-width: 600px) {
+  .tm__kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tm__kv dd {
+    margin-bottom: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map__e--red,
+  .tm__cur,
+  .dos__body {
+    animation: none;
+  }
+  .map__lock {
+    transition: none;
+  }
+}
