@@ -1,13 +1,21 @@
-import { type HederaNetwork, isHederaNetwork, type LedgerRecord, readLedger } from "@sinon/hedera";
+import {
+  type HederaNetwork,
+  isHederaNetwork,
+  type LedgerRecord,
+  readLedger,
+  readLedgerSince,
+} from "@sinon/hedera";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-import { summarizeRecords } from "./ledger/summary.ts";
+import { LedgerTotals } from "./ledger/summary.ts";
 import { type ScanDeps, scanRoutes } from "./scans/routes.ts";
 
 export interface AppDeps {
   network: string;
   ledgerTopicId?: string;
   readLedger?: typeof readLedger;
+  /** Reads only the ledger messages past a sequence; feeds the running summary totals. */
+  readLedgerSince?: typeof readLedgerSince;
   /** Browser origins allowed to read the API (landing, console). Empty = same-origin only. */
   allowedOrigins?: string[];
   /** Scan API (quote, consent, scans, SSE, rescan). Off when absent. */
@@ -17,7 +25,30 @@ export interface AppDeps {
 export function createApp(deps: AppDeps) {
   const app = new Hono();
   const read = deps.readLedger ?? readLedger;
+  const readSince = deps.readLedgerSince ?? readLedgerSince;
   const allowed = deps.allowedOrigins ?? [];
+
+  /**
+   * Running totals for /v1/ledger/summary. Built once from sequence 0, then advanced by only the
+   * new messages past `summaryLast` on each request, so a ledger longer than one page is still
+   * summed in full without re-reading the whole topic. One in-flight fetch is shared so two
+   * requests never fold the same new messages in twice.
+   */
+  const totals = new LedgerTotals();
+  let summaryLast = 0;
+  let refreshing: Promise<void> | null = null;
+  const refreshTotals = (network: HederaNetwork, topicId: string): Promise<void> => {
+    if (refreshing) return refreshing;
+    refreshing = readSince({ network, topicId, afterSequence: summaryLast })
+      .then(({ records, lastSequence }) => {
+        totals.add(records.map((r) => r.entry));
+        summaryLast = lastSequence;
+      })
+      .finally(() => {
+        refreshing = null;
+      });
+    return refreshing;
+  };
 
   if (allowed.length > 0) {
     app.use(
@@ -47,12 +78,8 @@ export function createApp(deps: AppDeps) {
     const laneParam = c.req.query("lane");
     const lane = laneParam === "testnet" || laneParam === "mainnet" ? laneParam : undefined;
     const network: HederaNetwork = deps.network;
-    const records: LedgerRecord[] = await read({
-      network,
-      topicId: deps.ledgerTopicId,
-      limit: 1000,
-    });
-    return c.json({ network, topicId: deps.ledgerTopicId, lanes: summarizeRecords(records, lane) });
+    await refreshTotals(network, deps.ledgerTopicId);
+    return c.json({ network, topicId: deps.ledgerTopicId, lanes: totals.snapshot(lane) });
   });
 
   if (deps.scans) app.route("/", scanRoutes(deps.scans));
