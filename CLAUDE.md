@@ -54,7 +54,7 @@ A gap in someone else's area is raised with them, not patched from yours.
 ## Shape of the system
 
 ```
-apps/landing (sinonai.xyz)      apps/app (sinonai.xyz/app, console + live graph)
+apps/landing (sinonai.xyz)      apps/app (app.sinonai.xyz, console + live graph)
                  \                  /  REST + SSE
                   v                v
             apps/backend (api.sinonai.xyz, mcp.sinonai.xyz)
