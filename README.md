@@ -47,6 +47,8 @@ curl -s "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11740219/messag
 | Identity records: ENSIP-25 (ERC-8004 link), 26 (context, MCP), 28 (accounts with signed consent, incl. a Hedera account), 31 (USDC on Hedera) | [tx](https://sepolia.etherscan.io/tx/0xa30d7b978968b5e76a12eee18441f85f40b967d6d9ccbb5b061a8a053f1c0537) | ✅ |
 | Fleet as a subtree; Calchas prunes and regrows Odysseus variants with its own key | [regrow](https://sepolia.etherscan.io/tx/0x04411789d475369257c0317f65caa71b1cc1792a76328348284336277eeedb5a), [retire](https://sepolia.etherscan.io/tx/0xdd07b87101d85686ddace6ba653bd8656f912072e840aa3b78ac7f18692e65a4) | ✅ (sample scores until Odysseus scores are wired) |
 | ERC-8004 identity, agent #11672 | [tx](https://sepolia.etherscan.io/tx/0x5bb0a52f47dbca20cc5a248d814d46cc738387b6e43f6e04155ec4383a95c679) | ✅ Sepolia |
+| Discoverable in a directory: listed in the ERC-8004 explorer | [8004agents.ai/sepolia/agent/11672](https://8004agents.ai/sepolia/agent/11672) | ✅ |
+| Discoverable from Hedera alone: agent card (endpoints, payment, UAID, ENS, ERC-8004, topics) on a public HCS registry topic | [topic 0.0.11745891](https://hashscan.io/testnet/topic/0.0.11745891) | ✅ testnet |
 | HCS-14 universal agent id | `uaid:aid:8WwiYBjSAgdXgYEHraqj8Ebh6je5TdHKE7WdkNsrmXJTstPhRmn8HXEfWhX2myqa9J;uid=0;registry=erc-8004;nativeId=eip155:11155111:0x6f7d16e9f4FBF962dc0035332626Fa25733139E2` | ✅ |
 | Status history on HCS | [topic 0.0.11740987](https://hashscan.io/testnet/topic/0.0.11740987) | ✅ testnet |
 | Rebalance Hedera → Base, quoted live (USDC → USDT0 → Arbitrum → Across) | 25 USDC in, 24.95 out, $0.33 (1.33%), ~3 min | ✅ quote, execution pending |
@@ -106,7 +108,8 @@ messages name the ENS records, so each side can be checked from the other. Full 
 - **Hedera, Most Profitable Agent**: Sinon's own Hedera account earns (x402 scans in USDC or HBAR)
   and spends (test purchases from targets, HCS fees, inference); every line is on the HCS ledger,
   costs paid on Base carry their Basescan hash; payment options adapt to the treasury (saving mode
-  closes AI scans paid on Hedera while the inference wallet is low); ERC-8004 and HCS-14 identity.
+  closes AI scans paid on Hedera while the inference wallet is low); ERC-8004 and HCS-14 identity;
+  discoverable through the ERC-8004 directory and an agent card on a public HCS registry topic.
 - **ENS, Best Integration of AI Agents with ENSv2**: verdicts as subnames; the fleet as a subtree
   with prune and regrow; Enhanced Access Control delegating only `sinon:*` keys to Calchas; ERC-8004
   link (ENSIP-25); context and MCP endpoint (ENSIP-26); accounts with signed consent including the
