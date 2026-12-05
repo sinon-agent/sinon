@@ -1,0 +1,155 @@
+/* Treasury: the books from the HCS ledger. Same panels as the console; tables are dense and mono. */
+
+.tr__lanes {
+  display: flex;
+  gap: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+  width: max-content;
+  background: var(--panel);
+}
+.tr__lane {
+  padding: 0 16px;
+  font: 500 12px / 36px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-decoration: none;
+  transition:
+    color 160ms var(--ease-out),
+    background-color 160ms var(--ease-out);
+}
+.tr__lane:hover {
+  color: var(--ink-1);
+}
+.tr__lane.is-on {
+  color: #0a0a0b;
+  background: var(--acc);
+}
+.tr__lane:focus-visible {
+  outline: 1px solid var(--ink-1);
+  outline-offset: -4px;
+}
+
+/* The summary strip: five figures side by side. */
+.tr__strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  animation: st-in 420ms var(--ease-out);
+}
+.tr__cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  box-shadow: inset -1px 0 0 var(--line-soft);
+}
+.tr__cell:last-child {
+  box-shadow: none;
+}
+.tr__lbl {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tr__val {
+  font: 400 28px / 1 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.tr__note {
+  font: 400 11px / 1.45 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.tr__cell.c-fail .tr__val {
+  color: var(--acc);
+}
+@media (max-width: 760px) {
+  .tr__strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tr__cell {
+    box-shadow: inset 0 -1px 0 var(--line-soft);
+  }
+}
+
+/* Tables. */
+.tr__scroll {
+  overflow-x: auto;
+}
+.tb {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 12px / 1.45 var(--font-mono);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tb th,
+.tb td {
+  padding: 8px 16px;
+  text-align: left;
+  vertical-align: top;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.tb thead th {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.tb tbody th {
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.tb td {
+  color: var(--ink-1);
+}
+.tb tbody tr:last-child > * {
+  box-shadow: none;
+}
+.tb td.is-muted,
+.tb .is-muted {
+  color: var(--ink-3);
+}
+.tb .is-muted {
+  white-space: normal;
+}
+.tb--lines td:nth-child(4) {
+  white-space: normal;
+  min-width: 160px;
+}
+.tb tr.is-team td {
+  color: var(--ink-3);
+}
+.tr__team {
+  color: var(--warn);
+}
+.tr__none {
+  margin: 0;
+  padding: 16px;
+  font: 400 12px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.tr__retry {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: var(--ink-1);
+  text-decoration: underline;
+  text-decoration-color: rgba(242, 18, 11, 0.6);
+  background: none;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr__strip {
+    animation: none;
+  }
+  .tr__lane {
+    transition: none;
+  }
+}
