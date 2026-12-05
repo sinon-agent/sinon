@@ -1,5 +1,7 @@
 import type { Client } from "@hiero-ledger/sdk";
 import {
+  type GateNetwork,
+  HEDERA_GATE,
   labelForEndpoint,
   type PublishDeps,
   publishScanResult,
@@ -85,6 +87,26 @@ export function createVerdictPublisher(cfg: PublishConfig): VerdictPublisher | u
 
   const account = privateKeyToAccount(cfg.calchasPrivateKey as `0x${string}`);
   const transport = http(cfg.ethRpcUrl);
+
+  // The same Calchas key also holds VERDICT_WRITER_ROLE on the Hedera verdict registry, so the
+  // gate is written with the HCS report hash and the ENS verdict in one pass. The registry address
+  // is a constant per network (packages/ens gate.ts); the gate is skipped where it is not deployed
+  // (mainnet today), and a gate failure never aborts the scan: the runner wraps this in try/catch.
+  const gateNetwork: GateNetwork | undefined =
+    cfg.network in HEDERA_GATE ? (cfg.network as GateNetwork) : undefined;
+  let gate: PublishDeps["gate"];
+  if (gateNetwork) {
+    const chain = HEDERA_GATE[gateNetwork].chain;
+    const gateTransport = http(chain.rpcUrls.default.http[0]);
+    gate = {
+      network: gateNetwork,
+      wallet: createWalletClient({ account, chain, transport: gateTransport }),
+      pub: createPublicClient({ chain, transport: gateTransport }),
+    };
+  } else {
+    console.log(`verdict gate skipped: no registry on ${cfg.network}`);
+  }
+
   const deps: PublishDeps = {
     wallet: createWalletClient({ account, chain: sepolia, transport }),
     pub: createPublicClient({ chain: sepolia, transport }),
@@ -98,14 +120,16 @@ export function createVerdictPublisher(cfg: PublishConfig): VerdictPublisher | u
       network: cfg.network,
       reportsTopic: cfg.reportsTopicId as string,
     },
+    ...(gate ? { gate } : {}),
   };
   const now = cfg.now ?? (() => new Date());
 
   return async (scan, result) => {
     const hederaAccount = scan.challenge.consent.target.hederaAccount;
     const report = toScanReport(scan, result.verdict, hederaAccount, now().toISOString());
-    if (!report) return;
+    if (!report) return null;
     const published = await publishScanResult(report, labelForEndpoint(scan.target.endpoint), deps);
     console.log(`verdict published for scan ${scan.id}`, JSON.stringify(published));
+    return published;
   };
 }
