@@ -142,7 +142,7 @@ importers:
         version: 22.20.7
       mastra:
         specifier: ^1.41.0
-        version: 1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
+        version: 1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -282,6 +282,12 @@ importers:
       '@sinon/shared':
         specifier: workspace:*
         version: link:../shared
+      viem:
+        specifier: 2.58.10
+        version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.2.0
+        version: 4.6.7
     devDependencies:
       '@sinon/tsconfig':
         specifier: workspace:*
@@ -842,6 +848,12 @@ packages:
     engines: {node: '>=18.14.1'}
     peerDependencies:
       hono: ^4
+
+  '@hono/node-server@2.1.11':
+    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      hono: ^4 || ^5.0.0-0
 
   '@hono/node-ws@1.3.2':
     resolution: {integrity: sha512-+AmbA68lcspwOTzqTTZlehv0uT5Uc0CPKzTjEOa57LFDz2uyj77Tof1DKu1Eiri2WO1ig4WA1vayExdYDtu5Lg==}
@@ -3211,17 +3223,6 @@ packages:
       typescript:
         optional: true
 
-  viem@2.58.8:
-    resolution: {integrity: sha512-kQBP9j2gkL1j+eCIV3qs+cfS2NvltlNX2BcJ2C1qKlCIjP6ibqvIlZSJN8OJ+CR8j/pJpUUoG97179upObcw3g==}
-    peerDependencies:
-      mppx: '>=0.17.0'
-      typescript: '>=5.0.4'
-    peerDependenciesMeta:
-      mppx:
-        optional: true
-      typescript:
-        optional: true
-
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
     engines: {node: '>= 8'}
@@ -3236,18 +3237,6 @@ packages:
 
   ws@8.17.1:
     resolution: {integrity: sha512-6XQFvXTkbfUOZOKKILFG1PDK2NDQs4azKQl26T0YS5CxqWLgXajbPZ+h4gZekJyRqFU8pvnbAbbs/3TgRPy+GQ==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -3751,9 +3740,13 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/node-ws@1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@4.13.23)':
     dependencies:
-      '@hono/node-server': 1.19.19(hono@4.13.23)
+      hono: 4.13.23
+
+  '@hono/node-ws@1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)':
+    dependencies:
+      '@hono/node-server': 2.1.11(hono@4.13.23)
       hono: 4.13.23
       ws: 8.23.1
     transitivePeerDependencies:
@@ -3962,12 +3955,12 @@ snapshots:
       - zod-openapi
       - zod-to-json-schema
 
-  '@mastra/deployer@1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
+  '@mastra/deployer@1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)':
     dependencies:
       '@babel/core': 8.1.5
       '@babel/preset-typescript': 8.1.5(@babel/core@8.1.5)
       '@babel/traverse': 8.1.5
-      '@hono/node-ws': 1.3.2(@hono/node-server@1.19.19(hono@4.13.23))(hono@4.13.23)
+      '@hono/node-ws': 1.3.2(@hono/node-server@2.1.11(hono@4.13.23))(hono@4.13.23)
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
       '@mastra/server': 1.87.0(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@optimize-lodash/rollup-plugin': 6.0.0(rollup@4.69.3)
@@ -4348,12 +4341,12 @@ snapshots:
       '@noble/hashes': 1.8.0
       apg-js: 4.4.0
 
-  '@signinwithethereum/siwe@4.2.1(ethers@6.16.0)(viem@2.58.8(typescript@5.9.3)(zod@4.6.7))':
+  '@signinwithethereum/siwe@4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))':
     dependencies:
       '@signinwithethereum/siwe-parser': 4.2.1
     optionalDependencies:
       ethers: 6.16.0
-      viem: 2.58.8(typescript@5.9.3)(zod@4.6.7)
+      viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
@@ -4528,12 +4521,12 @@ snapshots:
     dependencies:
       '@noble/curves': 1.9.7
       '@scure/base': 1.2.6
-      '@signinwithethereum/siwe': 4.2.1(ethers@6.16.0)(viem@2.58.8(typescript@5.9.3)(zod@4.6.7))
+      '@signinwithethereum/siwe': 4.2.1(ethers@6.16.0)(viem@2.58.10(typescript@5.9.3)(zod@4.6.7))
       '@x402/core': 2.33.0
       ajv: 8.20.0
       jose: 5.10.0
       tweetnacl: 1.0.3
-      viem: 2.58.8(typescript@5.9.3)(zod@4.6.7)
+      viem: 2.58.10(typescript@5.9.3)(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
       - bufferutil
@@ -5045,10 +5038,6 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  isows@1.0.7(ws@8.21.0):
-    dependencies:
-      ws: 8.21.0
-
   isows@1.0.7(ws@8.23.1):
     dependencies:
       ws: 8.23.1
@@ -5158,14 +5147,14 @@ snapshots:
 
   markdown-table@3.1.0: {}
 
-  mastra@1.41.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
+  mastra@1.41.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(bare-buffer@3.7.4)(zod@4.6.7):
     dependencies:
       '@babel/parser': 8.1.5
       '@babel/types': 8.1.5
       '@clack/prompts': 1.9.0
       '@expo/devcert': 1.2.2
       '@mastra/core': 1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7)
-      '@mastra/deployer': 1.87.0(@hono/node-server@1.19.19(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
+      '@mastra/deployer': 1.87.0(@hono/node-server@2.1.11(hono@4.13.23))(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))(zod@4.6.7)
       '@mastra/loggers': 1.3.12(@mastra/core@1.87.0(@grpc/grpc-js@1.13.6)(zod@4.6.7))
       archiver: 8.0.0(bare-buffer@3.7.4)
       commander: 14.0.3
@@ -6165,23 +6154,6 @@ snapshots:
       - utf-8-validate
       - zod
 
-  viem@2.58.8(typescript@5.9.3)(zod@4.6.7):
-    dependencies:
-      '@noble/curves': 1.9.1
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
-      abitype: 1.2.3(typescript@5.9.3)(zod@4.6.7)
-      isows: 1.0.7(ws@8.21.0)
-      ox: 0.14.67(typescript@5.9.3)(zod@4.6.7)
-      ws: 8.21.0
-    optionalDependencies:
-      typescript: 5.9.3
-    transitivePeerDependencies:
-      - bufferutil
-      - utf-8-validate
-      - zod
-
   which@2.0.2:
     dependencies:
       isexe: 2.0.0
@@ -6195,8 +6167,6 @@ snapshots:
   wrappy@1.0.2: {}
 
   ws@8.17.1: {}
-
-  ws@8.21.0: {}
 
   ws@8.23.1: {}
 
