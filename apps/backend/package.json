@@ -18,7 +18,9 @@
     "@sinon/shared": "workspace:*",
     "@sinon/x402": "workspace:*",
     "@x402/core": "~2.33.0",
+    "@x402/evm": "~2.33.0",
     "hono": "^4.10.0",
+    "viem": "^2.58.10",
     "zod": "^4.6.7"
   },
   "devDependencies": {
