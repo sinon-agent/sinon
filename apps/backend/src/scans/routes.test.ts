@@ -8,7 +8,17 @@ import { type X402GateConfig, x402Gate } from "../payments/x402-gate.ts";
 import type { PriceConfig } from "./pricing.ts";
 import type { TargetMap } from "./recon.ts";
 import { type PaymentGate, type RunContext, type ScanDeps, scanRoutes } from "./routes.ts";
-import { eventHub, memoryStore, type Scan } from "./store.ts";
+import { eventHub, memoryStore, type Scan, type ScanStore } from "./store.ts";
+
+/** Polls the in-memory store until a scan reaches a terminal state. */
+async function waitDone(store: ScanStore, id: string): Promise<Scan> {
+  for (let i = 0; i < 100; i++) {
+    const s = await store.get(id);
+    if (s?.status === "done" || s?.status === "failed") return s;
+    await new Promise((r) => setImmediate(r));
+  }
+  throw new Error(`scan ${id} did not finish`);
+}
 
 const key = PrivateKey.generateECDSA();
 const prices: PriceConfig = {
@@ -253,6 +263,32 @@ test("free rescan reruns only the modules that found the issue, without the rout
   assert.equal((await store.get(scanId))?.parentId, c.scanId);
   const second = await post(`/v1/scans/${c.scanId}/rescan`, { mode: "free" });
   assert.equal(second.status, 409);
+});
+
+test("a free rescan cannot be chained off a rescan result, and the budget sits on the root", async () => {
+  const { post, challenge, done, store } = setup();
+  const c = await challenge();
+  await post(
+    "/v1/scans",
+    { scanId: c.scanId, signature: c.signature, package: "deep" },
+    { "payment-signature": "x" },
+  );
+  await done;
+  await new Promise((r) => setImmediate(r));
+  const first = await post(`/v1/scans/${c.scanId}/rescan`, { mode: "free" });
+  assert.equal(first.status, 202);
+  const { scanId: childId } = (await first.json()) as { scanId: string };
+  await waitDone(store, childId);
+
+  // The free-rescan window is marked on the root, never on the rescan result.
+  assert.ok((await store.get(c.scanId))?.freeRescanAt);
+  assert.equal((await store.get(childId))?.freeRescanAt, undefined);
+
+  const chained = await post(`/v1/scans/${childId}/rescan`, { mode: "free" });
+  assert.equal(chained.status, 409);
+  assert.deepEqual(await chained.json(), {
+    error: "free rescan already used in the last 30 days",
+  });
 });
 
 test("full rescan costs half the package and asks for payment", async () => {
