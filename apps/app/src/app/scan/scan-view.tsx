@@ -18,6 +18,7 @@ import {
   startScan,
   type TargetMap,
 } from "@/lib/api";
+import { symbolOf, toAtomic, txLink, units } from "@/lib/money";
 import { checkPayee, type Payee } from "@/lib/payee";
 import {
   connect,
@@ -37,30 +38,6 @@ const PACKAGES: Record<PaidPackage, { name: string; what: string }> = {
   "premium-report": { name: "Premium report", what: "The report, written by the strongest model." },
 };
 const OFFERED: PaidPackage[] = ["quick", "deep"];
-
-// ---------- amounts: atomic strings in, never floats ----------
-
-const decimalsOf = (asset: string) => (asset === "0.0.0" ? 8 : 6);
-const symbolOf = (asset: string) => (asset === "0.0.0" ? "HBAR" : "USDC");
-
-function units(atomic: string, asset: string): string {
-  const d = decimalsOf(asset);
-  const s = BigInt(atomic)
-    .toString()
-    .padStart(d + 1, "0");
-  const frac = s.slice(-d).replace(/0+$/, "").padEnd(2, "0");
-  return `${s.slice(0, -d)}.${frac}`;
-}
-
-function toAtomic(value: string, asset: string): string | null {
-  const d = decimalsOf(asset);
-  const m = /^(\d+)(?:\.(\d+))?$/.exec(value.trim());
-  if (!m || (m[2]?.length ?? 0) > d) return null;
-  return BigInt(`${m[1]}${(m[2] ?? "").padEnd(d, "0")}`).toString();
-}
-
-const txLink = (txId: string) =>
-  `https://hashscan.io/${NET}/transaction/${txId.replace("@", "-").replace(/\.(\d+)$/, "-$1")}`;
 
 const message = (e: unknown) =>
   e instanceof ApiError || e instanceof Error ? e.message : "Something went wrong.";
@@ -452,38 +429,45 @@ export function ScanView() {
             {errFor("pay")}
           </>
         ) : started ? (
-          <dl className="rec">
-            <div>
-              <dt>Scan</dt>
-              <dd>{started.scanId}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{started.status}</dd>
-            </div>
-            <div>
-              <dt>Paid</dt>
-              <dd>
-                {units(started.payment.amount, started.payment.asset)}{" "}
-                {symbolOf(started.payment.asset)}
-              </dd>
-            </div>
-            {payee && (
+          <>
+            <dl className="rec">
               <div>
-                <dt>Paid to</dt>
+                <dt>Scan</dt>
+                <dd>{started.scanId}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{started.status}</dd>
+              </div>
+              <div>
+                <dt>Paid</dt>
                 <dd>
-                  {payee.account}{" "}
-                  <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                  {units(started.payment.amount, started.payment.asset)}{" "}
+                  {symbolOf(started.payment.asset)}
                 </dd>
               </div>
-            )}
-            <div>
-              <dt>Transaction</dt>
-              <dd>
-                <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
-              </dd>
+              {payee && (
+                <div>
+                  <dt>Paid to</dt>
+                  <dd>
+                    {payee.account}{" "}
+                    <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Transaction</dt>
+                <dd>
+                  <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
+                </dd>
+              </div>
+            </dl>
+            <div className="sc__acts sc__go">
+              <Link className="btn" href={`/run?id=${started.scanId}`}>
+                [ Watch the live run ]
+              </Link>
             </div>
-          </dl>
+          </>
         ) : (
           <p className="sc__note sc__pad">Sign the consent first.</p>
         )}

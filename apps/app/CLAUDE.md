@@ -34,6 +34,12 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   (ENSIP-28). Unread record or unknown recipient: refuse, never pay.
 - `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
   is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
+- `src/app/run/`: live run and report, `?id=<scanId>` (the scan page links to it after payment).
+  `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
+  past events, so they are kept once each. The graph and timeline come only from events. The report
+  reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
+  the free one; a paid rescan is not built yet.
+- `src/lib/money.ts`: atomic amounts, units and HashScan transaction links, shared by the pages.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
   verdict link shareable. It shows the check and its answer only, then the on-chain gate panel.
 - `src/lib/gate.ts`: the Verdict Gate on Hedera (`SinonVerdictRegistry`, `@sinon/ens` helpers). The

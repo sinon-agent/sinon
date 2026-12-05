@@ -1,7 +1,10 @@
 // The backend's scan routes (apps/backend): recon and quote, the consent challenge, and the paid
 // scan. Shapes mirror apps/backend/src/scans; amounts are atomic strings, never floats.
 
+import type { ScanEvent } from "@sinon/shared";
 import type { PaymentRequired } from "@x402/core/types";
+
+export type { ScanEvent };
 
 const API = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 
@@ -141,4 +144,84 @@ export async function startScan(
   const second = await post<Started>("/v1/scans", body, { "payment-signature": header });
   if (!second.res.ok || !second.data) throw new ApiError(second.error, second.res.status);
   return second.data;
+}
+
+// ---------- a scan after payment: its record, its live events, its rescan ----------
+
+export type ScanStatus = "awaiting_consent" | "pending" | "running" | "done" | "failed";
+
+/** `GET /v1/scans/:id`: the scan as the backend holds it, with the consent it ran under. */
+export interface ScanRecord {
+  id: string;
+  status: ScanStatus;
+  package?: string;
+  target: TargetMap;
+  consentVerified: boolean;
+  payment?: { txId: string; payer?: string; network: string; amount: string; asset: string };
+  /** The code modules that found an issue; a free rescan reruns only these. */
+  findings: string[];
+  verdict?: "pass" | "fail" | "not-proven";
+  report?: unknown;
+  parentId?: string;
+  freeRescanAt?: string;
+  events: ScanEvent[];
+  createdAt: string;
+  consent: Consent;
+}
+
+export async function getScan(id: string): Promise<ScanRecord> {
+  if (!apiConfigured) throw new ApiError("The backend URL is not set (NEXT_PUBLIC_API_URL).", 0);
+  let res: Response;
+  try {
+    res = await fetch(`${API}/v1/scans/${encodeURIComponent(id)}`, { cache: "no-store" });
+  } catch {
+    throw new ApiError("Could not reach the Sinon backend.", 0);
+  }
+  const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok || !data) throw new ApiError(errorOf(res, data), res.status);
+  return data as unknown as ScanRecord;
+}
+
+/**
+ * Streams a scan's events (SSE). The backend replays the events so far, then sends each new one,
+ * and ends the stream when the scan finishes. `onEnd` fires once, when the stream ends or breaks;
+ * the caller reads the scan again to tell which. Returns a function that stops listening.
+ */
+export function watchScan(
+  id: string,
+  onEvent: (e: ScanEvent) => void,
+  onEnd: () => void,
+): () => void {
+  const source = new EventSource(`${API}/v1/scans/${encodeURIComponent(id)}/events`);
+  let ended = false;
+  const end = () => {
+    source.close();
+    if (!ended) {
+      ended = true;
+      onEnd();
+    }
+  };
+  source.addEventListener("scan", (m) => {
+    try {
+      onEvent(JSON.parse((m as MessageEvent<string>).data) as ScanEvent);
+    } catch {
+      // A line that is not an event is skipped, never shown as one.
+    }
+  });
+  // EventSource reconnects on its own when a stream ends; a finished scan would replay forever.
+  source.onerror = end;
+  return () => {
+    ended = true;
+    source.close();
+  };
+}
+
+/** Free rescan: reruns only the modules that found an issue, under the same consent. */
+export async function rescanFree(id: string): Promise<{ scanId: string }> {
+  const { res, data, error } = await post<{ scanId: string }>(
+    `/v1/scans/${encodeURIComponent(id)}/rescan`,
+    { mode: "free" },
+  );
+  if (!res.ok || !data) throw new ApiError(error, res.status);
+  return data;
 }

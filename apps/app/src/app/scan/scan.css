@@ -281,3 +281,14 @@
     transition: none;
   }
 }
+
+/* After payment: the way into the live run. */
+.sc__go {
+  padding-top: 0;
+}
+.sc__go a.btn {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  text-decoration: none;
+}
