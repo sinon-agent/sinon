@@ -30,5 +30,9 @@ node scripts/pack-meshes.mjs <dir with bust.mesh, horse.mesh, soldier.mesh, hero
 
 ## Live stats
 
-The ledger box shows `—` for every figure until it reads the HCS ledger (`GET /v1/ledger`). An
-unread figure is a dash, never a zero.
+The ledger box reads `GET /v1/ledger/summary?lane=mainnet` from `NEXT_PUBLIC_API_URL`
+(`src/site/ledger.js`). Scans come straight from the summary. Profit is USDC revenue minus cost and
+refunds, across Hedera and Base USDC, in bigint. The backend already leaves out revenue from our own
+test wallets. Findings are not money, so they are not on the ledger and stay `—` until a scans
+summary exists. Every figure shows `—` until the read succeeds: an unread figure is a dash, never a
+zero.
