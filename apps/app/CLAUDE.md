@@ -42,8 +42,9 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
 - `src/app/treasury/` and `src/lib/ledger.ts`: the books, summed in the browser from the
   `sinon-ledger` HCS topic on the public Mirror Node (no backend needed), so anyone can check each
   line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
-  the team (`counterparty.team`) or from Sinon's own accounts (`docs/accounts.md`) is listed but
-  never counted. With no cost line on the ledger, cost and profit are a dash, not revenue. Wallet
+  a team account is listed but never counted: tagged `counterparty.team`, or in the latest
+  `team-accounts` message on the registry topic (read live, nothing hardcoded). If that list cannot
+  be read, no revenue is counted. With no cost line on the ledger, cost and profit are a dash, not revenue. Wallet
   balances are read live: Hedera accounts from the Mirror Node, the EVM wallets (`lib/evm-wallets.ts`,
   inference on Base, bridge gas on Arbitrum) from their chain. A zero that was read is a zero, with
   why it is empty; only a failed read is a dash.
