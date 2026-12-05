@@ -77,3 +77,12 @@ Write: [tx](https://sepolia.etherscan.io/tx/0xa30d7b978968b5e76a12eee18441f85f40
 `agamemnon`, `telemachus`, `odysseus`, `nestor`, `calchas`, `helen`, `achilles`, `achilles-buyer` under `sinonai.eth`, each with `description`, `sinon:kind` and `sinon:fleet`. Odysseus payload variants live as `odysseus-vN` with `sinon:status` (`active` / `retired`), `sinon:parent` and `sinon:score` (`proven/attempts`).
 
 Calchas holds the registrar role on the user registry and setter roles for `sinon:status`, `sinon:parent`, `sinon:score`, so it prunes and regrows variants with its own key while the team wallet keeps ownership of every name. Setup: `pnpm --filter @sinon/ens fleet:setup`; evolve: `pnpm --filter @sinon/ens fleet:evolve <scores.json>`.
+
+## Contracts (Hedera testnet, verified)
+
+| Contract | Proxy | Hedera id |
+| --- | --- | --- |
+| `SinonVerdictRegistry` | `0x60044450188a2307D86680715E3D01C75Ccd2909` | 0.0.11746712 |
+| `SinonGuardedWallet` | `0xC37BD92db24555bBf2e4AF16c6353AcA64f5C9C3` | 0.0.11746717 |
+
+Details and the allowed/rejected payment proof: `contracts/README.md`.
