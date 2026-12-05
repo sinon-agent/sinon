@@ -7,6 +7,15 @@ pnpm contracts:deps          # from the repo root; lib/ is not committed
 forge build && forge test && forge fmt --check && forge lint
 ```
 
+## Contracts
+
+| Contract | Job |
+| --- | --- |
+| `SinonVerdictRegistry` | Sinon's verdicts on Hedera, written only by Calchas (`VERDICT_WRITER_ROLE`), so Hedera contracts can act on them. `isSafe` is true only for an unexpired pass |
+| `SinonGuardedWallet` | A buyer agent's wallet that refuses to pay any target that is not `isSafe`, with a cap per token. Holds HTS tokens after `associate(token)` (HIP-719) |
+
+Deploy: `script/DeployVerdictGate.s.sol` (registry + one wallet behind UUPS proxies).
+
 ## Every contract is upgradeable
 
 - Inherit `src/base/SinonUpgradeable.sol` (UUPS + AccessControl). It locks initializers in the
