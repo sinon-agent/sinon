@@ -1,4 +1,13 @@
 export { ENS_V2, PARENT_NAME } from "./addresses.ts";
+export {
+  ERC8004_ABI,
+  ERC8004_IDENTITY_REGISTRY,
+  fromDataUri,
+  type SinonRegistrationInput,
+  sinonRegistrationFile,
+  toDataUri,
+} from "./erc8004.ts";
+export { base58, createAid, type Hcs14AgentData, sinonAgentData } from "./hcs14.ts";
 export { ensPublicClient, readVerdict, readVerdictTexts } from "./read.ts";
 export {
   effectiveStatus,

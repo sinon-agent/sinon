@@ -12,7 +12,8 @@
     "test": "node --test --experimental-strip-types 'src/**/*.test.ts'",
     "setup:sepolia": "node --experimental-strip-types scripts/setup-sepolia.ts",
     "subname:create": "node --experimental-strip-types scripts/create-subname.ts",
-    "test:integration": "ENS_IT=1 node --test --experimental-strip-types src/verdict.integration.test.ts"
+    "test:integration": "ENS_IT=1 node --test --experimental-strip-types src/verdict.integration.test.ts",
+    "erc8004:register": "node --experimental-strip-types scripts/register-erc8004.ts"
   },
   "dependencies": {
     "@ensdomains/ensjs": "5.4.0",
