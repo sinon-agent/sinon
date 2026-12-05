@@ -70,6 +70,7 @@ const modelRouter = createModelRouter(
 const app = createApp({
   network,
   ledgerTopicId: config.ledgerTopicId,
+  allowedOrigins: config.allowedOrigins,
   scans: {
     store,
     hub: eventHub(store),
