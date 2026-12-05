@@ -429,38 +429,45 @@ export function ScanView() {
             {errFor("pay")}
           </>
         ) : started ? (
-          <dl className="rec">
-            <div>
-              <dt>Scan</dt>
-              <dd>{started.scanId}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>{started.status}</dd>
-            </div>
-            <div>
-              <dt>Paid</dt>
-              <dd>
-                {units(started.payment.amount, started.payment.asset)}{" "}
-                {symbolOf(started.payment.asset)}
-              </dd>
-            </div>
-            {payee && (
+          <>
+            <dl className="rec">
               <div>
-                <dt>Paid to</dt>
+                <dt>Scan</dt>
+                <dd>{started.scanId}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{started.status}</dd>
+              </div>
+              <div>
+                <dt>Paid</dt>
                 <dd>
-                  {payee.account}{" "}
-                  <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                  {units(started.payment.amount, started.payment.asset)}{" "}
+                  {symbolOf(started.payment.asset)}
                 </dd>
               </div>
-            )}
-            <div>
-              <dt>Transaction</dt>
-              <dd>
-                <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
-              </dd>
+              {payee && (
+                <div>
+                  <dt>Paid to</dt>
+                  <dd>
+                    {payee.account}{" "}
+                    <span className="c-pass">· listed in sinonai.eth {payee.record}</span>
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Transaction</dt>
+                <dd>
+                  <Ext href={txLink(started.payment.txId)}>{started.payment.txId}</Ext>
+                </dd>
+              </div>
+            </dl>
+            <div className="sc__acts sc__go">
+              <Link className="btn" href={`/run?id=${started.scanId}`}>
+                [ Watch the live run ]
+              </Link>
             </div>
-          </dl>
+          </>
         ) : (
           <p className="sc__note sc__pad">Sign the consent first.</p>
         )}
