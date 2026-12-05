@@ -84,7 +84,7 @@ export async function readLedgerSince({
   const records: LedgerRecord[] = [];
   let lastSequence = afterSequence;
   let next: string | null =
-    `/api/v1/topics/${topicId}/messages?order=asc&limit=100&sequencenumber=gt:${afterSequence}`;
+    `/api/v1/topics/${topicId}/messages?order=asc&limit=100&sequencenumber=gte:${afterSequence + 1}`; // the Mirror Node rejects gt:0
   while (next) {
     const res = await doFetch(`${base}${next}`);
     if (res.status === 404) break;

@@ -20,8 +20,13 @@ function fakeMirror(total: number, garbageAt = -1) {
   const doFetch = (async (url: string) => {
     calls.push(url);
     const u = new URL(url);
-    const after = Number((u.searchParams.get("sequencenumber") ?? "gt:0").slice(3));
-    const from = Number(u.searchParams.get("cursor") ?? after + 1);
+    const seq = u.searchParams.get("sequencenumber") ?? "gte:1";
+    assert.match(
+      seq,
+      /^gte:[1-9]\d*$/,
+      "the Mirror Node rejects gt:0, so only gte:N (N >= 1) is sent",
+    );
+    const from = Number(u.searchParams.get("cursor") ?? seq.slice(4));
     const to = Math.min(total, from + 99);
     const messages = [];
     for (let s = from; s <= to; s++) {
@@ -33,7 +38,7 @@ function fakeMirror(total: number, garbageAt = -1) {
     }
     const next =
       to < total
-        ? `/api/v1/topics/0.0.1/messages?order=asc&limit=100&sequencenumber=gt:${after}&cursor=${to + 1}`
+        ? `/api/v1/topics/0.0.1/messages?order=asc&limit=100&sequencenumber=${seq}&cursor=${to + 1}`
         : null;
     return new Response(JSON.stringify({ messages, links: { next } }), { status: 200 });
   }) as typeof fetch;
