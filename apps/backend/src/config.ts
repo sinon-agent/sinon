@@ -28,6 +28,28 @@ export const config = {
   helenUrl: process.env.HELEN_URL,
   missionBudget: process.env.MISSION_BUDGET ?? "100000",
   allowPrivateTargets: process.env.ALLOW_PRIVATE_TARGETS === "true",
+  /** Hedera test buyer that funds the one legitimate purchase Patroclus then replays. */
+  patroclus: {
+    accountId: process.env.PATROCLUS_ACCOUNT_ID,
+    privateKey: process.env.PATROCLUS_PRIVATE_KEY,
+    /** Asset ids the buyer will pay a target, in order of preference. USDC first, then HBAR. */
+    assets: (process.env.PATROCLUS_ASSETS ?? `${process.env.PRICE_ASSET ?? "0.0.429274"},0.0.0`)
+      .split(",")
+      .map((a) => a.trim())
+      .filter(Boolean),
+    /** Emergency cap on one test purchase, atomic units, per asset. */
+    maxPerPayment: process.env.PATROCLUS_MAX_PER_PAYMENT ?? "100000000",
+    replays: Number(process.env.PATROCLUS_REPLAYS ?? 3),
+  },
+  /** Optional: publish the report hash to HCS and the verdict to ENS after a scan. Off when blank. */
+  publish: {
+    reportsTopicId: process.env.REPORTS_TOPIC_ID,
+    ethRpcUrl: process.env.ETH_RPC_URL,
+    calchasPrivateKey: process.env.CALCHAS_PRIVATE_KEY,
+    ensUserRegistry: process.env.ENS_USER_REGISTRY,
+    ensVerdictResolver: process.env.ENS_VERDICT_RESOLVER,
+    ensTeamOwner: process.env.ENS_TEAM_OWNER,
+  },
   inference: {
     baseUrls: [
       process.env.INFERENCE_BASE_URL ?? "https://agent402.tools/v1/metered",

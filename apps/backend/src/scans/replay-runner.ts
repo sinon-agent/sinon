@@ -1,5 +1,5 @@
 import type { HederaNetwork } from "@sinon/hedera";
-import { calchas, type SettlementReader } from "../modules/calchas.ts";
+import { calchas, mirrorSettlementReader, type SettlementReader } from "../modules/calchas.ts";
 import { type Attempt, type PatroclusDeps, patroclus } from "../modules/patroclus.ts";
 import type { ScanRunner } from "./routes.ts";
 
@@ -12,11 +12,40 @@ export interface ReplayRunnerDeps {
   /** Sequential and parallel replays each. Defaults to 3. */
   replays?: number;
   readSettlements?: SettlementReader;
+  /**
+   * The settlement reaches the Mirror Node a few seconds after the facilitator settles, so a
+   * single read can race it. Re-read this many times while the Mirror Node is unreachable or shows
+   * no settlement yet. Defaults to 0 (read once); the live runner sets it so the verdict is stable.
+   */
+  settlementRetries?: number;
+  /** Delay between settlement reads. Defaults to 1500 ms. */
+  settlementRetryMs?: number;
+  sleep?: (ms: number) => Promise<void>;
   fetch?: typeof fetch;
 }
 
 const okResponses = (attempts: Attempt[], kinds: Attempt["kind"][]): number =>
   attempts.filter((a) => kinds.includes(a.kind) && a.status >= 200 && a.status < 300).length;
+
+/**
+ * Reads the settlement, waiting out Mirror Node propagation: null or zero settlements is retried.
+ * The Mirror Node is always the real network, so `deps.fetch` (a seam for the in-process target)
+ * is never used here.
+ */
+function waitingReader(deps: ReplayRunnerDeps): SettlementReader {
+  const base = deps.readSettlements ?? mirrorSettlementReader();
+  const retries = deps.settlementRetries ?? 0;
+  const delayMs = deps.settlementRetryMs ?? 1500;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  return async (args) => {
+    let reading = await base(args);
+    for (let i = 0; i < retries && (!reading || reading.settlements === 0); i++) {
+      await sleep(delayMs);
+      reading = await base(args);
+    }
+    return reading;
+  };
+}
 
 /**
  * Drives the headline replay scan against a seller target: Patroclus buys once and replays the
@@ -25,6 +54,7 @@ const okResponses = (attempts: Attempt[], kinds: Attempt["kind"][]): number =>
  */
 export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
   const replays = deps.replays ?? 3;
+  const readSettlements = waitingReader(deps);
   return async (scan, ctx) => {
     const endpoint = scan.target.endpoint;
     await ctx.emit({ agent: "patroclus", step: "replay", status: "running", target: endpoint });
@@ -56,8 +86,7 @@ export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
     const verdict = await calchas({
       patroclus: result,
       network: deps.network,
-      ...(deps.readSettlements ? { readSettlements: deps.readSettlements } : {}),
-      ...(deps.fetch ? { fetch: deps.fetch } : {}),
+      readSettlements,
     });
     await ctx.emit({
       agent: "calchas",
