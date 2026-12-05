@@ -14,7 +14,9 @@
     "subname:create": "node --experimental-strip-types scripts/create-subname.ts",
     "test:integration": "ENS_IT=1 node --test --experimental-strip-types src/verdict.integration.test.ts",
     "erc8004:register": "node --experimental-strip-types scripts/register-erc8004.ts",
-    "identity:set": "node --experimental-strip-types scripts/set-identity-records.ts"
+    "identity:set": "node --experimental-strip-types scripts/set-identity-records.ts",
+    "fleet:setup": "node --experimental-strip-types scripts/fleet-setup.ts",
+    "fleet:evolve": "node --experimental-strip-types scripts/fleet-evolve.ts"
   },
   "dependencies": {
     "@ensdomains/ensjs": "5.4.0",
