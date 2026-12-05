@@ -1,0 +1,22 @@
+{
+  "name": "@sinon/hedera",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Hedera accounts, HCS ledger writer, Mirror Node reads, USDT0 rebalance",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@sinon/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}

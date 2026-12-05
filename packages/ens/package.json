@@ -1,0 +1,22 @@
+{
+  "name": "@sinon/ens",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ENS verdict writer and reader (Universal Resolver), identity records, fleet subnames",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@sinon/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}

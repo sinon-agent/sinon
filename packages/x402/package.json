@@ -1,0 +1,22 @@
+{
+  "name": "@sinon/x402",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "x402 seller (Blocky402 on Hedera, PayAI on Base) and buyer (agent402, targets) with spend guards",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@sinon/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}
