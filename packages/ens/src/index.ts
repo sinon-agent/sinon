@@ -1,3 +1,5 @@
+// Browser-safe entry: viem and zod only. Anything that needs Node (node:crypto, the Hedera SDK,
+// HCS) lives in "@sinon/ens/node". src/entry.test.ts keeps it that way.
 export { ENS_V2, PARENT_NAME } from "./addresses.ts";
 export {
   ERC8004_ABI,
@@ -16,7 +18,6 @@ export {
   type VariantScore,
   variantNumber,
 } from "./fleet.ts";
-export { base58, createAid, type Hcs14AgentData, sinonAgentData } from "./hcs14.ts";
 export {
   type AccountProof,
   agentRegistrationKey,
@@ -27,18 +28,6 @@ export {
   signAccountProof,
   verifyAccountProof,
 } from "./identity.ts";
-export {
-  buildVerdict,
-  labelForEndpoint,
-  type PublicReport,
-  type PublishDeps,
-  type Published,
-  publishScanResult,
-  reportHash,
-  type ScanReport,
-  statusOf,
-  VERDICT_TTL_DAYS,
-} from "./publish.ts";
 export { ensPublicClient, readEnsData, readVerdict, readVerdictTexts } from "./read.ts";
 export { createSubname, multicall, SUBNAME_OWNER_ROLES, subnameExists } from "./registry.ts";
 export {

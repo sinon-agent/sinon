@@ -5,7 +5,8 @@
   "type": "module",
   "description": "ENS verdict writer and reader (Universal Resolver), identity records, fleet subnames",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -31,5 +32,6 @@
     "@sinon/tsconfig": "workspace:*",
     "@types/node": "^22",
     "typescript": "^5.9.3"
-  }
+  },
+  "sideEffects": false
 }

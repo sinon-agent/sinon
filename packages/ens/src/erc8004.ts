@@ -87,12 +87,23 @@ export function sinonRegistrationFile(input: SinonRegistrationInput) {
   };
 }
 
+// btoa/atob over UTF-8 bytes, so this runs in browsers as well as Node.
+function base64FromUtf8(text: string): string {
+  let binary = "";
+  for (const b of new TextEncoder().encode(text)) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
+
+function utf8FromBase64(b64: string): string {
+  return new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
+}
+
 export function toDataUri(json: unknown): string {
-  return `data:application/json;base64,${Buffer.from(JSON.stringify(json)).toString("base64")}`;
+  return `data:application/json;base64,${base64FromUtf8(JSON.stringify(json))}`;
 }
 
 export function fromDataUri(uri: string): unknown {
   const prefix = "data:application/json;base64,";
   if (!uri.startsWith(prefix)) throw new Error("not a base64 JSON data URI");
-  return JSON.parse(Buffer.from(uri.slice(prefix.length), "base64").toString("utf8"));
+  return JSON.parse(utf8FromBase64(uri.slice(prefix.length)));
 }
