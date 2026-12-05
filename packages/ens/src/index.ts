@@ -27,6 +27,18 @@ export {
   signAccountProof,
   verifyAccountProof,
 } from "./identity.ts";
+export {
+  buildVerdict,
+  labelForEndpoint,
+  type PublicReport,
+  type PublishDeps,
+  type Published,
+  publishScanResult,
+  reportHash,
+  type ScanReport,
+  statusOf,
+  VERDICT_TTL_DAYS,
+} from "./publish.ts";
 export { ensPublicClient, readEnsData, readVerdict, readVerdictTexts } from "./read.ts";
 export { createSubname, multicall, SUBNAME_OWNER_ROLES, subnameExists } from "./registry.ts";
 export {
