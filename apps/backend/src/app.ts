@@ -1,10 +1,13 @@
 import { type HederaNetwork, isHederaNetwork, type LedgerRecord, readLedger } from "@sinon/hedera";
 import { Hono } from "hono";
+import { type ScanDeps, scanRoutes } from "./scans/routes.ts";
 
 export interface AppDeps {
   network: string;
   ledgerTopicId?: string;
   readLedger?: typeof readLedger;
+  /** Scan API (quote, consent, scans, SSE, rescan). Off when absent. */
+  scans?: ScanDeps;
 }
 
 export function createApp(deps: AppDeps) {
@@ -23,6 +26,8 @@ export function createApp(deps: AppDeps) {
     const records: LedgerRecord[] = await read({ network, topicId: deps.ledgerTopicId, limit });
     return c.json({ network, topicId: deps.ledgerTopicId, records });
   });
+
+  if (deps.scans) app.route("/", scanRoutes(deps.scans));
 
   return app;
 }

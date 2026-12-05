@@ -183,6 +183,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@hiero-ledger/sdk':
+        specifier: 2.90.1
+        version: 2.90.1
       '@hono/node-server':
         specifier: ^1.19.0
         version: 1.19.19(hono@4.13.23)
@@ -210,6 +213,9 @@ importers:
       viem:
         specifier: ^2.58.10
         version: 2.58.10(typescript@5.9.3)(zod@4.6.7)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@sinon/tsconfig':
         specifier: workspace:*
