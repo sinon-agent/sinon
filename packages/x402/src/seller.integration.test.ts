@@ -9,15 +9,17 @@ import { decodePaymentResponseHeader, wrapFetchWithPayment } from "@x402/fetch";
 import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { Hono } from "hono";
-import { HBAR } from "./assets.ts";
+import { HBAR, USDC } from "./assets.ts";
 import { paymentMiddleware } from "./index.ts";
 import { recordRevenue } from "./ledger.ts";
 import { createSeller, hederaAccepts } from "./seller.ts";
 
 const enabled = process.env.X402_IT === "1";
+// PAY_ASSET=usdc pays the USDC option (needs testnet USDC); default pays the HBAR option.
+const payAsset = process.env.PAY_ASSET === "usdc" ? USDC["hedera:testnet"] : HBAR;
 const env = (name: string) => process.env[name] ?? "";
 
-test("a testnet buyer pays HBAR upfront and the handler runs after settle", {
+test("a testnet buyer pays upfront and the handler runs after settle", {
   skip: !enabled,
 }, async () => {
   const network = "hedera:testnet" as const;
@@ -83,7 +85,7 @@ test("a testnet buyer pays HBAR upfront and the handler runs after settle", {
       .setSpendControls({
         allowedAssets: [{ network, asset: HBAR, maxAmountPerPayment: "1000000" }],
       })
-      .registerPolicy((_v, reqs) => reqs.filter((r) => r.asset === HBAR));
+      .registerPolicy((_v, reqs) => reqs.filter((r) => r.asset === payAsset));
     const paidFetch = wrapFetchWithPayment(appFetch, client);
 
     const res = await paidFetch(url);
