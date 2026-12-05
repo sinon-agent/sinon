@@ -46,6 +46,7 @@ curl -s "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11740219/messag
 | Enhanced Access Control: Calchas may write only `sinon:*` keys, only on the verdict resolver | [grant](https://sepolia.etherscan.io/tx/0x709f65fe4472b0d53b8d77b609a16fc1506ea1afd87efdd9f8b145b51e0bc2fc) | ✅ (checked on-chain both ways) |
 | Identity records: ENSIP-25 (ERC-8004 link), 26 (context, MCP), 28 (accounts with signed consent, incl. a Hedera account), 31 (USDC on Hedera) | [tx](https://sepolia.etherscan.io/tx/0xa30d7b978968b5e76a12eee18441f85f40b967d6d9ccbb5b061a8a053f1c0537) | ✅ |
 | Fleet as a subtree; Calchas prunes and regrows Odysseus variants with its own key | [regrow](https://sepolia.etherscan.io/tx/0x04411789d475369257c0317f65caa71b1cc1792a76328348284336277eeedb5a), [retire](https://sepolia.etherscan.io/tx/0xdd07b87101d85686ddace6ba653bd8656f912072e840aa3b78ac7f18692e65a4) | ✅ (sample scores until Odysseus scores are wired) |
+| Verdict Gate on Hedera: a buyer wallet refuses to pay a target Sinon failed, pays one it passed | [rejected](https://hashscan.io/testnet/transaction/0x48beff16021012c2626f573c444f2fbb20fecf6d0090504e9fdf8e3ef800dfe7), [allowed](https://hashscan.io/testnet/transaction/0x0645ce72be8725ab89b171b331103d276258618c8e422005bded1a3adde9f164) | ✅ testnet, contracts verified |
 | ERC-8004 identity, agent #11672 | [tx](https://sepolia.etherscan.io/tx/0x5bb0a52f47dbca20cc5a248d814d46cc738387b6e43f6e04155ec4383a95c679) | ✅ Sepolia |
 | Discoverable in a directory: listed in the ERC-8004 explorer | [8004agents.ai/sepolia/agent/11672](https://8004agents.ai/sepolia/agent/11672) | ✅ |
 | Discoverable from Hedera alone: agent card (endpoints, payment, UAID, ENS, ERC-8004, topics) on a public HCS registry topic | [topic 0.0.11745891](https://hashscan.io/testnet/topic/0.0.11745891) | ✅ testnet |
@@ -99,6 +100,7 @@ messages name the ENS records, so each side can be checked from the other. Full 
 | ENS verdicts, identity records, fleet, ERC-8004, HCS-14, verdict publisher | `packages/ens` |
 | Scan API, consent, model router, Patroclus, Calchas | `apps/backend` |
 | Vulnerable demo seller (hand-rolled, labelled as such) | `apps/achilles` |
+| Verdict registry and guarded wallet on Hedera (UUPS, verified) | `contracts/` |
 | AI agents and the scan workflow (Mastra) | `apps/ai` |
 | Console and landing | `apps/app`, `apps/landing` |
 | Status page | `apps/status` |
