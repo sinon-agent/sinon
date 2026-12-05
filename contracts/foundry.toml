@@ -27,6 +27,11 @@ mainnet = { key = "${ETHERSCAN_API_KEY}", chain = 1 }
 base = { key = "${ETHERSCAN_API_KEY}", chain = 8453 }
 # Hedera (296 testnet, 295 mainnet) verifies through Sourcify on HashScan, see script/verify.sh
 
+[lint]
+# block-timestamp: verdicts are valid for days (30 by default); seconds of validator skew cannot
+#   change whether a verdict has expired.
+exclude_lints = ["block-timestamp"]
+
 [fmt]
 line_length = 100
 tab_width = 4
