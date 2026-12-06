@@ -14,5 +14,6 @@ export const mastra = new Mastra({
 
 export * from "./agents/model-caller.ts";
 export * from "./agents/nestor.ts";
+export * from "./agents/odysseus.ts";
 export * from "./agents/telemachus.ts";
 export * from "./workflows/agamemnon.ts";
