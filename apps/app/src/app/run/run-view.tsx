@@ -247,14 +247,23 @@ export function RunPane({ id }: { id: string }) {
 
   return (
     <Shell id={id}>
-      <LiveLayout figs={figs} graph={graph} report={report} timeline={timeline} details={details} />
+      <LiveLayout
+        figs={figs}
+        graph={graph}
+        report={report}
+        timeline={timeline}
+        details={details}
+        events={events.length}
+      />
     </Shell>
   );
 }
 
+const TABS = ["Report", "Timeline", "Scan"] as const;
+
 /**
- * The live run as a bento: the figures across the top; the small network over the timeline
- * beside the report; the scan's record across the bottom. Side by side panels end on one line.
+ * The live run: the network beside the figures, then the report, the timeline and the scan record
+ * behind tabs, one at a time, so no panel is stretched to match a longer neighbour.
  */
 function LiveLayout({
   figs,
@@ -262,20 +271,38 @@ function LiveLayout({
   report,
   timeline,
   details,
+  events,
 }: {
   figs: ReactNode;
   graph: ReactNode;
   report: ReactNode;
   timeline: ReactNode;
   details: ReactNode;
+  events: number;
 }) {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Report");
   return (
     <div className="rv">
       <div className="rv__a rv__a--figs">{figs}</div>
       <div className="rv__a rv__a--graph">{graph}</div>
-      <div className="rv__a rv__a--report">{report}</div>
-      <div className="rv__a rv__a--time">{timeline}</div>
-      <div className="rv__a rv__a--details">{details}</div>
+      <div className="rv__a rv__a--tabs">
+        <div className="rv__tabs" role="tablist" aria-label="Run">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              className="rv__tab"
+              onClick={() => setTab(t)}
+            >
+              {t}
+              {t === "Timeline" && <span className="rv__n">{events}</span>}
+            </button>
+          ))}
+        </div>
+        {tab === "Report" ? report : tab === "Timeline" ? timeline : details}
+      </div>
     </div>
   );
 }
