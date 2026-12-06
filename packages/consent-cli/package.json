@@ -1,0 +1,32 @@
+{
+  "name": "sinon-consent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sign a Sinon consent challenge with an agent key that lives on a server",
+  "bin": {
+    "sinon-consent": "./dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "cli": "node --experimental-strip-types src/main.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@hiero-ledger/sdk": "2.90.1"
+  },
+  "devDependencies": {
+    "@sinon/backend": "workspace:*",
+    "@sinon/shared": "workspace:*",
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

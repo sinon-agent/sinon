@@ -45,7 +45,7 @@ Update `docs/` when a decision changes so the docs never drift from the code.
 
 | Area | Owner | Stack |
 | --- | --- | --- |
-| `contracts/`, `packages/x402`, `packages/hedera`, `packages/ens` | Axel (`Lexirieru`) | Foundry, OpenZeppelin 5.6 upgradeable, x402, Hedera, ENSv2 |
+| `contracts/`, `packages/x402`, `packages/hedera`, `packages/ens`, `packages/consent-cli` | Axel (`Lexirieru`) | Foundry, OpenZeppelin 5.6 upgradeable, x402, Hedera, ENSv2 |
 | `apps/backend`, `apps/ai`, `packages/shared` | Dimas (`dimasriat`) | Hono, Mastra, Zod |
 | `apps/app`, `apps/landing` | Izhar (`izhharfarhan`) | Next.js 16, Tailwind 4 |
 
@@ -133,6 +133,7 @@ AI assistance is allowed and must be attributed: note it in the README "AI usage
 | `packages/x402/CLAUDE.md` | seller and buyer, facilitators, spend guards |
 | `packages/hedera/CLAUDE.md` | account, HCS topics, Mirror Node, rebalance |
 | `packages/ens/CLAUDE.md` | resolvers, delegated verdict writes, live reads |
+| `packages/consent-cli/CLAUDE.md` | `sinon-consent`: sign a consent with a server-held key |
 | `packages/tsconfig/CLAUDE.md` | shared TypeScript config |
 | `docs/CLAUDE.md` | planning artifacts |
 | `scripts/CLAUDE.md` | banned-name guard, contract deps |
