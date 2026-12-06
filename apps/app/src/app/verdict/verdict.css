@@ -330,11 +330,6 @@
   white-space: pre;
   color: #0a0a0b;
 }
-@keyframes caret {
-  50% {
-    opacity: 0;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .rsv__caret {
     animation: none;

@@ -84,6 +84,11 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   row. ENS descriptions and records are read live; only the internal soldiers (no ENS name) carry
   fixed roles. Kept off the verdict page so readers never mistake Sinon's agents for what they
   check.
+- `src/components/welcome.tsx`: on the first visit, whatever page it opens on, a short tour in a
+  `<dialog>` drawn as a terminal window: four steps (what Sinon is, scan your agent, check one
+  before paying, every figure read from the chain), a picture on the left and the words on the
+  right (stacked on a phone), dots, Skip/Back/Next and Get started. Esc, Close, a backdrop click or
+  finishing sets `sinon:welcomed` in `localStorage`, so it does not come back in that browser.
 - Every page uses the full width beside the sidebar, so their edges line up.
 - `src/components/sidebar.tsx`: the frame. A bar across the top with the prompt and what the
   console talks to (network, backend `/health` every 30 s, the wallet from `lib/session.ts`), and a
