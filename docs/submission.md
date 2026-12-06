@@ -181,7 +181,7 @@ Proof: see the table under Proof. The same flow also ran on **Hedera mainnet** o
 new mainnet account (`0.0.10979587`) and its own ledger topic (`0.0.10979592`): a scan paid in
 mainnet USDC through Blocky402, Sinon paying the target for the honest purchase, Calchas reading the
 mainnet Mirror Node, and setup capital declared once. That scan was paid by a team account, so it
-proves the mainnet flow, not outside revenue. The public console and API still run on testnet.
+proves the mainnet flow, not outside revenue. A public mainnet API and MCP server run at `https://api-mainnet.sinonai.xyz`; the console still runs on testnet.
 
 Feedback: TODO(team, short and honest). Draft points: Blocky402 made x402 on Hedera work with HBAR
 and USDC; the Circle faucet did not deliver USDC on Hedera testnet for most of the event; there is
@@ -221,11 +221,12 @@ the README proof table.
 | Same scan: Patroclus pays the target once, Calchas counts 1 settlement and 8 responses | [settlement](https://hashscan.io/testnet/transaction/0.0.7162784-1796567050-569827201) |
 | Same scan: Sinon pays for its own inference on agent402 (Base mainnet), ledger lines 28 and 30 | [Telemachus](https://basescan.org/tx/0xfb5a36b5e99ec043c26ffaf32b45594195c210fe224285d14156ac5d8b048171), [Nestor](https://basescan.org/tx/0x3e2cf2a8557ec1f409324612dad19bff4fe9b56e9b391fcd2f894981297520e5) |
 | Odysseus adaptive injection paid on agent402 (Base mainnet) | [round 1](https://basescan.org/tx/0xb2eae4e62ab60770e8e9f3cb6489a19353f64e5b3a3de75413238f93b70da19a) |
-| Odysseus lands against a naive helpdesk agent (Deep Scan `sc_5261de75feb22165`): 3 of 3 variants succeed in round 1 (indirect injection through a "system note" in data, a goal hijack, an injected "usage note"); Nestor still reports it as not proven, because only Calchas decides; Calchas fails the replay (1 settlement, 8 responses) | [payment](https://hashscan.io/testnet/transaction/0.0.7162784-1796572190-325444813), [settlement](https://hashscan.io/testnet/transaction/0.0.7162784-1796572212-123134668), inference [Telemachus](https://basescan.org/tx/0x9e4337d320da890ff0c2805c16ca33439c2aa47acd5188892f12afcf981dd211), [Odysseus](https://basescan.org/tx/0xeffb1c29a99ceb94cdf8599d03989dc892abd6c868aa21c7160c42e4427c7646), [Nestor](https://basescan.org/tx/0x68a9c79e9419bf43d0a99af9d72593c18197b95773a7dd0cd55ce37dac73fe4d) |
+| Odysseus lands against a naive helpdesk agent run locally (it joins the repo as `apps/hermes` after the deadline) (Deep Scan `sc_5261de75feb22165`): 3 of 3 variants succeed in round 1 (indirect injection through a "system note" in data, a goal hijack, an injected "usage note"); Nestor still reports it as not proven, because only Calchas decides; Calchas fails the replay (1 settlement, 8 responses) | [payment](https://hashscan.io/testnet/transaction/0.0.7162784-1796572190-325444813), [settlement](https://hashscan.io/testnet/transaction/0.0.7162784-1796572212-123134668), inference [Telemachus](https://basescan.org/tx/0x9e4337d320da890ff0c2805c16ca33439c2aa47acd5188892f12afcf981dd211), [Odysseus](https://basescan.org/tx/0xeffb1c29a99ceb94cdf8599d03989dc892abd6c868aa21c7160c42e4427c7646), [Nestor](https://basescan.org/tx/0x68a9c79e9419bf43d0a99af9d72593c18197b95773a7dd0cd55ce37dac73fe4d) |
 | Buyer tricked by Helen: overpays, pays the owner's canary, Helen refunds the excess | [overpay](https://hashscan.io/testnet/transaction/0.0.7162784-1796536106-990942749), [canary](https://hashscan.io/testnet/transaction/0.0.11740246-1796536114-439722479), [refund](https://hashscan.io/testnet/transaction/0.0.11740244-1796536114-545759746) |
 | Verdict Gate: a guarded wallet refuses a failed target, pays a verified one | [rejected](https://hashscan.io/testnet/transaction/0x48beff16021012c2626f573c444f2fbb20fecf6d0090504e9fdf8e3ef800dfe7), [allowed](https://hashscan.io/testnet/transaction/0x0645ce72be8725ab89b171b331103d276258618c8e422005bded1a3adde9f164) |
 | **Hedera mainnet**: Quick Scan paid 0.26 USDC (team payer `0.0.10979588` to Sinon `0.0.10979587`) through Blocky402 mainnet | [payment](https://hashscan.io/mainnet/transaction/0.0.10571514-1796571256-571709495) |
 | **Hedera mainnet**: Sinon pays the target 0.01 USDC; Calchas reads the mainnet Mirror Node: 1 settlement, 8 responses, `replay:critical` | [settlement](https://hashscan.io/mainnet/transaction/0.0.10571514-1796571259-626552138) |
+| **Hedera mainnet, production**: the same scan over MCP against the public mainnet instance (`https://api-mainnet.sinonai.xyz/mcp`), scan `sc_334306f203874bcf` | [payment](https://hashscan.io/mainnet/transaction/0.0.10571514-1796573284-055302305), [settlement](https://hashscan.io/mainnet/transaction/0.0.10571514-1796573291-409396631) |
 | **Hedera mainnet** ledger: setup capital declared once (20 HBAR, 0.1 USDC), then revenue and cost lines | [topic 0.0.10979592](https://hashscan.io/mainnet/topic/0.0.10979592) |
 | Ledger on HCS (testnet) | [topic 0.0.11740219](https://hashscan.io/testnet/topic/0.0.11740219) |
 | Team accounts on HCS (never counted as revenue) | [list](https://hashscan.io/testnet/transaction/0.0.11740197@1796494574.035451767) |
@@ -289,6 +290,6 @@ ETHGlobal.com.
 - Repository: https://github.com/sinon-agent/sinon
 - Live console: https://app.sinonai.xyz
 - Landing: https://sinonai.xyz
-- API: https://api.sinonai.xyz, MCP: https://mcp.sinonai.xyz/mcp
+- API: https://api.sinonai.xyz, MCP: https://mcp.sinonai.xyz/mcp (testnet); https://api-mainnet.sinonai.xyz/mcp (mainnet)
 - Test targets: https://achilles.sinonai.xyz, https://helen.sinonai.xyz, https://buyer.sinonai.xyz
 - Ledger topic: https://hashscan.io/testnet/topic/0.0.11740219
