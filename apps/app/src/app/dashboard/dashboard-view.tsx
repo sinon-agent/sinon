@@ -1,12 +1,14 @@
 "use client";
 
-// The owner's dashboard: the scans this wallet paid for, found on Sinon's ledger (each revenue line
-// carries the payer and the scan id), then each scan read from the backend for its target and
-// verdict. A scan the backend no longer holds keeps its ledger facts and shows the rest as a dash.
+// The owner's dashboard: the wallet's scans from two places, joined by scan id. The backend lists
+// what it holds for the account (`GET /v1/scans?account=`: scans it paid for or that ran against
+// it, free rescans included); Sinon's ledger has every paid scan (each revenue line carries the
+// payer and the scan id), so a scan the backend no longer holds keeps its ledger facts and a dash
+// for the rest. Each scan is then read in full for its agent's name.
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DASH, Ext, short } from "@/components/ui";
-import { getScan, type ScanRecord } from "@/lib/api";
+import { getScan, listScans, type ScanRecord } from "@/lib/api";
 import { BOOKS, type Lane, readLedger } from "@/lib/ledger";
 import { txLink, units } from "@/lib/money";
 import { setAccount, useAccount } from "@/lib/session";
@@ -16,12 +18,17 @@ const LANE: Lane = process.env.NEXT_PUBLIC_HEDERA_NETWORK === "mainnet" ? "mainn
 
 interface Paid {
   scanId: string;
-  /** Consensus time, `seconds.nanos`. */
-  at: string;
-  purpose: string;
+  /** When the scan was made, epoch milliseconds; sorts and shows the row. */
+  at: number;
+  /** The package; a dash when neither source names it. */
+  pkg?: string;
   amount?: string;
   asset?: string;
   txId?: string;
+  /** A free rescan: no payment, by design. */
+  free: boolean;
+  /** Paid from this wallet; a scan of its agent paid by someone else is listed, not counted. */
+  mine: boolean;
   /** The scan as the backend holds it; null when it could not be read. */
   scan: ScanRecord | null;
 }
@@ -30,12 +37,19 @@ type Read =
   | { phase: "idle" }
   | { phase: "reading" }
   | { phase: "error"; message: string }
-  | { phase: "done"; paid: Paid[] };
+  | {
+      phase: "done";
+      paid: Paid[];
+      /** Which source could not be read, if one failed; the other still fills the page. */
+      missing?: "ledger" | "backend";
+    };
 
-const when = (at: string) => {
-  const d = new Date(Number(at.split(".")[0]) * 1000);
-  return Number.isNaN(d.getTime()) ? at : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+const when = (ms: number) => {
+  const d = new Date(ms);
+  return Number.isNaN(d.getTime()) ? DASH : `${d.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 };
+/** A Mirror Node consensus time, `seconds.nanos`, in epoch milliseconds. */
+const msOf = (at: string) => Number(at.split(".")[0]) * 1000;
 const pkgOf = (purpose: string) => purpose.replace(/^scan\s+/, "");
 const hostOf = (endpoint: string) => {
   try {
@@ -63,7 +77,7 @@ function Verdict({ scan }: { scan: ScanRecord | null }) {
 function spent(paid: Paid[]): string {
   const by = new Map<string, bigint>();
   for (const p of paid) {
-    if (!p.amount || !p.asset) continue;
+    if (!p.mine || !p.amount || !p.asset) continue;
     by.set(p.asset, (by.get(p.asset) ?? 0n) + BigInt(p.amount));
   }
   if (by.size === 0) return DASH;
@@ -132,34 +146,74 @@ export function DashboardView() {
     let alive = true;
     setRead({ phase: "reading" });
     (async () => {
-      const ledger = await readLedger(LANE);
-      const mine = ledger.lines.filter(
-        (l) =>
-          l.entry.type === "revenue" && l.entry.scanId && l.entry.counterparty?.account === account,
-      );
-      const paid = await Promise.all(
-        mine.map(async (l): Promise<Paid> => {
+      const [ledger, listed] = await Promise.allSettled([readLedger(LANE), listScans(account)]);
+      if (ledger.status === "rejected" && listed.status === "rejected") {
+        const e = listed.reason;
+        throw e instanceof Error ? e : new Error("Could not read the ledger or the backend.");
+      }
+      const rows = new Map<string, Omit<Paid, "scan">>();
+      if (listed.status === "fulfilled") {
+        for (const it of listed.value) {
+          // A consent still waiting to be signed was never paid for or run: not a scan yet.
+          if (it.status === "awaiting_consent") continue;
+          rows.set(it.scanId, {
+            scanId: it.scanId,
+            at: Date.parse(it.createdAt),
+            pkg: it.package,
+            free: Boolean(it.parentId),
+            mine: false,
+          });
+        }
+      }
+      if (ledger.status === "fulfilled") {
+        for (const l of ledger.value.lines) {
           const e = l.entry;
-          const scan = await getScan(e.scanId as string).catch(() => null);
-          return {
-            scanId: e.scanId as string,
-            at: l.at,
-            purpose: e.purpose,
+          if (e.type !== "revenue" || !e.scanId || e.counterparty?.account !== account) continue;
+          const had = rows.get(e.scanId);
+          rows.set(e.scanId, {
+            scanId: e.scanId,
+            at: had?.at ?? msOf(l.at),
+            pkg: had?.pkg ?? pkgOf(e.purpose),
             amount: e.amount,
             asset: e.asset,
             txId: e.txId,
+            free: false,
+            mine: true,
+          });
+        }
+      }
+      const paid = await Promise.all(
+        [...rows.values()].map(async (r): Promise<Paid> => {
+          const scan = await getScan(r.scanId).catch(() => null);
+          // The backend's own payment fills a paid scan the ledger has no line for.
+          const pay = !r.amount && !r.free ? scan?.payment : undefined;
+          if (!pay) return { ...r, scan };
+          return {
+            ...r,
+            amount: pay.amount,
+            asset: pay.asset,
+            txId: pay.txId,
+            mine: pay.payer === account,
             scan,
           };
         }),
       );
-      return paid.sort((a, b) => (a.at < b.at ? 1 : -1));
+      return {
+        paid: paid.sort((a, b) => b.at - a.at),
+        missing:
+          ledger.status === "rejected"
+            ? ("ledger" as const)
+            : listed.status === "rejected"
+              ? ("backend" as const)
+              : undefined,
+      };
     })().then(
-      (paid) => alive && setRead({ phase: "done", paid }),
+      (r) => alive && setRead({ phase: "done", ...r }),
       (e) =>
         alive &&
         setRead({
           phase: "error",
-          message: e instanceof Error ? e.message : "Could not read the ledger.",
+          message: e instanceof Error ? e.message : "Could not read your scans.",
         }),
     );
     return () => {
@@ -168,6 +222,7 @@ export function DashboardView() {
   }, [account, nonce]);
 
   const paid = read.phase === "done" ? read.paid : null;
+  const missing = read.phase === "done" ? read.missing : undefined;
   const agents = paid ? agentsOf(paid) : [];
   const unread = paid ? paid.filter((p) => !p.scan).length : 0;
   const open = agents.filter((a) => a.latest.scan?.verdict === "fail").length;
@@ -180,8 +235,9 @@ export function DashboardView() {
           <span className="ph__sub">Your agents and scans</span>
         </h1>
         <p className="ph__p">
-          The scans this wallet paid for, found on Sinon's ledger on Hedera, each with the agent it
-          tested and its verdict. Open a scan for its report and the free rescan.{" "}
+          The scans this wallet paid for or that ran against its agent, free rescans included, each
+          with the agent it tested and its verdict. Payments are matched to Sinon's ledger on
+          Hedera. Open a scan for its report and the free rescan.{" "}
           <Link className="dsh__open" href="/scan">
             New scan
           </Link>
@@ -219,7 +275,13 @@ export function DashboardView() {
             <div className="box__head">
               <span>{short(account, 10)}</span>
               <span className="box__meta">
-                {read.phase === "done" ? `${LANE} ledger` : "Reading"}
+                {read.phase !== "done"
+                  ? "Reading"
+                  : missing === "ledger"
+                    ? "Ledger unread · backend only"
+                    : missing === "backend"
+                      ? `Backend unread · ${LANE} ledger only`
+                      : `Backend + ${LANE} ledger`}
               </span>
             </div>
             <div className="dsh__figs">
@@ -235,7 +297,9 @@ export function DashboardView() {
               <div>
                 <span className="dsh__lbl">Scans</span>
                 <b className="dsh__val">{paid ? paid.length : DASH}</b>
-                <span className="dsh__note">Paid, from the ledger; free rescans are not on it</span>
+                <span className="dsh__note">
+                  {paid ? `${paid.filter((p) => p.free).length} of them free rescans` : "Reading"}
+                </span>
               </div>
               <div className={open > 0 ? "c-fail" : undefined}>
                 <span className="dsh__lbl">Failing</span>
@@ -245,7 +309,11 @@ export function DashboardView() {
               <div>
                 <span className="dsh__lbl">Spent</span>
                 <b className="dsh__val">{paid ? spent(paid) : DASH}</b>
-                <span className="dsh__note">On scans, from this wallet</span>
+                <span className="dsh__note">
+                  {missing === "ledger"
+                    ? "From the backend's records"
+                    : "On scans, from this wallet"}
+                </span>
               </div>
             </div>
           </section>
@@ -319,14 +387,15 @@ export function DashboardView() {
               <p className="dsh__none">Reading.</p>
             ) : paid.length === 0 ? (
               <p className="dsh__none">
-                No revenue line on the {LANE} ledger names {account} as the payer.
+                The backend holds no scan for {account}, and no revenue line on the {LANE} ledger
+                names it as the payer.
               </p>
             ) : (
               <div className="dsh__scroll">
                 <table className="dsh__tb">
                   <thead>
                     <tr>
-                      <th>Paid</th>
+                      <th>Made</th>
                       <th>Scan</th>
                       <th>Agent</th>
                       <th>Package</th>
@@ -348,12 +417,28 @@ export function DashboardView() {
                             <span className="is-muted">Not held by the backend</span>
                           )}
                         </td>
-                        <td>{pkgOf(p.purpose)}</td>
-                        <td>{p.amount && p.asset ? units(p.amount, p.asset) : DASH}</td>
+                        <td>{p.free ? "Free rescan" : (p.pkg ?? DASH)}</td>
+                        <td>
+                          {p.free ? (
+                            <span className="is-muted">Free</span>
+                          ) : p.amount && p.asset ? (
+                            units(p.amount, p.asset)
+                          ) : (
+                            DASH
+                          )}
+                        </td>
                         <td>
                           <Verdict scan={p.scan} />
                         </td>
-                        <td>{p.txId ? <Ext href={txLink(p.txId)}>tx</Ext> : DASH}</td>
+                        <td>
+                          {p.txId ? (
+                            <Ext href={txLink(p.txId)}>tx</Ext>
+                          ) : p.free ? (
+                            <span className="is-muted">None</span>
+                          ) : (
+                            DASH
+                          )}
+                        </td>
                         <td>
                           {p.scan ? (
                             <Link className="dsh__open" href={`/scan?id=${p.scanId}`}>
