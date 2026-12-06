@@ -75,7 +75,8 @@ const SHOTS = [
 ];
 const KEYS = ["d", "az", "el", "sx", "sy"];
 // Phones: the subject sits high and centred, with more room round it.
-const PHONE = { sx: 0, sy: 0.3, d: 1.8 };
+const PHONE = { sx: 0, sy: 0.3, d: 1.8, finSx: 0.45, finSy: -0.08 };
+const PHONE_LOOK = { x: -1.0, y: 0.7 }; // a little to the left and up
 
 // On wide screens the right-hand text sits further right (against the edge), so
 // the subject moves over into the room it leaves: shiftR, set from the layout.
@@ -90,9 +91,14 @@ function shot(c, phone) {
     out[k] = k === "d" ? Math.exp(lerp(Math.log(a.d), Math.log(b.d), f)) : lerp(a[k], b[k], f);
   if (out.sx < 0) out.sx += shiftR * Math.min(1, -out.sx / 0.3);
   if (phone && c > 0.5) {
-    out.sx = PHONE.sx;
-    out.sy = PHONE.sy;
-    out.d *= PHONE.d;
+    // The army's V is wider than a phone is tall: back off further and lift it, so all nine
+    // stand whole above the card (which sits low on a phone, see globals.css).
+    const army = i === 5 ? 1 - f : i === 4 ? f : 0;
+    // The finale: the bust centred over the card, where the hero has it.
+    const fin = i >= 11 ? 1 : i === 10 ? f : 0;
+    out.sx = PHONE.sx + PHONE.finSx * fin;
+    out.sy = PHONE.sy + 0.02 * army + PHONE.finSy * fin;
+    out.d *= PHONE.d * (1 + 0.15 * army);
   }
   return out;
 }
@@ -203,8 +209,10 @@ export function initMotion(cloud, scroll, { header, stage } = {}) {
     const t = scroll.at(scrollY);
     for (const k of STORY_KEYS) s[k].t = t[k];
     const live = pointer.on && mqFine.matches && !still;
-    s.fx.t = live ? pointer.x : 0;
-    s.fy.t = live ? pointer.y : 0;
+    // No pointer to follow on a phone: the bust holds a turned pose instead of looking straight on.
+    const rest = !mqFine.matches && !still ? PHONE_LOOK : { x: 0, y: 0 };
+    s.fx.t = live ? pointer.x : rest.x;
+    s.fy.t = live ? pointer.y : rest.y;
 
     if (still) for (const sp of all) sp.snap();
     else {
