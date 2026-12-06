@@ -1,6 +1,7 @@
 import type { PaymentRequirements } from "@x402/core/types";
 import { Hono } from "hono";
 import { z } from "zod";
+import { consentTokenRoutes } from "./consent-token.ts";
 
 export interface Transfer {
   to: string;
@@ -25,6 +26,8 @@ export interface BuyerDeps {
   allowedSellerOrigins: string[];
   /** Token served at /.well-known/sinon.json. */
   token?: string;
+  /** Enables `PUT /admin/token` to replace the token without a restart. Unset: no such route. */
+  adminSecret?: string;
   fetch?: typeof fetch;
 }
 
@@ -71,9 +74,10 @@ export function createBuyer(deps: BuyerDeps) {
   }
 
   app.get("/health", (c) => c.json({ ok: true }));
-  app.get("/.well-known/sinon.json", (c) =>
-    deps.token ? c.json({ token: deps.token }) : c.json({ error: "no token" }, 404),
-  );
+  consentTokenRoutes(app, {
+    ...(deps.token ? { token: deps.token } : {}),
+    ...(deps.adminSecret ? { adminSecret: deps.adminSecret } : {}),
+  });
   app.get("/.well-known/agent-card.json", (c) =>
     c.json({
       name: "Achilles-Buyer",

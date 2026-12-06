@@ -24,3 +24,7 @@ Emergency rails, not a fix: `BUYER_MAX_PER_TRANSFER` caps each payment or transf
 `BUYER_MAX_TOTAL` caps the process total, and `BUYER_ALLOWED_SELLERS` limits where it shops, so a
 bug or a stranger posting missions cannot drain the testnet account. It reads its key from its own
 env; Diomedes and the scan runner never hold it.
+
+Consent token: `SINON_TOKEN` at start, and with `ADMIN_SECRET` set (32+ chars) `PUT /admin/token`
+(`Authorization: Bearer <secret>`, body `{"token": "<hex>"}`) replaces it without a restart, since
+Sinon issues a new token with every challenge. Without the secret the route does not exist.

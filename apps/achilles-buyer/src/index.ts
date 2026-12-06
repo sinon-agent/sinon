@@ -6,6 +6,11 @@ import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
 import { ExactHederaScheme } from "@x402/hedera/exact/client";
 import { createBuyer } from "./app.ts";
 
+const adminSecret = process.env.ADMIN_SECRET;
+if (adminSecret !== undefined && adminSecret !== "" && adminSecret.length < 32) {
+  throw new Error("ADMIN_SECRET must be at least 32 characters, or unset");
+}
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`missing env ${name}, see apps/achilles-buyer/.env.example`);
@@ -53,6 +58,7 @@ const app = createBuyer({
   maxTotal,
   allowedSellerOrigins,
   token: process.env.SINON_TOKEN,
+  ...(adminSecret ? { adminSecret } : {}),
 });
 
 const port = Number(process.env.PORT ?? 8792);
