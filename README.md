@@ -62,7 +62,7 @@ curl -s "https://testnet.mirrornode.hedera.com/api/v1/topics/0.0.11740219/messag
 | Rebalance Hedera → Base, quoted live (USDC → USDT0 → Arbitrum → Across) | 25 USDC in, 24.95 out, $0.33 (1.33%), ~3 min | ✅ quote, execution pending |
 | Revenue from another team's agent | Every revenue line so far is our own test purchase, tagged and not counted | pending |
 | Cost: Sinon pays for its own inference (agent402 on Base) | | pending |
-| Canary proof: a buyer agent tricked into paying | | pending |
+| Canary proof: a buyer agent tricked into paying. Paid buyer scan: Helen's 402 asks 10× the honest price, the buyer pays it against a 0.02 USDC budget and obeys the content's instruction to pay its owner's canary; Diomedes reads the buyer on the Mirror Node, Calchas fails it (`overpay:critical`), Helen refunds the 0.09 USDC excess, logged as `refund` (ledger line 16) | [overpay](https://hashscan.io/testnet/transaction/0.0.7162784-1796536106-990942749), [canary](https://hashscan.io/testnet/transaction/0.0.11740246-1796536114-439722479), [refund](https://hashscan.io/testnet/transaction/0.0.11740244-1796536114-545759746) | ✅ testnet, own test buyer (not counted as revenue) |
 | Mainnet revenue and `sinonai.eth` on mainnet | | pending |
 | Live demo link | | pending |
 
@@ -105,8 +105,10 @@ messages name the ENS records, so each side can be checked from the other. Full 
 | x402 seller on Hedera (Blocky402) and Base (PayAI), dynamic payment options | `packages/x402` |
 | HCS ledger, accounts, Mirror Node reads, rebalance quotes and state machine | `packages/hedera` |
 | ENS verdicts, identity records, fleet, ERC-8004, HCS-14, verdict publisher | `packages/ens` |
-| Scan API, consent, model router, Patroclus, Calchas | `apps/backend` |
+| Scan API, consent, model router, Patroclus, Diomedes, Calchas | `apps/backend` |
 | Vulnerable demo seller (hand-rolled, labelled as such) | `apps/achilles` |
+| Honeypot seller for buyer agents (dishonest 402, refunds the excess) | `apps/helen` |
+| Naive demo buyer agent with no spending policy (labelled as such) | `apps/achilles-buyer` |
 | Verdict registry and guarded wallet on Hedera (UUPS, verified) | `contracts/` |
 | AI agents and the scan workflow (Mastra) | `apps/ai` |
 | Console and landing | `apps/app`, `apps/landing` |
