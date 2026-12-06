@@ -248,19 +248,19 @@ export function ScanView({ viewing = "", live }: { viewing?: string; live: React
   return (
     <StepCtx.Provider value={shown}>
       <div className="pane">
-        <ol className="stp" aria-label="Steps">
+        <ol className="sst" aria-label="Steps">
           {states.map((st, i) => (
             <li key={SHORT[i]}>
               <button
                 type="button"
-                className={`stp__i stp--${st}`}
+                className={`sst__i sst--${st}`}
                 aria-current={shown === i + 1 ? "step" : undefined}
                 disabled={st === "locked"}
                 onClick={() => setPicked(i + 1)}
               >
-                <span className="stp__n">{String(i + 1).padStart(2, "0")}</span>
-                <span className="stp__t">{SHORT[i]}</span>
-                <span className="stp__s">{say(st, i)}</span>
+                <span className="sst__n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="sst__t">{SHORT[i]}</span>
+                <span className="sst__s">{say(st, i)}</span>
               </button>
             </li>
           ))}
