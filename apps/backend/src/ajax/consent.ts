@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { PublicKey } from "@hiero-ledger/sdk";
-import { type HederaNetwork, mirrorNodeUrl } from "@sinon/hedera";
+import { type HederaNetwork, mirrorFetch, mirrorNodeUrl } from "@sinon/hedera";
 import { Consent } from "@sinon/shared";
 import { type DnsResolver, resolvesPublic } from "../scans/recon.ts";
 
@@ -160,7 +160,7 @@ export function endpointAllowed(consent: Consent, url: string): boolean {
 }
 
 /** Reads the account's public key from the Mirror Node. */
-export function mirrorAccountKey(network: HederaNetwork, doFetch: typeof fetch = fetch) {
+export function mirrorAccountKey(network: HederaNetwork, doFetch: typeof fetch = mirrorFetch()) {
   return async (account: string): Promise<AccountKey | null> => {
     const res = await doFetch(`${mirrorNodeUrl(network)}/api/v1/accounts/${account}`);
     if (!res.ok) return null;

@@ -1,4 +1,4 @@
-import { type HederaNetwork, hashscanTx, mirrorNodeUrl } from "@sinon/hedera";
+import { type HederaNetwork, hashscanTx, mirrorFetch, mirrorNodeUrl } from "@sinon/hedera";
 import { type BuyerActivity, type Movement, sumOf } from "./diomedes.ts";
 import type { PaidRequirement, PatroclusResult } from "./patroclus.ts";
 
@@ -62,7 +62,7 @@ interface MirrorTransaction {
  * any transport or non-2xx answer is reported as inconclusive (null) rather than zero, so a
  * Mirror Node hiccup never reads as a clean seller.
  */
-export function mirrorSettlementReader(doFetch: typeof fetch = fetch): SettlementReader {
+export function mirrorSettlementReader(doFetch: typeof fetch = mirrorFetch()): SettlementReader {
   return async ({ network, payTo, asset, since }) => {
     const base = mirrorNodeUrl(network);
     const seconds = Math.max(0, Math.floor(Date.parse(since) / 1000) - 2);
