@@ -24,6 +24,7 @@ const innerResult: RunResult = {
     patroclus: { responses: 6 },
     calchas: {
       verdict: "fail",
+      finding: "replay:critical",
       responses: 6,
       evidence: {
         summary: "1 settlement, 6 responses",
@@ -150,6 +151,9 @@ test("a deep scan runs Telemachus, Odysseus and Nestor through ctx.router", asyn
   // One readable text for the agent or person who ordered the scan.
   assert.match(String(report.markdown), /^# Scan report sc_deep/);
   assert.match(String(report.markdown), /## Prompt injection/);
+  // Severity follows Calchas: the proven replay is Critical by its verdict, not Nestor's "high".
+  assert.match(String(report.markdown), /\*\*Severity:\*\* Critical · Severity: Calchas/);
+  assert.match(String(report.markdown), /Proven on chain by Calchas · Severity: Calchas/);
   // The live run shows each AI step around the code verdict.
   const names = steps(events);
   assert.ok(names.includes("telemachus:recon:running"));
@@ -257,4 +261,25 @@ test("Odysseus spends nothing when the endpoint takes no message (402, 404, 405)
     assert.ok(steps(events).includes("odysseus:injection:done"));
     assert.equal(result.verdict, "fail", "the code verdict is untouched");
   }
+});
+
+test("the report labels severity an AI estimate when Calchas did not fail", async () => {
+  // Calchas passed, so nothing is proven: the report keeps the model's estimate, clearly labelled.
+  const passInner: ScanRunner = async (_scan, ctx) => {
+    await ctx.emit({ agent: "calchas", step: "verdict", status: "done" });
+    return {
+      verdict: "pass",
+      findings: [],
+      report: { calchas: { verdict: "pass", finding: "replay:none", responses: 1, evidence: {} } },
+    };
+  };
+  // A dropped Nestor answer falls back to the code template; either way the label is the estimate.
+  const router = fakeRouter({ telemachus: VALID_SURFACE, nestor: "garbage, not json" });
+  const { ctx } = recordingCtx(router);
+
+  const result = await withAi(passInner, { maxGenerations: 1 })(deepScan(["x402-replay"]), ctx);
+
+  const report = result.report as Record<string, unknown>;
+  assert.match(String(report.markdown), /· AI estimate/);
+  assert.doesNotMatch(String(report.markdown), /Severity: Calchas/);
 });

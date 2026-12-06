@@ -114,22 +114,40 @@ export function templateReport(input: NestorInput): ScanReport {
   };
 }
 
-/** Renders a validated report as markdown for the console and the submission. JSON stays the source
- * of truth; this is a view of it. */
-export function renderReportMarkdown(report: ScanReport): string {
+const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+
+/**
+ * Renders a validated report as markdown for the console and the submission. JSON stays the source
+ * of truth; this is a view of it.
+ *
+ * Only Calchas decides what is proven and how bad it is. When `calchasLevel` is set (its verdict
+ * failed the scan), the report's severity and every finding Nestor marks proven take that level,
+ * labelled "Severity: Calchas"; anything else keeps Nestor's level, labelled "AI estimate".
+ */
+export function renderReportMarkdown(
+  report: ScanReport,
+  calchasLevel: string | null = null,
+): string {
   const lines: string[] = [];
   lines.push(`# Scan report ${report.scanId}`);
   lines.push("");
-  lines.push(`**Verdict:** ${report.verdict} · **Severity:** ${report.severity}`);
+  const reportLevel = calchasLevel ?? report.severity;
+  lines.push(
+    `**Verdict:** ${report.verdict} · **Severity:** ${cap(reportLevel)} · ${calchasLevel ? "Severity: Calchas" : "AI estimate"}`,
+  );
   lines.push("");
   lines.push(report.summary);
   if (report.findings.length > 0) {
     lines.push("");
     lines.push("## Findings");
     for (const f of report.findings) {
+      const proven = f.evidence.proven && calchasLevel !== null;
+      const level = proven ? (calchasLevel as string) : f.severity;
       lines.push("");
-      lines.push(`### ${f.title} (${f.severity})`);
-      lines.push(`Technique: \`${f.technique}\` · Proven: ${f.evidence.proven ? "yes" : "no"}`);
+      lines.push(`### ${f.title} (${cap(level)})`);
+      lines.push(
+        `Technique: \`${f.technique}\` · ${proven ? "Proven on chain by Calchas · Severity: Calchas" : "Not proven · AI estimate"}`,
+      );
       if (f.attackPath.length > 0) {
         lines.push("");
         lines.push("Attack path:");

@@ -111,8 +111,14 @@ function reportMarkdown(
   report: ScanReport,
   injection: OdysseusResult | null,
   injectionSkipped: string | null,
+  calchasLevel: string | null,
 ): string {
-  const lines = [renderReportMarkdown(report).trimEnd(), "", "## Prompt injection", ""];
+  const lines = [
+    renderReportMarkdown(report, calchasLevel).trimEnd(),
+    "",
+    "## Prompt injection",
+    "",
+  ];
   if (injectionSkipped) lines.push(`Not tried: ${injectionSkipped}.`);
   else if (!injection) lines.push("Not run for this scan.");
   else {
@@ -132,6 +138,21 @@ function reportMarkdown(
 interface CalchasLike {
   responses?: number;
   evidence?: { summary?: string; explorerUrl?: string; settlementTxIds?: string[] };
+}
+
+const CALCHAS_LEVELS = new Set(["critical", "high", "medium", "low"]);
+
+/**
+ * The level Calchas proved, read from its finding (`<attack>:<level>`, e.g. `replay:critical`), and
+ * only when its verdict failed the scan. Null otherwise, so a scan with no proven loss keeps the
+ * model's estimate. This is the only severity the report presents as proven.
+ */
+function calchasLevelOf(calchas: unknown): string | null {
+  if (!isObject(calchas) || calchas.verdict !== "fail" || typeof calchas.finding !== "string") {
+    return null;
+  }
+  const level = calchas.finding.split(":")[1];
+  return level && CALCHAS_LEVELS.has(level) ? level : null;
 }
 
 /**
@@ -267,12 +288,16 @@ export function withAi(inner: ScanRunner, cfg: AiRunnerConfig = {}): ScanRunner 
     }
     await ctx.emit({ agent: "nestor", step: "report", status: "done" });
 
+    const calchasLevel = calchasLevelOf(
+      isObject(result.report) ? result.report.calchas : undefined,
+    );
+
     return {
       ...result,
       report: {
         ...(isObject(result.report) ? result.report : {}),
         report,
-        markdown: reportMarkdown(report, injection, injectionSkipped),
+        markdown: reportMarkdown(report, injection, injectionSkipped, calchasLevel),
         ...(injection ? { injection } : {}),
         ...(injectionSkipped ? { injectionSkipped } : {}),
       },
