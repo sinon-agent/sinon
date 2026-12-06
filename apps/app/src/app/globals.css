@@ -821,10 +821,20 @@ body {
 .ctx {
   box-shadow: inset 0 1px 0 var(--line);
 }
+/* A fold reads as something to open: red, white on hover and while open. */
 .ctx summary {
   padding: 10px 16px;
-  color: var(--ink-3);
+  color: var(--acc);
   cursor: pointer;
+  transition: color 160ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ctx summary:hover {
+    color: var(--ink-1);
+  }
+}
+.ctx[open] summary {
+  color: var(--ink-1);
 }
 .ctx summary:focus-visible {
   outline: 1px solid var(--acc);
@@ -845,6 +855,9 @@ body {
   .st,
   .st--reading .st__word {
     animation: none;
+  }
+  .ctx summary {
+    transition: none;
   }
 }
 
