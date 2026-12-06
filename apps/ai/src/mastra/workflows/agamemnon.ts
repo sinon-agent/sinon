@@ -83,3 +83,6 @@ export async function scanReport(
   const report = await runNestor(input, routerCaller(router, input.scanId, "nestor"));
   return report ?? templateReport(input);
 }
+
+export type { ChatMessage, ModelRouterLike } from "../agents/model-caller.ts";
+export type { InjectionExecutor, ProbeObservation } from "../agents/odysseus.ts";

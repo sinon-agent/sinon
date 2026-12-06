@@ -13,6 +13,7 @@
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
     "@hono/node-server": "^1.19.0",
+    "@sinon/ai": "workspace:*",
     "@sinon/ens": "workspace:*",
     "@sinon/hedera": "workspace:*",
     "@sinon/shared": "workspace:*",
