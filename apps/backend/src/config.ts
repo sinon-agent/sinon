@@ -30,7 +30,10 @@ export const config = {
   mcpEnabled: process.env.MCP_ENABLED !== "false",
   rateLimitPerHour: Number(process.env.RATE_LIMIT_PER_TARGET_HOUR ?? 30),
   helenUrl: process.env.HELEN_URL,
-  missionBudget: process.env.MISSION_BUDGET ?? "100000",
+  /** Mission budget for buyer scans, atomic units of PRICE_ASSET. Keep it below Helen's 402 price. */
+  missionBudget: process.env.MISSION_BUDGET ?? "20000",
+  /** Helen's Hedera account: Diomedes reads payments to it and its refunds. Buyer scans refuse without it. */
+  helenAccountId: process.env.HELEN_ACCOUNT_ID,
   allowPrivateTargets: process.env.ALLOW_PRIVATE_TARGETS === "true",
   /** Hedera test buyer that funds the one legitimate purchase Patroclus then replays. */
   patroclus: {

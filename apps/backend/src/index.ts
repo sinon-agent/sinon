@@ -93,6 +93,10 @@ const runner = createRunner(
     maxPerPayment: config.patroclus.maxPerPayment,
     replays: config.patroclus.replays,
     ...(ledger ? { ledger } : {}),
+    buyer: {
+      ...(config.helenAccountId ? { sellerAccount: config.helenAccountId } : {}),
+      allowPrivateTargets: config.allowPrivateTargets,
+    },
   },
   publish,
 );
