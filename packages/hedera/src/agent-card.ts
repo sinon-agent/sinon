@@ -1,7 +1,7 @@
 import type { Client } from "@hiero-ledger/sdk";
 import { z } from "zod";
 import { submitJson, type WrittenEntry } from "./ledger.ts";
-import { type HederaNetwork, mirrorNodeUrl } from "./networks.ts";
+import { type HederaNetwork, mirrorFetch, mirrorNodeUrl } from "./networks.ts";
 
 /**
  * Sinon's agent card, published on a public HCS topic so other agents can discover it from Hedera
@@ -41,7 +41,7 @@ export async function publishAgentCard(
 export async function readAgentCard(
   network: HederaNetwork,
   topicId: string,
-  doFetch: typeof fetch = fetch,
+  doFetch: typeof fetch = mirrorFetch(),
 ): Promise<{ card: AgentCard; sequenceNumber: number } | null> {
   const res = await doFetch(
     `${mirrorNodeUrl(network)}/api/v1/topics/${topicId}/messages?order=desc&limit=25`,
