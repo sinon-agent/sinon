@@ -182,6 +182,39 @@ export async function getScan(id: string): Promise<ScanRecord> {
   return data as unknown as ScanRecord;
 }
 
+/** One row of `GET /v1/scans?account=`. */
+export interface ScanListItem {
+  scanId: string;
+  package?: string;
+  status: ScanStatus;
+  verdict?: "pass" | "fail" | "not-proven";
+  findings: string[];
+  target: { endpoint: string; hederaAccount: string };
+  parentId?: string;
+  createdAt: string;
+}
+
+/**
+ * `GET /v1/scans?account=`: the scans a Hedera account paid for or that ran against it, newest
+ * first, free rescans included.
+ */
+export async function listScans(account: string): Promise<ScanListItem[]> {
+  if (!apiConfigured) throw new ApiError("The backend URL is not set (NEXT_PUBLIC_API_URL).", 0);
+  let res: Response;
+  try {
+    res = await fetch(`${API}/v1/scans?account=${encodeURIComponent(account)}`, {
+      cache: "no-store",
+    });
+  } catch {
+    throw new ApiError("Could not reach the Sinon backend.", 0);
+  }
+  const data = (await res.json().catch(() => null)) as { scans?: unknown } | null;
+  if (!res.ok || !data || !Array.isArray(data.scans)) {
+    throw new ApiError(errorOf(res, data as Record<string, unknown> | null), res.status);
+  }
+  return data.scans as ScanListItem[];
+}
+
 /**
  * Streams a scan's events (SSE). The backend replays the events so far, then sends each new one,
  * and ends the stream when the scan finishes. `onEnd` fires once, when the stream ends or breaks;

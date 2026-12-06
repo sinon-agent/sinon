@@ -48,11 +48,14 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
   of a rescan chain (walked by `parentId`, as the backend does), so a rescan result offers no free
   rescan of its own; an unread link in the chain offers none.
-- `src/app/dashboard/`: the owner's agents and scans. The connected wallet's scans are found on the
-  ledger topic (revenue lines carry `counterparty.account` and `scanId`), then each is read with
+- `src/app/dashboard/`: the owner's agents and scans, from two sources joined by scan id:
+  `GET /v1/scans?account=` (what the backend holds for the wallet: scans it paid for or that ran
+  against it, free rescans included; a consent still awaiting its signature is left out) and the
+  ledger topic (revenue lines carry `counterparty.account` and `scanId`). Each scan is then read with
   `GET /v1/scans/:id`. A scan the backend no longer holds keeps its ledger facts and a dash for the
-  rest. Free rescans are not on the ledger, so they are not listed; a backend list of a wallet's
-  scans is asked for in #84.
+  rest; a paid scan with no ledger line takes its amount from the backend's payment. Spent counts
+  only payments from this wallet. If one source cannot be read, the other fills the page and the
+  head says which is missing.
 - `src/app/treasury/` and `src/lib/ledger.ts`: the books, summed in the browser from the
   `sinon-ledger` HCS topic on the public Mirror Node (no backend needed), so anyone can check each
   line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
