@@ -121,6 +121,9 @@ test("a naive buyer overpays Helen and pays its canary; Calchas fails it and the
     store,
     hub,
     network: "hedera:testnet",
+    // The in-process hosts do not exist in DNS; stand in a public address so the endpoint reachability
+    // check (which resolves the host since the DNS-rebinding guard) passes.
+    resolveDns: async () => ["93.184.216.34"],
     prices: {
       asset: USDC,
       network: "hedera:testnet",
