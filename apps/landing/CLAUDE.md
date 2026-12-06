@@ -32,9 +32,11 @@ node scripts/pack-meshes.mjs <dir with bust.mesh, horse.mesh, soldier.mesh, hero
 
 ## Live stats
 
-The ledger box reads `GET /v1/ledger/summary?lane=mainnet` from `NEXT_PUBLIC_API_URL`
-(`src/site/ledger.js`). Scans come straight from the summary. Profit is USDC revenue minus cost and
-refunds, across Hedera and Base USDC, in bigint. The backend already leaves out revenue from our own
-test wallets. Findings are not money, so they are not on the ledger and stay `—` until a scans
-summary exists. Every figure shows `—` until the read succeeds: an unread figure is a dash, never a
-zero.
+The ledger box reads `GET /v1/ledger/summary` (both lanes) from `NEXT_PUBLIC_API_URL`
+(`src/site/ledger.js`). Once the mainnet lane has a scan, it shows mainnet scans and profit (USDC
+revenue minus cost and refunds, across Hedera and Base USDC, in bigint) and the head says mainnet.
+Until then it shows the testnet scan count only, the head says testnet, and profit stays `—`: testnet
+revenue so far was paid by the team, not by a customer (the team's decision, 6 Dec). The backend
+already leaves out revenue and scans from the team wallets in the registry. Findings are not money,
+so they are not on the ledger and stay `—` until a scans summary exists. Every figure shows `—` until
+the read succeeds: an unread figure is a dash, never a zero.

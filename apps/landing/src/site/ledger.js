@@ -1,7 +1,9 @@
-// The ledger box: scans and profit, read live from the backend's summary of the HCS ledger
-// (mainnet lane; revenue from our own test wallets is already left out there). Until it answers,
-// every figure stays a dash: an unread figure is never a zero. Findings are not money, so they are
-// not on the ledger; they stay a dash until the scans summary exists.
+// The ledger box, read live from the backend's summary of the HCS ledger (revenue from our own
+// team wallets is already left out there). Mainnet is the real money: once its lane has a scan, the
+// box shows its scans and profit. Until then it shows the testnet scans only, labelled as such, and
+// profit stays a dash: testnet revenue so far was paid by the team, not by a customer. Every figure
+// stays a dash until the summary answers: an unread figure is never a zero. Findings are not money,
+// so they are not on the ledger; they stay a dash until a scans summary exists.
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
@@ -25,23 +27,32 @@ function units(atomic, decimals) {
 export async function initLedger() {
   const scans = document.querySelector('[data-stat="scans"]');
   const profit = document.querySelector('[data-stat="profit"]');
+  const laneEl = document.querySelector('[data-stat="lane"]');
+  const say = document.querySelector('[data-stat="say"]');
   if (!API || !scans || !profit) return;
   try {
-    const r = await fetch(`${API.replace(/\/$/, "")}/v1/ledger/summary?lane=mainnet`, {
+    const r = await fetch(`${API.replace(/\/$/, "")}/v1/ledger/summary`, {
       signal: AbortSignal.timeout(10000),
     });
     if (!r.ok) return;
     const { lanes } = await r.json();
     if (!Array.isArray(lanes)) return;
-    const lane = lanes.find((l) => l.lane === "mainnet");
-    // A lane with no lines yet is a real zero: the ledger was read and holds nothing.
-    let net = 0n;
-    for (const a of lane?.byAsset ?? []) {
-      if (!USDC.has(String(a.asset).toLowerCase()) || a.decimals !== 6) continue;
-      net += BigInt(a.revenue) - BigInt(a.cost) - BigInt(a.refund);
+    const main = lanes.find((l) => l.lane === "mainnet");
+    if (main && main.scans > 0) {
+      let net = 0n;
+      for (const a of main.byAsset ?? []) {
+        if (!USDC.has(String(a.asset).toLowerCase()) || a.decimals !== 6) continue;
+        net += BigInt(a.revenue) - BigInt(a.cost) - BigInt(a.refund);
+      }
+      scans.textContent = main.scans.toLocaleString("en-US");
+      profit.textContent = units(net, 6);
+      if (laneEl) laneEl.textContent = "mainnet";
+      say?.setAttribute("hidden", "");
+      return;
     }
-    scans.textContent = (lane?.scans ?? 0).toLocaleString("en-US");
-    profit.textContent = units(net, 6);
+    // A testnet lane with no lines yet is a real zero: the ledger was read and holds nothing.
+    const test = lanes.find((l) => l.lane === "testnet");
+    scans.textContent = (test?.scans ?? 0).toLocaleString("en-US");
   } catch {
     // Unreachable or malformed: the dashes stay.
   }
