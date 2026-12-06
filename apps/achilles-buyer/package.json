@@ -1,0 +1,26 @@
+{
+  "name": "@sinon/achilles-buyer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Achilles-Buyer: a deliberately naive x402 buyer agent with no spending policy, used as a test target. Never run it with real funds.",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "@sinon/hedera": "workspace:*",
+    "@x402/core": "~2.33.0",
+    "@x402/hedera": "~2.33.0",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}
