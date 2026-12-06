@@ -349,9 +349,17 @@ body {
     padding: 0;
     overflow-x: auto;
   }
+  .sb__nav {
+    scrollbar-width: none;
+  }
+  /* On a phone the links share the row and fit it, smallest type first. */
   .sb__nav a {
+    flex: 1 0 auto;
+    justify-content: center;
     height: 48px;
-    padding: 0 12px;
+    padding: 0 8px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
   }
   .sb__sl,
   .sb__pip {
@@ -573,11 +581,32 @@ body {
   }
 }
 @media (max-width: 600px) {
+  /* The prompt and the name across, the check button across under them. */
+  .rsv {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .rsv__ps,
+  .rsv__in,
+  .rsv__sfx {
+    height: 48px;
+  }
+  .rsv__btn {
+    flex: 1 0 100%;
+    height: 44px;
+  }
   .rsv__ps {
-    display: none;
+    padding-left: 12px;
   }
   .rsv__in {
-    padding-left: 16px;
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 8px;
+  }
+  /* The label on its own line, the names on one row under it. */
+  .rsv__try span {
+    flex-basis: 100%;
+    margin: 0 0 2px;
   }
 }
 
