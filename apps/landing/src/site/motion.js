@@ -146,7 +146,7 @@ export function initMotion(cloud, scroll, { header, stage } = {}) {
     invite: new Spring(0, { k: 14, c: 7.5 }),
     horseAway: new Spring(0, POSE),
     sinonBack: new Spring(0, POSE),
-    fin: new Spring(0, { k: 7, c: 5.3 }), // slower than the scroll, so the flow can be watched
+    fin: new Spring(0, { k: 18, c: 8.5 }), // a beat behind the scroll, so the flow can be watched; short, since the scene is held while it runs
     fx: new Spring(0, FLOAT),
     fy: new Spring(0, FLOAT),
   };
@@ -211,6 +211,9 @@ export function initMotion(cloud, scroll, { header, stage } = {}) {
       for (const sp of all) sp.step(dt);
       time += dt;
     }
+    // The flow's last few percent move no dot you can see, but while it runs the scene is a held
+    // picture that cannot follow the pointer: end it there, so Sinon looks round straight away.
+    if ((t.fin >= 1 && s.fin.x > 0.95) || (t.fin <= 0 && s.fin.x < 0.05)) s.fin.snap();
     const finP = clamp(s.fin.x, 0, 1),
       finT = t.fin; // follows the scroll
 
