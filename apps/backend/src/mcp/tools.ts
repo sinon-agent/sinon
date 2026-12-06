@@ -305,7 +305,8 @@ export const SINON_TOOLS: ToolSpec[] = [
   {
     name: "sinon_report",
     title: "Scan report",
-    description: "Free. The verdict and the JSON report of a finished scan, by scanId.",
+    description:
+      "Free. The verdict and the report of a finished scan, by scanId: `summary` and `markdown` are the readable report (Deep Scan, written by Nestor from Calchas' verdict), `report` is the full JSON.",
     input: ReportInput,
     inputSchema: {
       type: "object",
@@ -317,12 +318,16 @@ export const SINON_TOOLS: ToolSpec[] = [
       const res = await get(ctx, `/v1/scans/${encodeURIComponent(args.scanId as string)}`);
       const body = (await readJson(res)) as Record<string, unknown>;
       if (!res.ok) return text(body, true);
+      const report = (body.report ?? null) as Record<string, unknown> | null;
+      const written = report?.report as { summary?: unknown } | undefined;
       return text({
         scanId: body.id,
         status: body.status,
         verdict: body.verdict ?? null,
         findings: body.findings ?? [],
-        report: body.report ?? null,
+        ...(typeof written?.summary === "string" ? { summary: written.summary } : {}),
+        ...(typeof report?.markdown === "string" ? { markdown: report.markdown } : {}),
+        report,
       });
     },
   },
