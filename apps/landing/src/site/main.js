@@ -39,6 +39,7 @@ export function start() {
     rules: sec("rules"),
     agents: sec("agents"),
     cta: sec("cta"),
+    foot: sec("foot"),
   });
 
   // Hero exit on the first scroll, with hysteresis so it doesn't flicker.
@@ -48,6 +49,33 @@ export function start() {
     else if (s <= 0.03) root.classList.remove("is-hero-out");
   }
   addEventListener("scroll", heroOut, { passive: true });
+
+  // The footer lifts the scene with it: as it rises, the fixed stage (statue, horse and walls) and
+  // the dust over it move up by as much, as if they were part of the page.
+  const foot = document.querySelector("[data-screen='foot']");
+  const lifted = [stage, document.querySelector(".parallax")].filter(Boolean);
+  const ctaCol = document.querySelector("#cta .screen__col");
+  let liftRaf = 0;
+  const lift = () => {
+    liftRaf = 0;
+    const up = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
+    for (const el of lifted) el.style.transform = up ? `translate3d(0, ${-up}px, 0)` : "";
+    // The last chapter's words step aside as the footer comes up; the scene stays.
+    if (ctaCol) {
+      const fade = Math.min(up / (innerHeight * 0.25), 1);
+      ctaCol.style.opacity = fade ? String(1 - fade) : "";
+      ctaCol.style.visibility = fade >= 1 ? "hidden" : "";
+    }
+  };
+  addEventListener(
+    "scroll",
+    () => {
+      if (!liftRaf) liftRaf = requestAnimationFrame(lift);
+    },
+    { passive: true },
+  );
+  addEventListener("resize", lift);
+  lift();
   initSnap(scroll);
   initGlow(".panel");
   initVerdict();

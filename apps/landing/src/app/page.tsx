@@ -997,6 +997,56 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <footer className="ft" id="foot" data-screen="foot">
+          <div className="screen__col ft__in" data-reveal="">
+            <div className="ft__brand">
+              <p className="ft__name">
+                <img src="assets/sinon-mark.svg" alt="" width="56" height="56" />
+                Sinon
+              </p>
+              <p className="ft__tag">
+                AI finds the attack. <span className="ft__acc">Code proves it.</span>
+              </p>
+            </div>
+            <nav className="ft__cols" aria-label="Footer">
+              <div>
+                <p className="ft__h">Product</p>
+                <a href={APP_URL} target="_blank" rel="noopener">
+                  Open app
+                </a>
+                <a href={`${APP_URL}/scan`} target="_blank" rel="noopener">
+                  Scan an agent
+                </a>
+                <a href={`${APP_URL}/verdict`} target="_blank" rel="noopener">
+                  Verdicts
+                </a>
+                <a href={`${APP_URL}/treasury`} target="_blank" rel="noopener">
+                  Treasury
+                </a>
+                <a href={`${APP_URL}/fleet`} target="_blank" rel="noopener">
+                  About Sinon
+                </a>
+              </div>
+              <div>
+                <p className="ft__h">Project</p>
+                <a href="#run">How it works</a>
+                <a href="#economy">Pricing</a>
+                <a href="#rules">Rules</a>
+                <a href="https://github.com/sinon-agent/sinon">GitHub</a>
+                <a href="https://github.com/sinon-agent/sinon#readme">README</a>
+              </div>
+              <div>
+                <p className="ft__h">Built on</p>
+                <span className="ft__t">Hedera · HCS</span>
+                <span className="ft__t">ENS</span>
+                <span className="ft__t">x402 · Blocky402</span>
+                <span className="ft__t">Mastra</span>
+                <span className="ft__t">agent402</span>
+              </div>
+            </nav>
+            <p className="ft__copy">© 2026 Sinon · Built for ETHGlobal Agentic Markets</p>
+          </div>
+        </footer>
       </main>
 
       <div className="hbg" aria-hidden="true" data-hbg="">
