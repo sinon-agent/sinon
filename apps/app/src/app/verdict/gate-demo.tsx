@@ -39,8 +39,9 @@ export function GateDemo() {
         <span className="box__meta">Real payments</span>
       </div>
       <p className="gd__lead">
-        A buyer agent pays through a guarded wallet. The wallet checks the gate before it sends
-        anything, so the agent cannot pay a seller Sinon failed, even if it is told to.
+        Two fixed sellers, not the agent you checked. A buyer agent pays each through a guarded
+        wallet, which checks the gate before it sends anything, so it cannot pay a seller Sinon
+        failed, even if it is told to.
       </p>
       <div className="gd__cases">
         {CASES.map((c) => (

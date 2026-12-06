@@ -64,7 +64,12 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   why it is empty; only a failed read is a dash.
 - `src/lib/money.ts`: atomic amounts, units and HashScan transaction links, shared by the pages.
 - `src/app/verdict/`: the verdict page, for someone about to pay an agent. `?name=<label>` makes a
-  verdict link shareable. It shows the check and its answer only, then the on-chain gate panel.
+  verdict link shareable. The resolver's field starts empty with a terminal block cursor and is
+  emptied after each check (the name checked heads the answer). The answer is one panel: the ENS
+  verdict and the Hedera gate side by side, the three attacks (replay, overpay, injection) always
+  listed with what the findings record says for each ("Not tested" when it is not in it), then the
+  proof and every record folded. "Try the gate" sits under its own heading below: it is a separate
+  demo with two fixed sellers, never the name checked.
 - `src/lib/gate.ts`: the Verdict Gate on Hedera (`SinonVerdictRegistry`, `@sinon/ens` helpers). The
   account in `sinon:target` becomes its paying EVM address, and the registry is read live. A target
   that is not a Hedera account has no gate entry and shows a dash, never "safe".
