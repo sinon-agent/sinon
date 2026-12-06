@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { PublicKey } from "@hiero-ledger/sdk";
 import { type HederaNetwork, mirrorNodeUrl } from "@sinon/hedera";
 import { Consent } from "@sinon/shared";
@@ -19,6 +20,13 @@ export interface ChallengeInput {
 
 export interface Challenge {
   consent: Consent;
+  /**
+   * The exact JSON text served in the challenge and signed by the target key. Kept verbatim so the
+   * signature is verified against the stored bytes, never against a re-serialized object: a store
+   * that round-trips the consent through JSON (SQLite) could otherwise reorder keys and change the
+   * bytes, breaking a valid signature.
+   */
+  consentText: string;
   token: string;
 }
 
@@ -39,7 +47,11 @@ export function buildChallenge(input: ChallengeInput, now = new Date()): Challen
     notBefore: now.toISOString(),
     expiresAt: new Date(now.getTime() + CONSENT_WINDOW_MS).toISOString(),
   });
-  return { consent, token: randomBytes(32).toString("hex") };
+  return {
+    consent,
+    consentText: JSON.stringify(consent),
+    token: randomBytes(32).toString("hex"),
+  };
 }
 
 /** The exact bytes the target key signs: the consent as served in the challenge. */
@@ -88,7 +100,7 @@ function toPublicKey({ type, key }: AccountKey): PublicKey | null {
 }
 
 export async function verifyConsent(
-  { consent, token }: Challenge,
+  { consent, consentText, token }: Challenge,
   signature: string,
   deps: ConsentDeps,
 ): Promise<ConsentResult> {
@@ -100,8 +112,21 @@ export async function verifyConsent(
   const publicKey = accountKey && toPublicKey(accountKey);
   if (!publicKey) return { ok: false, reason: "no-account-key" };
 
+  // The consent object drives authorization (scope, endpoints, canary cap), so it must match the
+  // text that was signed. Key order aside (a persisted consent can reorder keys), a value changed
+  // after signing is a tamper even though the signature over the unchanged text still verifies.
+  let fromText: unknown;
+  try {
+    fromText = JSON.parse(consentText);
+  } catch {
+    return { ok: false, reason: "bad-signature" };
+  }
+  if (!isDeepStrictEqual(consent, fromText)) return { ok: false, reason: "bad-signature" };
+
   const sig = decodeSignature(signature);
-  const bytes = consentBytes(consent);
+  // Verify against the exact text served and signed, not a re-serialization of the parsed object:
+  // a persisted consent read back from JSON can reorder keys and change the bytes.
+  const bytes = new TextEncoder().encode(consentText);
   const signed = [bytes, hederaPrefixed(bytes)].some((m) => {
     try {
       return publicKey.verify(m, sig);
