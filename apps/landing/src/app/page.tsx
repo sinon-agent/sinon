@@ -778,7 +778,7 @@ export default function Home() {
                 <div className="box__head">
                   <span>Live from the ledger</span>
                   <span className="box__meta">
-                    <i></i>HCS
+                    <i></i>HCS · <span data-stat="lane">testnet</span>
                   </span>
                 </div>
                 <dl className="led">
@@ -795,6 +795,10 @@ export default function Home() {
                     <dd data-stat="findings">—</dd>
                   </div>
                 </dl>
+                <p className="box__note" data-stat="say">
+                  Testnet scans so far, run to prove the flow end to end. Revenue and profit are
+                  shown from mainnet only, once it opens.
+                </p>
                 <p className="box__note">
                   Model calls start at $0.001 on Base. Prices follow live costs; when funds run low,
                   only Quick Scan stays open. Surplus goes to a profit vault.
