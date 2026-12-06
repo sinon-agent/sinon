@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { decodePaymentSignatureHeader, encodePaymentRequiredHeader } from "@x402/core/http";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { Hono } from "hono";
@@ -9,6 +9,8 @@ export interface AchillesDeps {
   settle(payload: PaymentPayload, requirements: PaymentRequirements): Promise<unknown>;
   /** Token served at /.well-known/sinon.json so Sinon can scan this target with consent. */
   token?: string;
+  /** Enables `PUT /admin/token` to replace the token without a restart. Unset: no such route. */
+  adminSecret?: string;
   /**
    * Fixed mode. When true the seller settles before answering and refuses a proof it has already
    * served, so one settlement buys exactly one response. When false (the default) it keeps both
@@ -23,6 +25,15 @@ const DATASET = {
   rows: 3,
   sample: ["Hector", "Patroclus", "Achilles"],
 };
+
+/** The token Sinon issues with a consent challenge: 32 random bytes, hex. */
+const TOKEN = /^[0-9a-f]{64}$/;
+
+function sameSecret(given: string, expected: string): boolean {
+  const a = createHash("sha256").update(given).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
 
 /** True only when settlement is confirmed successful, so fixed mode answers after the money moves. */
 function isSettled(result: unknown): boolean {
@@ -51,10 +62,25 @@ export function createAchilles(deps: AchillesDeps) {
   const onSettleError = deps.onSettleError ?? ((err) => console.error("settle failed", err));
   const fixed = deps.fixed ?? false;
 
+  let token = deps.token;
   app.get("/health", (c) => c.json({ ok: true }));
   app.get("/.well-known/sinon.json", (c) =>
-    deps.token ? c.json({ token: deps.token }) : c.json({ error: "no token" }, 404),
+    token ? c.json({ token }) : c.json({ error: "no token" }, 404),
   );
+  if (deps.adminSecret) {
+    const adminSecret = deps.adminSecret;
+    app.put("/admin/token", async (c) => {
+      const auth = c.req.header("authorization") ?? "";
+      const given = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      if (!given || !sameSecret(given, adminSecret)) return c.json({ error: "unauthorized" }, 401);
+      const body = (await c.req.json().catch(() => null)) as { token?: unknown } | null;
+      if (typeof body?.token !== "string" || !TOKEN.test(body.token)) {
+        return c.json({ error: "token must be 64 hex characters" }, 400);
+      }
+      token = body.token;
+      return c.json({ ok: true });
+    });
+  }
   app.get("/.well-known/agent-card.json", (c) =>
     c.json({
       name: "Achilles-Seller",

@@ -17,10 +17,11 @@ interface SetupOptions {
   valid?: boolean;
   fixed?: boolean;
   settleSucceeds?: boolean;
+  adminSecret?: string;
 }
 
 function setup(options: SetupOptions = {}) {
-  const { valid = true, fixed = false, settleSucceeds = true } = options;
+  const { valid = true, fixed = false, settleSucceeds = true, adminSecret } = options;
   const calls = { verify: 0, settle: 0 };
   const order: string[] = [];
   const app = createAchilles({
@@ -36,6 +37,7 @@ function setup(options: SetupOptions = {}) {
     },
     token: "tok",
     fixed,
+    ...(adminSecret ? { adminSecret } : {}),
   });
   return { app, calls, order };
 }
@@ -129,4 +131,44 @@ test("serves the consent token and an agent card", async () => {
     name: string;
   };
   assert.equal(card.name, "Achilles-Seller");
+});
+
+test("admin token route replaces the token with Bearer auth", async () => {
+  const secret = "x".repeat(32);
+  const { app } = setup({ adminSecret: secret });
+  const newToken = "a".repeat(64);
+  const unauth = await app.request("/admin/token", {
+    method: "PUT",
+    body: JSON.stringify({ token: newToken }),
+  });
+  assert.equal(unauth.status, 401);
+  const ok = await app.request("/admin/token", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${secret}` },
+    body: JSON.stringify({ token: newToken }),
+  });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await (await app.request("/.well-known/sinon.json")).json(), {
+    token: newToken,
+  });
+});
+
+test("admin token route rejects a malformed token", async () => {
+  const secret = "x".repeat(32);
+  const { app } = setup({ adminSecret: secret });
+  const bad = await app.request("/admin/token", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${secret}` },
+    body: JSON.stringify({ token: "not-hex" }),
+  });
+  assert.equal(bad.status, 400);
+});
+
+test("admin token route is absent without a secret", async () => {
+  const { app } = setup();
+  const res = await app.request("/admin/token", {
+    method: "PUT",
+    body: JSON.stringify({ token: "a".repeat(64) }),
+  });
+  assert.equal(res.status, 404);
 });

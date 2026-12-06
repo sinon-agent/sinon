@@ -3,6 +3,11 @@ import { isHederaNetwork } from "@sinon/hedera";
 import { createSeller, hederaAccepts } from "@sinon/x402";
 import { createAchilles } from "./app.ts";
 
+const adminSecret = process.env.ADMIN_SECRET;
+if (adminSecret !== undefined && adminSecret !== "" && adminSecret.length < 32) {
+  throw new Error("ADMIN_SECRET must be at least 32 characters, or unset");
+}
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`missing env ${name}, see apps/achilles/.env.example`);
@@ -33,6 +38,7 @@ const app = createAchilles({
     return result;
   },
   token: process.env.SINON_TOKEN,
+  ...(adminSecret ? { adminSecret } : {}),
   fixed: process.env.ACHILLES_FIXED === "true",
 });
 
