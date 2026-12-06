@@ -33,6 +33,7 @@ const app = createAchilles({
     return result;
   },
   token: process.env.SINON_TOKEN,
+  fixed: process.env.ACHILLES_FIXED === "true",
 });
 
 const port = Number(process.env.PORT ?? 8790);
