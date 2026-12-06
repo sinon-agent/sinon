@@ -311,7 +311,7 @@
 
 /* The strip: five stages on one rail. Each has its own stretch of the rail: green when done,
    red under the stage on show, faint while it waits. */
-.stp {
+.sst {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
@@ -319,7 +319,7 @@
   padding: 0;
   list-style: none;
 }
-.stp__i {
+.sst__i {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -340,7 +340,7 @@
     color 160ms var(--ease-out),
     box-shadow 240ms var(--ease-out);
 }
-.stp__n {
+.sst__n {
   display: grid;
   grid-row: 1 / 3;
   place-items: center;
@@ -354,65 +354,65 @@
     background-color 160ms var(--ease-out),
     box-shadow 160ms var(--ease-out);
 }
-.stp__t {
+.sst__t {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-transform: uppercase;
 }
-.stp__s {
+.sst__s {
   font-size: 10px;
   letter-spacing: 0.04em;
   color: var(--ink-3);
 }
-.stp__i:disabled {
+.sst__i:disabled {
   color: var(--ink-3);
   cursor: default;
 }
-.stp--done {
+.sst--done {
   box-shadow: inset 0 2px 0 var(--pass);
 }
-.stp--done .stp__n {
+.sst--done .sst__n {
   color: var(--pass);
   box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.4);
 }
-.stp--done .stp__s {
+.sst--done .sst__s {
   color: var(--pass);
 }
-.stp__i[aria-current] {
+.sst__i[aria-current] {
   color: var(--ink-1);
   box-shadow: inset 0 2px 0 var(--acc);
 }
-.stp__i[aria-current] .stp__n {
+.sst__i[aria-current] .sst__n {
   color: #0a0a0b;
   background: var(--acc);
   box-shadow: none;
 }
-.stp__i:focus-visible {
+.sst__i:focus-visible {
   outline: 1px solid var(--acc);
   outline-offset: 2px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .stp__i:not(:disabled):hover {
+  .sst__i:not(:disabled):hover {
     color: var(--ink-1);
   }
-  .stp__i:not(:disabled):not([aria-current]):hover .stp__n {
+  .sst__i:not(:disabled):not([aria-current]):hover .sst__n {
     box-shadow: inset 0 0 0 1px var(--ink-2);
   }
 }
 
 @media (max-width: 600px) {
-  .stp__i {
+  .sst__i {
     grid-template-columns: minmax(0, 1fr);
     justify-items: start;
   }
-  .stp__n {
+  .sst__n {
     grid-row: auto;
   }
-  .stp__t {
+  .sst__t {
     font-size: 10px;
   }
-  .stp__s {
+  .sst__s {
     display: none;
   }
 }
