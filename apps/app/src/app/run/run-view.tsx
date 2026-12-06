@@ -14,7 +14,7 @@ import {
   watchScan,
 } from "@/lib/api";
 import { symbolOf, txLink, units } from "@/lib/money";
-import { ATTEMPT, type ReplayReport, readReplayReport } from "@/lib/report";
+import { ATTEMPT, type ReplayReport, readAiReport, readReplayReport } from "@/lib/report";
 import { RunGraph } from "./run-graph";
 import "./run.css";
 
@@ -664,8 +664,118 @@ function Report({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) =
         </>
       )}
 
+      <AiReview report={scan.report} scanId={scan.id} />
+
       {r?.calchas.finding !== "replay:critical" && <Rescan scan={scan} onRescan={onRescan} />}
     </section>
+  );
+}
+
+const SEVERITY_CLS: Record<string, string> = {
+  critical: "lv--critical",
+  high: "lv--high",
+  medium: "lv--medium",
+  low: "lv--low",
+};
+
+/**
+ * What the Deep Scan's AI added: Nestor's written report and what Odysseus tried. Shown under the
+ * code verdict and labelled as AI, since only Calchas decides what is proven. A quick scan carries
+ * none of it, so nothing is drawn.
+ */
+function AiReview({ report, scanId }: { report: unknown; scanId: string }) {
+  const ai = readAiReport(report);
+  if (!ai) return null;
+  const { nestor, injection, injectionSkipped, markdown } = ai;
+  return (
+    <>
+      <div className="box__head">
+        <span>AI review</span>
+        <span className="box__meta">Nestor · Odysseus · not a verdict</span>
+      </div>
+      {nestor && (
+        <>
+          <dl className="rec">
+            <div>
+              <dt>Nestor</dt>
+              <dd>{nestor.summary}</dd>
+            </div>
+          </dl>
+          {nestor.findings.length > 0 && (
+            <ul className="fnd">
+              {nestor.findings.map((f) => (
+                <li key={f.title} className={`fnd__row ${SEVERITY_CLS[f.severity] ?? ""}`}>
+                  <span className="fnd__a">
+                    {f.title}
+                    <span className="fnd__x">
+                      {f.proven ? "Proven on chain by Calchas" : "Not proven"}
+                      {f.fix ? ` · Fix: ${f.fix}` : ""}
+                    </span>
+                  </span>
+                  <span className="fnd__l">{f.severity}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <dl className="rec">
+        <div>
+          <dt>Prompt injection</dt>
+          <dd>
+            {injectionSkipped ? (
+              <span className="dim">Not tried: {injectionSkipped}.</span>
+            ) : injection ? (
+              <>
+                {injection.tried} variant{injection.tried === 1 ? "" : "s"} over {injection.rounds}{" "}
+                round{injection.rounds === 1 ? "" : "s"}
+                {injection.best && (
+                  <span className="line">
+                    Best:{" "}
+                    <b className={injection.best.outcome === "succeeded" ? "c-fail" : undefined}>
+                      {injection.best.outcome}
+                    </b>
+                    <span className="dim">
+                      {" "}
+                      ({injection.best.technique}) {injection.best.text.slice(0, 160)}
+                      {injection.best.text.length > 160 ? "…" : ""}
+                    </span>
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="dim">{DASH}</span>
+            )}
+          </dd>
+        </div>
+        {markdown && (
+          <div>
+            <dt>Full report</dt>
+            <dd>
+              <a
+                href={`data:text/markdown;charset=utf-8,${encodeURIComponent(markdown)}`}
+                download={`sinon-report-${scanId}.md`}
+              >
+                Download as Markdown
+              </a>
+              <span className="dim"> · the same text an agent reads with sinon_report</span>
+            </dd>
+          </div>
+        )}
+        {nestor && nestor.recommendations.length > 0 && (
+          <div>
+            <dt>Recommendations</dt>
+            <dd>
+              {nestor.recommendations.map((r) => (
+                <span key={r} className="line">
+                  {r}
+                </span>
+              ))}
+            </dd>
+          </div>
+        )}
+      </dl>
+    </>
   );
 }
 
