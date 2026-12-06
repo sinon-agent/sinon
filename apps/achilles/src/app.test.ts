@@ -172,3 +172,21 @@ test("admin token route is absent without a secret", async () => {
   });
   assert.equal(res.status, 404);
 });
+
+test("index refuses mainnet unless ACHILLES_ALLOW_MAINNET=true", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const { fileURLToPath } = await import("node:url");
+  const entry = fileURLToPath(new URL("./index.ts", import.meta.url));
+  const run = (extra: Record<string, string>) =>
+    spawnSync(process.execPath, ["--experimental-strip-types", entry], {
+      env: { PATH: process.env.PATH, HEDERA_NETWORK: "hedera:mainnet", ...extra },
+      encoding: "utf8",
+      timeout: 20_000,
+    });
+  const refused = run({});
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /testnet target only/);
+  // With the opt-in it gets past the network guard and stops at the next missing setting instead.
+  const optedIn = run({ ACHILLES_ALLOW_MAINNET: "true", BLOCKY402_URL: "http://127.0.0.1:9" });
+  assert.doesNotMatch(optedIn.stderr, /testnet target only/);
+});

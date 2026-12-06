@@ -16,7 +16,11 @@ function required(name: string): string {
 
 const network = required("HEDERA_NETWORK");
 if (!isHederaNetwork(network)) throw new Error(`unsupported HEDERA_NETWORK ${network}`);
-if (network === "hedera:mainnet") throw new Error("Achilles-Seller is a testnet target only");
+// Mainnet only on an explicit opt-in, for a demo the team runs and pays for itself: the price is
+// real money and payTo must be a team account, so its income is never counted as revenue.
+if (network === "hedera:mainnet" && process.env.ACHILLES_ALLOW_MAINNET !== "true") {
+  throw new Error("Achilles-Seller is a testnet target only (ACHILLES_ALLOW_MAINNET=true opts in)");
+}
 
 const seller = createSeller({ network, facilitatorUrl: process.env.BLOCKY402_URL });
 await seller.initialize();
