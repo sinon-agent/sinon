@@ -147,6 +147,9 @@ test("a deep scan runs Telemachus, Odysseus and Nestor through ctx.router", asyn
   assert.ok(report.calchas, "Calchas verdict is preserved for the publisher");
   assert.equal((report.report as { summary: string }).summary.length > 0, true);
   assert.ok(report.injection, "the Odysseus run is attached to the report");
+  // One readable text for the agent or person who ordered the scan.
+  assert.match(String(report.markdown), /^# Scan report sc_deep/);
+  assert.match(String(report.markdown), /## Prompt injection/);
   // The live run shows each AI step around the code verdict.
   const names = steps(events);
   assert.ok(names.includes("telemachus:recon:running"));
@@ -227,4 +230,31 @@ test("Odysseus is skipped when the consent does not cover prompt injection", asy
     [],
   );
   assert.equal(probe.calls(), 0);
+});
+
+test("Odysseus spends nothing when the endpoint takes no message (402, 404, 405)", async () => {
+  for (const status of [402, 404, 405]) {
+    innerRuns = 0;
+    const router = fakeRouter({ telemachus: VALID_SURFACE, nestor: VALID_REPORT });
+    let posts = 0;
+    const closed = (async () => {
+      posts += 1;
+      return new Response("no", { status });
+    }) as unknown as typeof fetch;
+    const { ctx, events } = recordingCtx(router);
+
+    const result = await withAi(inner, { fetch: closed, maxGenerations: 3 })(deepScan(), ctx);
+
+    assert.deepEqual(
+      router.seen.map((s) => s.agent).filter((a) => a === "odysseus"),
+      [],
+      `no Odysseus call on ${status}`,
+    );
+    assert.equal(posts, 1, "one code-only probe, then stop");
+    const report = result.report as Record<string, unknown>;
+    assert.match(String(report.injectionSkipped), new RegExp(`answered ${status}`));
+    assert.equal(report.injection, undefined);
+    assert.ok(steps(events).includes("odysseus:injection:done"));
+    assert.equal(result.verdict, "fail", "the code verdict is untouched");
+  }
 });

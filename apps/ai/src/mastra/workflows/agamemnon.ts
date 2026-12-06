@@ -6,7 +6,7 @@ import type {
   TargetSurface,
 } from "@sinon/shared";
 import { type ModelRouterLike, routerCaller } from "../agents/model-caller.ts";
-import { runNestor, templateReport } from "../agents/nestor.ts";
+import { renderReportMarkdown, runNestor, templateReport } from "../agents/nestor.ts";
 import { type InjectionExecutor, runOdysseus } from "../agents/odysseus.ts";
 import { runTelemachus } from "../agents/telemachus.ts";
 
@@ -86,3 +86,4 @@ export async function scanReport(
 
 export type { ChatMessage, ModelRouterLike } from "../agents/model-caller.ts";
 export type { InjectionExecutor, ProbeObservation } from "../agents/odysseus.ts";
+export { renderReportMarkdown };

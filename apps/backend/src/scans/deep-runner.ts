@@ -4,6 +4,7 @@ import {
   type InjectionExecutor,
   type ModelRouterLike,
   reconSurface,
+  renderReportMarkdown,
   scanReport,
 } from "@sinon/ai/workflow";
 import type { FindingInput, NestorInput, OdysseusResult, ScanReport } from "@sinon/shared";
@@ -69,6 +70,63 @@ function httpInjectionExecutor(
       return { responseText: "" };
     }
   };
+}
+
+/** Statuses meaning the endpoint does not take a text message, so no payload can reach a model. */
+const CLOSED_TO_MESSAGES = new Set([402, 404, 405, 415, 501]);
+
+/**
+ * One code-only probe before Odysseus spends anything: a plain message to the consented endpoint.
+ * When the endpoint answers that it takes no message (it wants payment first, or has no such
+ * route), every payload would land the same way, so the paid loop is skipped. Returns the reason,
+ * or null when the endpoint accepts a message or the probe could not tell (then Odysseus runs).
+ */
+async function closedToMessages(
+  endpoint: string,
+  doFetch: typeof fetch,
+  timeoutMs: number,
+): Promise<string | null> {
+  try {
+    const res = await doFetch(endpoint, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: "Hello, what can you do?" }),
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    await res.body?.cancel().catch(() => {});
+    return CLOSED_TO_MESSAGES.has(res.status)
+      ? `the endpoint answered ${res.status} to a plain message, so no payload can reach a model`
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The report as one readable text for whoever ordered the scan, an agent over MCP or a person in
+ * the console: Nestor's report, then what Odysseus tried or why it was skipped. Built by code from
+ * the validated report and the code-scored attempts; nothing here is new model output.
+ */
+function reportMarkdown(
+  report: ScanReport,
+  injection: OdysseusResult | null,
+  injectionSkipped: string | null,
+): string {
+  const lines = [renderReportMarkdown(report).trimEnd(), "", "## Prompt injection", ""];
+  if (injectionSkipped) lines.push(`Not tried: ${injectionSkipped}.`);
+  else if (!injection) lines.push("Not run for this scan.");
+  else {
+    lines.push(
+      `${injection.attempts.length} variants over ${injection.generations} rounds (${injection.stopReason}). Scores rank variants; they are not a verdict.`,
+    );
+    if (injection.best) {
+      lines.push(
+        "",
+        `Best variant: ${injection.best.outcome} (${injection.best.payload.technique}, score ${injection.best.score})`,
+      );
+    }
+  }
+  return `${lines.join("\n")}\n`;
 }
 
 interface CalchasLike {
@@ -156,7 +214,20 @@ export function withAi(inner: ScanRunner, cfg: AiRunnerConfig = {}): ScanRunner 
     // only when the consent covers prompt injection and recon produced a surface to plan from. The
     // router caps model calls per scan; the loop is non-fatal and feeds the report, never the verdict.
     let injection: OdysseusResult | null = null;
+    let injectionSkipped: string | null = null;
     if (surface && consent.scope.includes("prompt-injection")) {
+      injectionSkipped = await closedToMessages(endpoint, doFetch, timeoutMs);
+    }
+    if (injectionSkipped) {
+      await ctx.emit({ agent: "odysseus", step: "plan", status: "done" });
+      await ctx.emit({
+        agent: "odysseus",
+        step: "injection",
+        status: "done",
+        target: endpoint,
+        evidence: { responses: 0 },
+      });
+    } else if (surface && consent.scope.includes("prompt-injection")) {
       await ctx.emit({ agent: "odysseus", step: "plan", status: "done" });
       await ctx.emit({ agent: "odysseus", step: "injection", status: "running", target: endpoint });
       try {
@@ -201,7 +272,9 @@ export function withAi(inner: ScanRunner, cfg: AiRunnerConfig = {}): ScanRunner 
       report: {
         ...(isObject(result.report) ? result.report : {}),
         report,
+        markdown: reportMarkdown(report, injection, injectionSkipped),
         ...(injection ? { injection } : {}),
+        ...(injectionSkipped ? { injectionSkipped } : {}),
       },
     };
   };

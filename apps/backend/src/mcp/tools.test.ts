@@ -181,6 +181,23 @@ test("sinon_report returns the verdict and report of a finished scan", async () 
   assert.deepEqual(payload.findings, ["patroclus"]);
 });
 
+test("sinon_report hands the ordering agent the readable Deep report", async () => {
+  const { call } = fakeBackend({
+    "GET /v1/scans/sc_2": () =>
+      json(200, {
+        id: "sc_2",
+        status: "done",
+        verdict: "fail",
+        findings: ["patroclus"],
+        report: { report: { summary: "Replay proven." }, markdown: "# Scan report sc_2\n" },
+      }),
+  });
+  const out = await TOOL_BY_NAME.get("sinon_report")!.handler({ scanId: "sc_2" }, { call });
+  const payload = JSON.parse(out.kind === "result" ? out.result.content[0]!.text : "{}");
+  assert.equal(payload.summary, "Replay proven.");
+  assert.match(payload.markdown, /^# Scan report sc_2/);
+});
+
 test("sinon_verdict reads the live ENS and gate verdict route", async () => {
   const { call, seen } = fakeBackend({
     "GET /v1/verdict/achilles.sinonai.eth": () =>
