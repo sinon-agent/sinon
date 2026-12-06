@@ -626,6 +626,28 @@ export default function Home() {
                   </text>
                 </g>
               </svg>
+              {/* On a phone the map gives way to the same soldiers as a list, by kind. */}
+              <ul className="army__list">
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--llm"></i>Model<b>3</b>
+                  </span>
+                  <span>Telemachus · Odysseus · Nestor</span>
+                </li>
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--code"></i>Code<b>5</b>
+                  </span>
+                  <span>Ajax · Palamedes · Diomedes · Patroclus · Calchas</span>
+                </li>
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--target"></i>Target<b>3</b>
+                  </span>
+                  <span>Helen · Achilles · Achilles-Buyer</span>
+                </li>
+                <li className="army__lead">Led by Agamemnon</li>
+              </ul>
               <p className="army__targets">
                 Point at a soldier's name. Only Sinon's public agents get an ENS name. The targets
                 are Helen, a honeypot seller, Achilles, a seller open to replay, and Achilles-Buyer,

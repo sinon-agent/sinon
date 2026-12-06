@@ -2129,6 +2129,7 @@ a {
     padding: 80vh 0 30vh;
   }
   .screen__col,
+  .screen--left .screen__col,
   .screen--right .screen__col,
   .screen--center .screen__col {
     width: auto;
@@ -2970,6 +2971,18 @@ a {
   .pm__c:nth-child(2n) {
     box-shadow: inset 0 -1px 0 var(--line);
   }
+  /* The note on one line, the stamp a size down beside it. */
+  .pm__foot {
+    gap: 8px;
+  }
+  .pm__foot > span:first-child {
+    flex: 1;
+    min-width: 0;
+  }
+  .pm__stamp {
+    padding: 4px 8px 3px;
+    font-size: 18px;
+  }
 }
 
 /* ---------- Agents can hire it too ----------
@@ -3246,7 +3259,7 @@ a {
 @media (max-width: 767px) {
   #cta .screen__col {
     width: auto;
-    margin-right: 0;
+    margin-right: 8px;
   }
   .fin {
     box-sizing: border-box;
@@ -3605,4 +3618,156 @@ a {
   transition:
     opacity 240ms ease,
     visibility 0s;
+}
+
+/* ---------- Phone: calmer dense chapters ----------
+   On a phone the army, the prices, the rules and the finale keep their headline and their one
+   figure or list, and drop the supporting copy, so each screen reads at a glance. */
+@media (max-width: 767px) {
+  #army .screen__text,
+  #army .army__targets,
+  #economy .screen__text,
+  #economy .box__note,
+  #rules .screen__text,
+  #cta .fin__tgt {
+    display: none;
+  }
+
+  /* Prices: one row each, number, name and price. */
+  #economy .tc {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+  #economy .tc p,
+  #economy .tc .pr__tags {
+    display: none;
+  }
+  #economy .tc__p {
+    font-size: 24px;
+  }
+
+  /* Rules: number and rule on one line, without the fine print. */
+  #rules .pm__c {
+    grid-template-columns: 3.2ch 1fr;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 16px;
+  }
+  #rules .pm__c > span:not(.pm__n) {
+    display: none;
+  }
+  #rules .pm__c b {
+    font-size: var(--t-s);
+  }
+}
+
+/* The army as a list, by kind: a phone only, in place of the map. */
+.army__list {
+  display: none;
+}
+@media (max-width: 767px) {
+  #army .panel__head,
+  #army .army,
+  #army .army__key,
+  #army .panel__note {
+    display: none;
+  }
+  #army .panel {
+    padding: 0;
+    gap: 0;
+  }
+  .army__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .army__list li {
+    display: grid;
+    gap: 6px;
+    padding: 12px 16px;
+    font: 400 var(--t-m) / var(--lh-m) var(--font-text);
+    color: var(--ink-1);
+    box-shadow: inset 0 -1px 0 var(--rule);
+  }
+  .army__lh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: var(--tr-caps);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .army__lh .army__dot {
+    margin: 0;
+  }
+  .army__lh b {
+    margin-left: auto;
+    font-weight: 500;
+    color: var(--ink-1);
+  }
+  .army__list .army__lead {
+    font: 500 11px / 1 var(--font-mono);
+    letter-spacing: var(--tr-caps);
+    text-transform: uppercase;
+    color: var(--ink-3);
+    box-shadow: none;
+  }
+}
+/* A phone: the army, the rules and the finale rest their card at the foot of the screen, so the
+   scene stands whole above it (the finale laid out like the hero). */
+@media (max-width: 767px) {
+  #army .screen__col,
+  #rules .screen__col,
+  #cta .screen__col {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: calc(100svh - 120px);
+  }
+  #cta .fin__acts {
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+  #cta .fin__acts .aim__btn {
+    flex: 1;
+  }
+}
+/* A phone: the permit is shorter (its line under the title and its tab go), so the horse shows above it;
+   the finale's two actions stay on one line, as the hero's do. */
+@media (max-width: 767px) {
+  #rules .screen__sub,
+  #rules .pm > .box__head {
+    display: none;
+  }
+  #cta .fin__acts .aim__btn,
+  #cta .fin__acts .aim__link {
+    height: 48px;
+    padding: 0 10px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  #cta .fin__acts .aim__link {
+    flex: none;
+    padding: 0;
+  }
+}
+/* A phone: the finale's footer keeps each fact on one line. */
+@media (max-width: 767px) {
+  #cta .fin__foot,
+  #cta .fin__stack {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  #cta .fin__foot span:last-child {
+    flex-basis: 100%;
+  }
+  #cta .fin__foot span:last-child::before {
+    content: none;
+  }
 }
