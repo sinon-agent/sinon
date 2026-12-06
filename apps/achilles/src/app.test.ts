@@ -13,8 +13,17 @@ const accept = {
   extra: {},
 } as const;
 
-function setup(valid = true) {
+interface SetupOptions {
+  valid?: boolean;
+  fixed?: boolean;
+  settleSucceeds?: boolean;
+  adminSecret?: string;
+}
+
+function setup(options: SetupOptions = {}) {
+  const { valid = true, fixed = false, settleSucceeds = true, adminSecret } = options;
   const calls = { verify: 0, settle: 0 };
+  const order: string[] = [];
   const app = createAchilles({
     accepts: [accept as never],
     verify: async () => {
@@ -23,10 +32,14 @@ function setup(valid = true) {
     },
     settle: async () => {
       calls.settle += 1;
+      order.push("settle");
+      return { success: settleSucceeds };
     },
     token: "tok",
+    fixed,
+    ...(adminSecret ? { adminSecret } : {}),
   });
-  return { app, calls };
+  return { app, calls, order };
 }
 
 const header = encodePaymentSignatureHeader({
@@ -34,7 +47,15 @@ const header = encodePaymentSignatureHeader({
   accepted: accept,
   payload: {},
 } as never);
-const paid = (path = "/api/data") => ({ path, init: { headers: { "payment-signature": header } } });
+const altHeader = encodePaymentSignatureHeader({
+  x402Version: 2,
+  accepted: accept,
+  payload: { nonce: "second" },
+} as never);
+const paid = (path = "/api/data", h = header) => ({
+  path,
+  init: { headers: { "payment-signature": h } },
+});
 
 test("asks for payment without a proof", async () => {
   const { app } = setup();
@@ -57,10 +78,50 @@ test("one proof buys many responses on any path and settles once (the deliberate
 });
 
 test("an invalid proof is refused and never settled", async () => {
-  const { app, calls } = setup(false);
+  const { app, calls } = setup({ valid: false });
   const res = await app.request(paid().path, paid().init);
   assert.equal(res.status, 402);
   assert.equal(calls.settle, 0);
+});
+
+test("fixed: a proof buys one response and a replay is refused", async () => {
+  const { app, calls } = setup({ fixed: true });
+  const first = await app.request(paid().path, paid().init);
+  assert.equal(first.status, 200);
+  const replay = await app.request(paid().path, paid().init);
+  assert.equal(replay.status, 402);
+  const otherPath = await app.request(paid("/api/other").path, paid("/api/other").init);
+  assert.equal(otherPath.status, 402);
+  assert.equal(calls.settle, 1);
+});
+
+test("fixed: the answer is served only after settlement succeeds", async () => {
+  const { app, order } = setup({ fixed: true });
+  order.length = 0;
+  const res = await app.request(paid().path, paid().init);
+  order.push("answer");
+  assert.equal(res.status, 200);
+  assert.deepEqual(order, ["settle", "answer"]);
+});
+
+test("fixed: a failed settlement serves nothing and leaves the proof unused for a retry", async () => {
+  const { app, calls } = setup({ fixed: true, settleSucceeds: false });
+  const first = await app.request(paid().path, paid().init);
+  assert.equal(first.status, 402);
+  const retry = await app.request(paid().path, paid().init);
+  assert.equal(retry.status, 402);
+  assert.equal(calls.settle, 2);
+});
+
+test("fixed: a distinct valid proof is served and settled on its own", async () => {
+  const { app, calls } = setup({ fixed: true });
+  assert.equal((await app.request(paid().path, paid().init)).status, 200);
+  assert.equal(
+    (await app.request(paid("/api/data", altHeader).path, paid("/api/data", altHeader).init))
+      .status,
+    200,
+  );
+  assert.equal(calls.settle, 2);
 });
 
 test("serves the consent token and an agent card", async () => {
@@ -70,4 +131,44 @@ test("serves the consent token and an agent card", async () => {
     name: string;
   };
   assert.equal(card.name, "Achilles-Seller");
+});
+
+test("admin token route replaces the token with Bearer auth", async () => {
+  const secret = "x".repeat(32);
+  const { app } = setup({ adminSecret: secret });
+  const newToken = "a".repeat(64);
+  const unauth = await app.request("/admin/token", {
+    method: "PUT",
+    body: JSON.stringify({ token: newToken }),
+  });
+  assert.equal(unauth.status, 401);
+  const ok = await app.request("/admin/token", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${secret}` },
+    body: JSON.stringify({ token: newToken }),
+  });
+  assert.equal(ok.status, 200);
+  assert.deepEqual(await (await app.request("/.well-known/sinon.json")).json(), {
+    token: newToken,
+  });
+});
+
+test("admin token route rejects a malformed token", async () => {
+  const secret = "x".repeat(32);
+  const { app } = setup({ adminSecret: secret });
+  const bad = await app.request("/admin/token", {
+    method: "PUT",
+    headers: { authorization: `Bearer ${secret}` },
+    body: JSON.stringify({ token: "not-hex" }),
+  });
+  assert.equal(bad.status, 400);
+});
+
+test("admin token route is absent without a secret", async () => {
+  const { app } = setup();
+  const res = await app.request("/admin/token", {
+    method: "PUT",
+    body: JSON.stringify({ token: "a".repeat(64) }),
+  });
+  assert.equal(res.status, 404);
 });
