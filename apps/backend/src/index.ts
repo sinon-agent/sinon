@@ -124,6 +124,7 @@ const app = createApp({
   network,
   ledgerTopicId: config.ledgerTopicId,
   allowedOrigins: config.allowedOrigins,
+  mcp: config.mcpEnabled,
   ...(teamDirectory ? { teamOf: teamDirectory.teamOf } : {}),
   verdict: {
     gate: gateReader ? gateReader.read : null,
