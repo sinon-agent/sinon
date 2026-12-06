@@ -466,3 +466,116 @@ test("a settled scan leaves an outside payer untagged", async () => {
   assert.equal(calls.ledger[0]?.counterparty?.account, "0.0.77");
   assert.equal(calls.ledger[0]?.counterparty?.team, undefined);
 });
+
+/** Seeds a scan straight into the store, bypassing the consent and payment flow. */
+async function seed(
+  store: ScanStore,
+  id: string,
+  over: { payer?: string; targetAccount?: string; createdAt?: string; pkg?: string } = {},
+) {
+  const scan = await store.create({
+    id,
+    status: "done",
+    ...(over.pkg ? { package: over.pkg as never } : { package: "quick" as never }),
+    verdict: "fail",
+    target: {
+      endpoint: "https://bot.example/api",
+      reachable: true,
+      kind: "seller",
+      accepts: [],
+    } as TargetMap,
+    challenge: {
+      consent: {
+        domain: "sinonai.xyz",
+        version: "1",
+        scanId: id,
+        target: {
+          hederaAccount: over.targetAccount ?? "0.0.100",
+          endpoints: ["https://bot.example/api"],
+        },
+        scope: ["x402-replay"],
+        canary: "0.0.200",
+        maxCanaryAmount: "100000",
+        network: "hedera:testnet",
+        notBefore: "2026-12-01T00:00:00.000Z",
+        expiresAt: "2026-12-01T02:00:00.000Z",
+      },
+      token: "secret-well-known-token",
+    } as Scan["challenge"],
+    consentVerified: true,
+    ...(over.payer
+      ? {
+          payment: {
+            txId: `0.0.1@${id}`,
+            payer: over.payer,
+            network: "hedera:testnet",
+            amount: "260000",
+            asset: "0.0.429274",
+          },
+        }
+      : {}),
+  } as Parameters<ScanStore["create"]>[0]);
+  // create stamps its own createdAt, so force a deterministic one for the ordering assertions.
+  if (over.createdAt) await store.update(scan.id, { createdAt: over.createdAt });
+  return scan;
+}
+
+test("GET /v1/scans lists a wallet's scans by payer and by consent target, newest first", async () => {
+  const { app, store } = setup();
+  await seed(store, "sc_payer", { payer: "0.0.500", createdAt: "2026-12-01T00:00:00.000Z" });
+  await seed(store, "sc_target", {
+    payer: "0.0.777",
+    targetAccount: "0.0.500",
+    createdAt: "2026-12-02T00:00:00.000Z",
+  });
+  await seed(store, "sc_other", {
+    payer: "0.0.901",
+    targetAccount: "0.0.900",
+    createdAt: "2026-12-03T00:00:00.000Z",
+  });
+
+  const res = await app.request("/v1/scans?account=0.0.500");
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as {
+    account: string;
+    scans: { scanId: string; target: { hederaAccount: string } }[];
+  };
+  assert.equal(body.account, "0.0.500");
+  assert.deepEqual(
+    body.scans.map((s) => s.scanId),
+    ["sc_target", "sc_payer"],
+  );
+});
+
+test("GET /v1/scans includes a free rescan that has no payment", async () => {
+  const { app, store } = setup();
+  await seed(store, "sc_free", { targetAccount: "0.0.600", pkg: "rescan-free" });
+  const res = await app.request("/v1/scans?account=0.0.600");
+  const body = (await res.json()) as { scans: { scanId: string; package: string }[] };
+  assert.deepEqual(
+    body.scans.map((s) => [s.scanId, s.package]),
+    [["sc_free", "rescan-free"]],
+  );
+});
+
+test("GET /v1/scans does not list another account's scans", async () => {
+  const { app, store } = setup();
+  await seed(store, "sc_mine", { payer: "0.0.500" });
+  const res = await app.request("/v1/scans?account=0.0.999");
+  const body = (await res.json()) as { scans: unknown[] };
+  assert.equal(body.scans.length, 0);
+});
+
+test("GET /v1/scans never leaks the well-known token", async () => {
+  const { app, store } = setup();
+  await seed(store, "sc_tok", { payer: "0.0.500" });
+  const res = await app.request("/v1/scans?account=0.0.500");
+  const text = await res.text();
+  assert.ok(!text.includes("secret-well-known-token"));
+});
+
+test("GET /v1/scans rejects a missing or malformed account", async () => {
+  const { app } = setup();
+  assert.equal((await app.request("/v1/scans")).status, 400);
+  assert.equal((await app.request("/v1/scans?account=not-an-account")).status, 400);
+});

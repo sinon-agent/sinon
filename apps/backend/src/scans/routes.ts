@@ -105,6 +105,28 @@ function hasPayment(req: Request): boolean {
   return Boolean(req.headers.get("payment-signature") ?? req.headers.get("x-payment"));
 }
 
+/**
+ * The summary of one scan for the owner dashboard list. It projects named fields only, so the
+ * consent token and any key held on the scan never reach the response. The published ENS verdict
+ * and its tx are not kept on the scan yet (that lands with the publish work in #83), so they are
+ * left out rather than faked.
+ */
+function scanListItem(scan: Scan) {
+  return {
+    scanId: scan.id,
+    package: scan.package,
+    status: scan.status,
+    verdict: scan.verdict,
+    findings: scan.findings,
+    target: {
+      endpoint: scan.target.endpoint,
+      hederaAccount: scan.challenge.consent.target.hederaAccount,
+    },
+    parentId: scan.parentId,
+    createdAt: scan.createdAt,
+  };
+}
+
 /** The consent scope a package needs against a target of this kind. */
 function scopeCovers(scan: Scan, pkg: Package): boolean {
   const scope = scan.challenge.consent.scope;
@@ -302,6 +324,16 @@ export function scanRoutes(deps: ScanDeps) {
     void run(paid);
     if (charged.responseHeader) c.header("payment-response", charged.responseHeader);
     return c.json({ scanId: scan.id, status: "running", payment: charged.payment, mission }, 202);
+  });
+
+  app.get("/v1/scans", async (c) => {
+    const account = c.req.query("account");
+    if (!account || !/^0\.0\.\d+$/.test(account)) {
+      return c.json({ error: "account query must be a Hedera account id, e.g. 0.0.123" }, 400);
+    }
+    if (!allow(`list:${account}`)) return c.json({ error: "rate limited" }, 429);
+    const scans = await deps.store.list(account);
+    return c.json({ account, scans: scans.map(scanListItem) });
   });
 
   app.get("/v1/scans/:id", async (c) => {

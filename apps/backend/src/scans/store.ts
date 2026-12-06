@@ -49,11 +49,22 @@ export interface ScanStore {
   create(scan: Omit<Scan, "events" | "createdAt" | "findings">): Promise<Scan>;
   get(id: string): Promise<Scan | null>;
   update(id: string, patch: Partial<Scan>): Promise<Scan>;
+  /**
+   * Scans owned by a Hedera account, newest first. Owned means the account paid for the scan
+   * (`payment.payer`) or is the agent it ran against (`challenge.consent.target.hederaAccount`), so
+   * a free rescan with no payment is still listed through its target.
+   */
+  list(account: string): Promise<Scan[]>;
+}
+
+/** True when the account paid for the scan or is the agent it ran against. */
+export function scanOwnedBy(scan: Scan, account: string): boolean {
+  return scan.payment?.payer === account || scan.challenge.consent.target.hederaAccount === account;
 }
 
 export const newScanId = () => `sc_${randomBytes(8).toString("hex")}`;
 
-/** In-memory store. The Postgres store (D1) implements the same interface. */
+/** In-memory store, the default. The SQLite store (`sqliteStore`) implements the same interface. */
 export function memoryStore(): ScanStore {
   const scans = new Map<string, Scan>();
   return {
@@ -75,6 +86,11 @@ export function memoryStore(): ScanStore {
       if (!scan) throw new Error(`unknown scan ${id}`);
       Object.assign(scan, patch);
       return scan;
+    },
+    async list(account) {
+      return [...scans.values()]
+        .filter((scan) => scanOwnedBy(scan, account))
+        .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     },
   };
 }
