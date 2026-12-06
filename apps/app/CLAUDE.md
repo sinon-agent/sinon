@@ -47,7 +47,12 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
   the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
   of a rescan chain (walked by `parentId`, as the backend does), so a rescan result offers no free
-  rescan of its own; an unread link in the chain offers none.
+  rescan of its own; an unread link in the chain offers none. A Deep Scan adds an "AI review"
+  under the report (`readAiReport`): Nestor's summary, findings and recommendations, the Odysseus
+  run or why it was skipped, and the Markdown copy. Severity follows Calchas: when its verdict is
+  fail, the report's severity and every finding Nestor marks proven take the level in
+  `calchas.finding`, labelled "Severity: Calchas"; anything else keeps Nestor's level, labelled
+  "AI estimate".
 - `src/app/dashboard/`: the owner's agents and scans, from two sources joined by scan id:
   `GET /v1/scans?account=` (what the backend holds for the wallet: scans it paid for or that ran
   against it, free rescans included; a consent still awaiting its signature is left out) and the

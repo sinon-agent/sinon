@@ -82,6 +82,20 @@ export interface AiReport {
   injectionSkipped: string | null;
   /** The whole report as one readable text, the same one an agent gets over MCP. */
   markdown: string | null;
+  /**
+   * The level Calchas proved (`replay:critical` gives `critical`), only when its verdict is fail.
+   * A proven finding and the report's severity take this level, not the model's.
+   */
+  calchasLevel: string | null;
+}
+
+const LEVELS = new Set(["critical", "high", "medium", "low"]);
+
+/** The level in Calchas's finding (`<attack>:<level>`), when its verdict is fail. */
+function calchasLevel(c: unknown): string | null {
+  if (!isObj(c) || c.verdict !== "fail" || typeof c.finding !== "string") return null;
+  const level = c.finding.split(":")[1];
+  return level && LEVELS.has(level) ? level : null;
 }
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
@@ -132,5 +146,11 @@ export function readAiReport(report: unknown): AiReport | null {
   const injectionSkipped = str(report.injectionSkipped);
   const markdown = str(report.markdown);
   if (!nestor && !injection && !injectionSkipped) return null;
-  return { nestor, injection, injectionSkipped, markdown };
+  return {
+    nestor,
+    injection,
+    injectionSkipped,
+    markdown,
+    calchasLevel: calchasLevel(report.calchas),
+  };
 }
