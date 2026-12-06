@@ -3,3 +3,5 @@ export * from "./consent.ts";
 export * from "./events.ts";
 export * from "./ledger.ts";
 export * from "./money.ts";
+export * from "./nestor.ts";
+export * from "./telemachus.ts";
