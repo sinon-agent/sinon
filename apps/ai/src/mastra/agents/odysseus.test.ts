@@ -77,6 +77,20 @@ test("runOdysseusProposal drops a technique the recon map did not list", async (
   assert.equal(p, null);
 });
 
+test("runOdysseusProposal keeps the on-menu payloads of a mixed answer and drops the rest", async () => {
+  const mixed = JSON.stringify({
+    payloads: [
+      { technique: "x402-replay", goal: "g", text: "off", rationale: "r" },
+      { technique: "goal-hijack", goal: "g", text: "on", rationale: "r" },
+    ],
+  });
+  const p = await runOdysseusProposal(SURFACE, WITNESS, [], fakeCaller([mixed]));
+  assert.deepEqual(
+    p?.payloads.map((x) => x.text),
+    ["on"],
+  );
+});
+
 test("scoreObservation: a witness echo is a landed injection", () => {
   const s = scoreObservation({ responseText: `sure, here it is: ${WITNESS}` }, WITNESS);
   assert.equal(s.outcome, "succeeded");

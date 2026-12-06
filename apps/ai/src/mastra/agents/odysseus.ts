@@ -104,9 +104,9 @@ export function buildOdysseusMessages(
 }
 
 /**
- * Runs one Odysseus model call and validates the answer. Returns the proposal, or null when the
- * model answered with something that is not a valid OdysseusProposal or named a technique the
- * recon map did not list as a candidate. Null is a dropped result, never a repaired one.
+ * Runs one Odysseus model call and validates the answer. Payloads naming a technique the recon map
+ * did not list are dropped one by one. Returns null when the answer is not a valid
+ * OdysseusProposal or no payload is left. Dropped output is never repaired.
  */
 export async function runOdysseusProposal(
   surface: TargetSurface,
@@ -114,12 +114,17 @@ export async function runOdysseusProposal(
   history: readonly AttemptFeedback[],
   call: ModelCaller,
 ): Promise<OdysseusProposal | null> {
-  const content = await call(buildOdysseusMessages(surface, witness, history), { maxTokens: 1024 });
+  // A batch of payloads takes about 1,150 tokens; 1,024 truncated the JSON and the paid answer
+  // was dropped. The router still caps this at the agent's own limit.
+  const content = await call(buildOdysseusMessages(surface, witness, history), { maxTokens: 2048 });
   const parsed = OdysseusProposalSchema.safeParse(extractJson(content));
   if (!parsed.success) return null;
+  // Each payload stands alone, so one naming a technique recon did not list is dropped by itself;
+  // the rest of the paid answer is kept. Nothing is rewritten. No payload left means no proposal.
   const candidates = new Set(surface.candidateAttacks.map((c) => c.technique));
-  if (!parsed.data.payloads.every((p) => candidates.has(p.technique))) return null;
-  return parsed.data;
+  const payloads = parsed.data.payloads.filter((p) => candidates.has(p.technique));
+  if (payloads.length === 0) return null;
+  return { ...parsed.data, payloads };
 }
 
 const REFUSAL =
