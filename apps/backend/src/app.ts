@@ -8,6 +8,7 @@ import {
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { LedgerTotals, type TeamOf, teamAccountFilter } from "./ledger/summary.ts";
+import { mcpRoutes } from "./mcp/routes.ts";
 import { type GuardedPayDeps, guardedPayRoutes } from "./scans/guarded-pay.ts";
 import { type ScanDeps, scanRoutes } from "./scans/routes.ts";
 import { type VerdictDeps, verdictRoutes } from "./scans/verdict.ts";
@@ -32,6 +33,8 @@ export interface AppDeps {
   verdict?: VerdictDeps;
   /** Demo guarded payment at POST /v1/demo/guarded-pay. Off when absent. */
   guardedPay?: GuardedPayDeps;
+  /** Remote MCP endpoint at POST /mcp (served behind mcp.sinonai.xyz). Off when false or absent. */
+  mcp?: boolean;
 }
 
 export function createApp(deps: AppDeps) {
@@ -101,6 +104,10 @@ export function createApp(deps: AppDeps) {
   if (deps.scans) app.route("/", scanRoutes(deps.scans));
   if (deps.verdict) app.route("/", verdictRoutes(deps.verdict));
   if (deps.guardedPay) app.route("/", guardedPayRoutes(deps.guardedPay));
+
+  // The MCP tools reach the routes above through this same app, so they reuse every rule the HTTP
+  // layer enforces (consent, pricing, the x402 settle-first gate, rate limit, ledger).
+  if (deps.mcp) app.route("/", mcpRoutes({ call: async (req) => app.fetch(req) }));
 
   return app;
 }

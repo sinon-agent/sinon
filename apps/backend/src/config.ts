@@ -26,6 +26,8 @@ export const config = {
     "premium-report": atomic("PRICE_PREMIUM_REPORT", "1000000"),
   },
   quoteTtlMs: Number(process.env.QUOTE_TTL_MS ?? 300000),
+  /** Serve the remote MCP endpoint (POST /mcp) from this process. On unless set to "false". */
+  mcpEnabled: process.env.MCP_ENABLED !== "false",
   rateLimitPerHour: Number(process.env.RATE_LIMIT_PER_TARGET_HOUR ?? 30),
   helenUrl: process.env.HELEN_URL,
   missionBudget: process.env.MISSION_BUDGET ?? "100000",
