@@ -59,6 +59,8 @@ export interface PublishConfig {
   ensVerdictResolver?: string;
   ensTeamOwner?: string;
   now?: () => Date;
+  /** Seam for tests: the publish writer. Defaults to the real publishScanResult. */
+  publishResult?: typeof publishScanResult;
 }
 
 /**
@@ -123,12 +125,21 @@ export function createVerdictPublisher(cfg: PublishConfig): VerdictPublisher | u
     ...(gate ? { gate } : {}),
   };
   const now = cfg.now ?? (() => new Date());
+  const publishResult = cfg.publishResult ?? publishScanResult;
 
   return async (scan, result) => {
     const hederaAccount = scan.challenge.consent.target.hederaAccount;
-    const report = toScanReport(scan, result.verdict, hederaAccount, now().toISOString());
+    // The store writes scan.report only after the runner returns, but the publisher runs inside the
+    // runner. Read the verdict from the fresh result instead, or toScanReport sees no Calchas verdict
+    // and returns null, so nothing reaches ENS or the HCS reports topic.
+    const report = toScanReport(
+      { ...scan, report: result.report },
+      result.verdict,
+      hederaAccount,
+      now().toISOString(),
+    );
     if (!report) return null;
-    const published = await publishScanResult(report, labelForEndpoint(scan.target.endpoint), deps);
+    const published = await publishResult(report, labelForEndpoint(scan.target.endpoint), deps);
     console.log(`verdict published for scan ${scan.id}`, JSON.stringify(published));
     return published;
   };
