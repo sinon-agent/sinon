@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "description": "Mastra: the fixed Trojan Run workflow (Agamemnon) and the three quarantined AI agents (Telemachus, Odysseus, Nestor). Holds no keys.",
+  "exports": {
+    ".": "./src/mastra/index.ts",
+    "./workflow": "./src/mastra/workflows/agamemnon.ts"
+  },
   "scripts": {
     "dev": "mastra dev",
     "build": "mastra build",
