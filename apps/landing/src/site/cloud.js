@@ -1604,8 +1604,9 @@ export function initCloud(stage) {
     heroMat.uniforms.uFade.value = s.troy || 0;
     for (const m of soldiers) if ((s.troy || 0) > 0.99) m.visible = false;
     const hAway = s.horseAway || 0;
-    // In the finale the horse stands back behind Sinon, in shadow, so he reads first.
-    const behindSinon = (s.sinonBack || 0) * 0.5;
+    // In the finale the horse stands back behind Sinon, in shadow, so he reads first; on a phone,
+    // where Sinon fills the screen as in the hero, it leaves altogether.
+    const behindSinon = (s.sinonBack || 0) * (innerWidth < 768 ? 1 : 0.5);
     horseMat.uniforms.uFade.value = Math.max(
       s.hero * 0.78,
       s.red * 0.35 * (1 - (s.troy || 0)),

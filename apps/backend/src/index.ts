@@ -14,7 +14,8 @@ import { createModelRouter } from "./router/model-router.ts";
 import { createGuardedPayer, type TargetName } from "./scans/guarded-pay.ts";
 import { createVerdictPublisher } from "./scans/publish-verdict.ts";
 import { createRunner } from "./scans/runner.ts";
-import { eventHub, memoryStore } from "./scans/store.ts";
+import { sqliteStore } from "./scans/sqlite-store.ts";
+import { eventHub, memoryStore, type ScanStore } from "./scans/store.ts";
 import { createEnsReader, createGateReader } from "./scans/verdict.ts";
 
 if (!isHederaNetwork(config.hederaNetwork))
@@ -51,7 +52,13 @@ const teamDirectory = config.teamRegistryTopicId
   ? createTeamDirectory({ network, topicId: config.teamRegistryTopicId })
   : undefined;
 
-const store = memoryStore();
+/**
+ * Scans persist to SQLite when SCAN_DB_PATH is set (survives a restart), otherwise they live in
+ * memory. The SQLite store needs the `--experimental-sqlite` flag on the node process.
+ */
+const store: ScanStore = process.env.SCAN_DB_PATH
+  ? sqliteStore(process.env.SCAN_DB_PATH)
+  : memoryStore();
 
 const payer = config.inference.privateKey ? evmPayer(config.inference.privateKey) : undefined;
 /** The only code that pays for inference. Without a wallet key it can still quote, never pay. */
@@ -156,7 +163,7 @@ const app = createApp({
     },
     consent: {
       accountKey: mirrorAccountKey(network),
-      wellKnown: fetchWellKnown(),
+      wellKnown: fetchWellKnown({ allowPrivateTargets: config.allowPrivateTargets }),
       now: () => new Date(),
     },
     runner,

@@ -12,6 +12,7 @@ import { test } from "node:test";
 const dir = import.meta.dirname;
 const FILES = [
   join(dir, "telemachus.ts"),
+  join(dir, "odysseus.ts"),
   join(dir, "nestor.ts"),
   join(dir, "model-caller.ts"),
   join(dir, "..", "workflows", "agamemnon.ts"),

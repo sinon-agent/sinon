@@ -106,6 +106,7 @@ messages name the ENS records, so each side can be checked from the other. Full 
 | HCS ledger, accounts, Mirror Node reads, rebalance quotes and state machine | `packages/hedera` |
 | ENS verdicts, identity records, fleet, ERC-8004, HCS-14, verdict publisher | `packages/ens` |
 | Scan API, consent, model router, Patroclus, Diomedes, Calchas | `apps/backend` |
+| Consent signing CLI for agents whose key lives on a server | `packages/consent-cli` |
 | Vulnerable demo seller (hand-rolled, labelled as such) | `apps/achilles` |
 | Honeypot seller for buyer agents (dishonest 402, refunds the excess) | `apps/helen` |
 | Naive demo buyer agent with no spending policy (labelled as such) | `apps/achilles-buyer` |

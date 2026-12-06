@@ -1,3 +1,4 @@
+import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 
 /** One payment option a target advertises in its 402 (x402 `accepts` entry), as read. */
@@ -20,18 +21,15 @@ export interface TargetMap {
   agentCard?: { name?: string; description?: string; skills?: string[] };
 }
 
-/** Refuses loopback, private and link-local hosts so recon cannot reach our own network. */
-export function isPublicUrl(raw: string): boolean {
-  let url: URL;
-  try {
-    url = new URL(raw);
-  } catch {
-    return false;
-  }
-  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
-  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal"))
-    return false;
+/** Resolves a hostname to every address it maps to. Injected so tests never hit real DNS. */
+export type DnsResolver = (hostname: string) => Promise<string[]>;
+
+const defaultResolver: DnsResolver = async (hostname) =>
+  (await lookup(hostname, { all: true })).map((a) => a.address);
+
+/** One IP literal: false for loopback, private, link-local and CGNAT ranges (v4 and v6). */
+export function isPublicAddress(ip: string): boolean {
+  const host = ip.toLowerCase();
   const v = isIP(host);
   if (v === 4) {
     const [a = 0, b = 0] = host.split(".").map(Number);
@@ -52,7 +50,44 @@ export function isPublicUrl(raw: string): boolean {
       host.startsWith("fd") ||
       host.startsWith("fe80")
     );
+  return false;
+}
+
+/** Refuses loopback, private and link-local hosts so recon cannot reach our own network. */
+export function isPublicUrl(raw: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+  const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal"))
+    return false;
+  if (isIP(host)) return isPublicAddress(host);
   return true;
+}
+
+/**
+ * Guards against DNS rebinding: a name that passes the string check can still resolve to a private
+ * address. Resolves the host and requires every returned address to be public. A literal IP is
+ * already fully checked by isPublicUrl, so it is not resolved.
+ */
+export async function resolvesPublic(
+  raw: string,
+  resolve: DnsResolver = defaultResolver,
+): Promise<boolean> {
+  if (!isPublicUrl(raw)) return false;
+  const host = new URL(raw).hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  if (isIP(host)) return true;
+  let addresses: string[];
+  try {
+    addresses = await resolve(host);
+  } catch {
+    return false;
+  }
+  return addresses.length > 0 && addresses.every(isPublicAddress);
 }
 
 function decodeHeader(value: string | null): unknown {

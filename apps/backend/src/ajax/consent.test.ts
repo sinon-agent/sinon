@@ -6,6 +6,7 @@ import {
   type ConsentDeps,
   consentBytes,
   endpointAllowed,
+  fetchWellKnown,
   hederaPrefixed,
   verifyConsent,
 } from "./consent.ts";
@@ -107,6 +108,33 @@ test("an account without a readable key is rejected", async () => {
     deps(c.token, { accountKey: async () => null }),
   );
   assert.deepEqual(result, { ok: false, reason: "no-account-key" });
+});
+
+test("fetchWellKnown never fetches a host that resolves to a private address", async () => {
+  let fetched = 0;
+  const doFetch = (async () => {
+    fetched += 1;
+    return Response.json({ token: "secret" });
+  }) as typeof fetch;
+  const read = fetchWellKnown({ fetch: doFetch, resolveDns: async () => ["127.0.0.1"] });
+  assert.equal(await read("https://rebind.example/api"), null);
+  assert.equal(fetched, 0);
+});
+
+test("fetchWellKnown reads a host that resolves to a public address", async () => {
+  const doFetch = (async () => Response.json({ token: "ok" })) as typeof fetch;
+  const read = fetchWellKnown({ fetch: doFetch, resolveDns: async () => ["93.184.216.34"] });
+  assert.deepEqual(await read("https://bot.example/api"), { token: "ok" });
+});
+
+test("fetchWellKnown with allowPrivateTargets reads a private-resolving host (local demo path)", async () => {
+  const doFetch = (async () => Response.json({ token: "dev" })) as typeof fetch;
+  const read = fetchWellKnown({
+    fetch: doFetch,
+    allowPrivateTargets: true,
+    resolveDns: async () => ["127.0.0.1"],
+  });
+  assert.deepEqual(await read("https://localhost.example/api"), { token: "dev" });
 });
 
 test("only endpoints listed in the consent, and paths under them, are allowed", () => {

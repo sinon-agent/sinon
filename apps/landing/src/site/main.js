@@ -6,6 +6,7 @@ import { initCloud } from "./cloud.js";
 import { initGlow } from "./glow.js";
 import { initHeader, initHero } from "./header.js";
 import { initLedger } from "./ledger.js";
+import { initLoader, replayLoader } from "./loader.js";
 import { initMotion } from "./motion.js";
 import { initParallax } from "./parallax.js";
 import { initPersuade } from "./persuade.js";
@@ -25,6 +26,7 @@ export function start() {
 
   const stage = document.querySelector("[data-stage]");
   const cloud = initCloud(stage);
+  initLoader(cloud.ready);
 
   const sec = (k) => document.querySelector(`[data-screen="${k}"]`);
   const scroll = initScroll({
@@ -37,6 +39,7 @@ export function start() {
     rules: sec("rules"),
     agents: sec("agents"),
     cta: sec("cta"),
+    foot: sec("foot"),
   });
 
   // Hero exit on the first scroll, with hysteresis so it doesn't flicker.
@@ -46,6 +49,33 @@ export function start() {
     else if (s <= 0.03) root.classList.remove("is-hero-out");
   }
   addEventListener("scroll", heroOut, { passive: true });
+
+  // The footer lifts the scene with it: as it rises, the fixed stage (statue, horse and walls) and
+  // the dust over it move up by as much, as if they were part of the page.
+  const foot = document.querySelector("[data-screen='foot']");
+  const lifted = [stage, document.querySelector(".parallax")].filter(Boolean);
+  const ctaCol = document.querySelector("#cta .screen__col");
+  let liftRaf = 0;
+  const lift = () => {
+    liftRaf = 0;
+    const up = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
+    for (const el of lifted) el.style.transform = up ? `translate3d(0, ${-up}px, 0)` : "";
+    // The last chapter's words step aside as the footer comes up; the scene stays.
+    if (ctaCol) {
+      const fade = Math.min(up / (innerHeight * 0.25), 1);
+      ctaCol.style.opacity = fade ? String(1 - fade) : "";
+      ctaCol.style.visibility = fade >= 1 ? "hidden" : "";
+    }
+  };
+  addEventListener(
+    "scroll",
+    () => {
+      if (!liftRaf) liftRaf = requestAnimationFrame(lift);
+    },
+    { passive: true },
+  );
+  addEventListener("resize", lift);
+  lift();
   initSnap(scroll);
   initGlow(".panel");
   initVerdict();
@@ -112,6 +142,17 @@ export function start() {
       window.__site = { cloud, header, motion };
       initArmy(document.querySelector("[data-army]"), cloud, motion.wake);
       initParallax(stage, { persuade: sec("persuade"), breach: sec("breach") });
+      // The logo shows the loading screen and opens the page at the top again, as a fresh load.
+      document.querySelector(".hd__brand")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation(); // not the in-page glide (snap.js)
+        replayLoader(() => {
+          scrollTo({ top: 0, behavior: "instant" });
+          history.replaceState(null, "", location.pathname + location.search);
+          root.classList.remove("is-hero-out");
+          motion.reset();
+        });
+      });
     })
     .catch((err) => console.error("Sinon: the bust failed to load", err));
 }

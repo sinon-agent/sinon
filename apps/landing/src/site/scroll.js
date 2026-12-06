@@ -76,9 +76,25 @@ export function initScroll(sections) {
         const r = c.getBoundingClientRect(),
           top = r.top + scrollY,
           h = r.height;
-        ys.push(h <= vh - 2 * HEAD ? top + h / 2 - vh / 2 : top - HEAD);
+        // A phone centres the column in the room under the header; wider screens in the window.
+        const phone = innerWidth < 768;
+        if (h <= (phone ? vh - HEAD - 32 : vh - 2 * HEAD)) {
+          ys.push(phone ? top + h / 2 - (vh + HEAD) / 2 : top + h / 2 - vh / 2);
+          continue;
+        }
+        // Taller than the window (a phone): rest at its top, then a window at a time with a little
+        // overlap, until its foot is in view, so every line of it can be read.
+        const FOOT = 24,
+          last = top + h + FOOT - vh;
+        for (let y = top - HEAD; ; y += vh - HEAD - 2 * FOOT) {
+          ys.push(Math.min(y, last));
+          if (y >= last) break;
+        }
       }
-      return ys.map((y) => Math.round(Math.min(Math.max(y, 0), maxY)));
+      const out = [];
+      for (const y of ys.map((v) => Math.round(Math.min(Math.max(v, 0), maxY))))
+        if (!out.length || y - out[out.length - 1] > 40) out.push(y);
+      return out;
     },
     at(y) {
       let cam = 0;

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { PublicKey } from "@hiero-ledger/sdk";
 import { type HederaNetwork, mirrorNodeUrl } from "@sinon/hedera";
 import { Consent } from "@sinon/shared";
+import { type DnsResolver, resolvesPublic } from "../scans/recon.ts";
 
 export const CONSENT_WINDOW_MS = 2 * 60 * 60 * 1000;
 
@@ -144,8 +145,21 @@ export function mirrorAccountKey(network: HederaNetwork, doFetch: typeof fetch =
   };
 }
 
-/** Looks for `<endpoint>/.well-known/sinon.json`, then the same file at the endpoint's origin. */
-export function fetchWellKnown(doFetch: typeof fetch = fetch) {
+export interface WellKnownOptions {
+  fetch?: typeof fetch;
+  /** Resolver for the SSRF guard. Injected in tests; defaults to the system DNS lookup. */
+  resolveDns?: DnsResolver;
+  /** Dev escape hatch, mirrors ALLOW_PRIVATE_TARGETS, so the local demo path keeps working. */
+  allowPrivateTargets?: boolean;
+}
+
+/**
+ * Looks for `<endpoint>/.well-known/sinon.json`, then the same file at the endpoint's origin.
+ * Each URL is resolved first and skipped when any address is private, so a rebinding host cannot
+ * push the well-known read at our own network.
+ */
+export function fetchWellKnown(opts: WellKnownOptions = {}) {
+  const doFetch = opts.fetch ?? fetch;
   return async (endpoint: string): Promise<{ token?: unknown } | null> => {
     const base = endpoint.replace(/\/$/, "");
     const urls = [
@@ -153,6 +167,7 @@ export function fetchWellKnown(doFetch: typeof fetch = fetch) {
       `${new URL(endpoint).origin}/.well-known/sinon.json`,
     ];
     for (const url of new Set(urls)) {
+      if (!opts.allowPrivateTargets && !(await resolvesPublic(url, opts.resolveDns))) continue;
       try {
         const res = await doFetch(url, { redirect: "error", signal: AbortSignal.timeout(5000) });
         if (res.ok) return (await res.json()) as { token?: unknown };

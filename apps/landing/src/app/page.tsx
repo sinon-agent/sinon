@@ -7,6 +7,34 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.sinonai.xyz";
 export default function Home() {
   return (
     <>
+      {/* The loading screen: shown while the scene's models download, then it fades away. */}
+      <div className="ld" data-loader="" role="status" aria-live="polite">
+        <div className="ld__in">
+          <p className="ld__cmd">
+            <img className="ld__mark" src="assets/sinon-mark.svg" alt="" width="20" height="20" />
+            <span className="ld__path">~/sinon</span>
+            <span className="ld__sign">$</span> load --army
+          </p>
+          <p className="ld__pct">
+            <span data-loader-pct="">000</span>
+            <span className="ld__unit">%</span>
+          </p>
+          <div className="ld__bar" aria-hidden="true">
+            <i className="ld__fill" data-loader-bar=""></i>
+          </div>
+          <ul className="ld__parts">
+            {["bust", "horse", "soldier", "hero"].map((n) => (
+              <li key={n} data-loader-part={n}>
+                <i className="ld__dot" aria-hidden="true"></i>
+                {n}
+              </li>
+            ))}
+          </ul>
+          <p className="ld__say" data-loader-say="">
+            Raising the horse
+          </p>
+        </div>
+      </div>
       <header className="hd" data-header="">
         <div className="hd__lead">
           <a className="hd__brand" href="#top" aria-label="Sinon, back to the top">
@@ -598,6 +626,28 @@ export default function Home() {
                   </text>
                 </g>
               </svg>
+              {/* On a phone the map gives way to the same soldiers as a list, by kind. */}
+              <ul className="army__list">
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--llm"></i>Model<b>3</b>
+                  </span>
+                  <span>Telemachus · Odysseus · Nestor</span>
+                </li>
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--code"></i>Code<b>5</b>
+                  </span>
+                  <span>Ajax · Palamedes · Diomedes · Patroclus · Calchas</span>
+                </li>
+                <li>
+                  <span className="army__lh">
+                    <i className="army__dot army__dot--target"></i>Target<b>3</b>
+                  </span>
+                  <span>Helen · Achilles · Achilles-Buyer</span>
+                </li>
+                <li className="army__lead">Led by Agamemnon</li>
+              </ul>
               <p className="army__targets">
                 Point at a soldier's name. Only Sinon's public agents get an ENS name. The targets
                 are Helen, a honeypot seller, Achilles, a seller open to replay, and Achilles-Buyer,
@@ -947,6 +997,56 @@ export default function Home() {
             </div>
           </div>
         </section>
+        <footer className="ft" id="foot" data-screen="foot">
+          <div className="screen__col ft__in" data-reveal="">
+            <div className="ft__brand">
+              <p className="ft__name">
+                <img src="assets/sinon-mark.svg" alt="" width="56" height="56" />
+                Sinon
+              </p>
+              <p className="ft__tag">
+                AI finds the attack. <span className="ft__acc">Code proves it.</span>
+              </p>
+            </div>
+            <nav className="ft__cols" aria-label="Footer">
+              <div>
+                <p className="ft__h">Product</p>
+                <a href={APP_URL} target="_blank" rel="noopener">
+                  Open app
+                </a>
+                <a href={`${APP_URL}/scan`} target="_blank" rel="noopener">
+                  Scan an agent
+                </a>
+                <a href={`${APP_URL}/verdict`} target="_blank" rel="noopener">
+                  Verdicts
+                </a>
+                <a href={`${APP_URL}/treasury`} target="_blank" rel="noopener">
+                  Treasury
+                </a>
+                <a href={`${APP_URL}/fleet`} target="_blank" rel="noopener">
+                  About Sinon
+                </a>
+              </div>
+              <div>
+                <p className="ft__h">Project</p>
+                <a href="#run">How it works</a>
+                <a href="#economy">Pricing</a>
+                <a href="#rules">Rules</a>
+                <a href="https://github.com/sinon-agent/sinon">GitHub</a>
+                <a href="https://github.com/sinon-agent/sinon#readme">README</a>
+              </div>
+              <div>
+                <p className="ft__h">Built on</p>
+                <span className="ft__t">Hedera · HCS</span>
+                <span className="ft__t">ENS</span>
+                <span className="ft__t">x402 · Blocky402</span>
+                <span className="ft__t">Mastra</span>
+                <span className="ft__t">agent402</span>
+              </div>
+            </nav>
+            <p className="ft__copy">© 2026 Sinon · Built for ETHGlobal Agentic Markets</p>
+          </div>
+        </footer>
       </main>
 
       <div className="hbg" aria-hidden="true" data-hbg="">

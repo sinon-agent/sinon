@@ -46,7 +46,8 @@ export function initSnap(scroll) {
   function move(dir) {
     const r = scroll.rests(),
       y = anim ? anim.to : scrollY;
-    const to = dir > 0 ? r.find((v) => v > y + 2) : [...r].reverse().find((v) => v < y - 2);
+    // A rest only a few pixels on (panels still easing into place) is not a step: skip it.
+    const to = dir > 0 ? r.find((v) => v > y + 40) : [...r].reverse().find((v) => v < y - 40);
     if (to !== undefined) glide(to);
   }
 
