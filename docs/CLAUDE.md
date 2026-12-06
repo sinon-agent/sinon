@@ -8,7 +8,7 @@ doc in the same PR.
 ## `sinon-design-v4.md`
 
 The team's internal design doc, in Indonesian, and the source of truth for scope while building.
-It must never name an external product as a reference (the guard blocks it). Before submission it is
-removed with `git rm` in its own commit (or replaced by an English version), because the public
-submission is English only. Removing it does not erase it from history, so keep it clean of anything
+It must never name an external product as a reference (the guard blocks it). The team kept it in the
+submission (6 Dec 2026) as a planning artifact, because the event asks for planning artifacts in
+the repository; it is the one Indonesian file. Removing it does not erase it from history, so keep it clean of anything
 that must not be public.
