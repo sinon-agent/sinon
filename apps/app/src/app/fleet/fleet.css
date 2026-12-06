@@ -1,4 +1,5 @@
-/* About Sinon, in the landing page's HUD voice: square tags, a pixel dossier, a line-up map. */
+/* About Sinon: sinonai.eth's records and the line-up map on the left, every soldier as one row
+   on the right, grouped by kind. */
 
 /* Kind dots: lead red, model solid, code hollow, target red ring. */
 .d {
@@ -21,77 +22,7 @@
   box-shadow: inset 0 0 0 1.5px var(--bronze);
 }
 
-/* ---------- The count strip ---------- */
-.cnt {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  font: 500 11px / 1 var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
-  background: rgba(10, 10, 11, 0.86);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.cnt > * {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 14px;
-  box-shadow:
-    inset -1px 0 0 var(--line),
-    inset 0 -1px 0 var(--line-soft);
-}
-.cnt__root {
-  font: 400 15px / 1 var(--font-pixel);
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--acc);
-}
-.cnt em {
-  flex: 1 1 auto;
-  justify-content: flex-end;
-  font-style: normal;
-  color: var(--ink-3);
-  box-shadow: none;
-}
-/* On a phone: the name across, the four counts two by two, the note across under them. */
-@media (max-width: 600px) {
-  .cnt {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .cnt__root,
-  .cnt em {
-    grid-column: 1 / -1;
-  }
-  .cnt > :nth-child(odd):not(.cnt__root):not(em) {
-    box-shadow: inset 0 -1px 0 var(--line-soft);
-  }
-  .cnt em {
-    justify-content: flex-start;
-  }
-}
-
-/* ---------- The line-up: map and dossier ---------- */
-.army__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-}
-.army__map {
-  display: grid;
-  align-content: space-between;
-  gap: 8px;
-  padding: 16px;
-  box-shadow: inset -1px 0 0 var(--line);
-  background:
-    radial-gradient(circle at 48% 50%, rgba(242, 18, 11, 0.08), transparent 55%),
-    repeating-radial-gradient(
-      circle at 48% 50%,
-      transparent 0 47px,
-      rgba(252, 252, 252, 0.05) 47px 48px
-    );
-}
+/* ---------- The line-up map ---------- */
 .map {
   display: block;
   width: 100%;
@@ -164,357 +95,162 @@
   stroke: var(--ink-1);
   stroke-width: 1.5;
 }
-.army__key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.army__key span {
-  display: inline-flex;
-  align-items: center;
-}
-.army__hint {
-  margin-left: auto;
-}
 
-/* The dossier on the picked soldier. */
-.dos {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.dos__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  height: 36px;
-  padding: 0 16px;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  box-shadow: inset 0 -1px 0 var(--line);
-}
-.dos__k {
-  color: var(--ink-1);
-}
-.dos[data-kind="lead"] .dos__k {
-  color: var(--acc);
-}
-.dos[data-kind="target"] .dos__k {
-  color: var(--bronze);
-}
-.dos__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px 16px;
-  animation: dos-in 360ms var(--ease-out);
-}
-.dos :where(p) {
-  margin: 0;
-}
-.dos__name {
-  font: 400 34px / 1 var(--font-pixel);
-  text-transform: uppercase;
-  color: var(--ink-1);
-  overflow-wrap: anywhere;
-}
-.dos__sub {
-  margin-top: -4px;
-  color: var(--acc);
-}
-.dos__sub.is-muted {
-  color: var(--ink-3);
-}
-.dos__role {
-  font: 400 13px / 1.55 var(--font-mono);
-  letter-spacing: 0;
-  color: var(--ink-2);
-}
-.dos__rec {
+.ab-b {
   display: grid;
-  margin: auto 0 0;
-  box-shadow: inset 0 1px 0 var(--line-soft);
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.6fr);
+  align-items: start;
+  gap: 16px;
 }
-.dos__rec > div {
-  display: flex;
-  justify-content: space-between;
+.ab-b__id {
+  position: sticky;
+  top: 16px;
+}
+.ab-b__map {
+  padding: 8px 16px 4px;
+  box-shadow: inset 0 -1px 0 var(--line);
+  background: repeating-radial-gradient(
+    circle at 48% 50%,
+    transparent 0 39px,
+    rgba(252, 252, 252, 0.05) 39px 40px
+  );
+}
+.ab-kv {
+  display: grid;
+  margin: 0;
+  padding: 4px 16px 8px;
+}
+.ab-kv > div {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
   gap: 12px;
   padding: 8px 0;
   box-shadow: inset 0 -1px 0 var(--line-soft);
 }
-.dos__rec dt {
-  color: var(--ink-3);
-}
-.dos__rec dd {
-  margin: 0;
-  color: var(--ink-1);
-}
-.dos__note {
-  margin-top: auto;
-  padding-top: 8px;
-  font: 400 12px / 1.5 var(--font-mono);
-  color: var(--ink-3);
-  box-shadow: inset 0 1px 0 var(--line-soft);
-}
-.dos__go {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  text-decoration: none;
-}
-@keyframes dos-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-@media (max-width: 760px) {
-  .army__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .army__map {
-    box-shadow: inset 0 -1px 0 var(--line);
-  }
-  .dos__name {
-    font-size: 28px;
-  }
-  .map__n text {
-    font-size: 12px;
-    letter-spacing: 0.02em;
-  }
-}
-
-/* ---------- How a verdict is written ---------- */
-.stp {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.stp li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px 14px;
-  box-shadow: inset -1px 0 0 var(--line);
-}
-.stp li:last-child {
+.ab-kv > div:last-child {
   box-shadow: none;
 }
-/* An arrow on each divider: the scan moves left to right. */
-.stp li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 22px;
-  right: -4px;
-  z-index: 1;
-  width: 7px;
-  height: 7px;
-  background: #0a0a0b;
-  box-shadow:
-    inset -1px -1px 0 var(--ink-3),
-    inset 0 0 0 0 transparent;
-  transform: rotate(-45deg);
-}
-.stp__i {
-  font: 400 22px / 1 var(--font-pixel);
-  color: var(--ink-2);
-}
-.stp__s {
-  font-size: 11px;
-  letter-spacing: 0.08em;
+.ab-kv dt {
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--ink-3);
 }
-.stp .is-key {
-  background: rgba(242, 18, 11, 0.08);
-}
-.stp .is-key .stp__i,
-.stp .is-key .stp__s {
-  color: var(--acc);
-}
-.stp .is-end .stp__i {
-  color: var(--pass);
-}
-.stp__who,
-.stp__out {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-}
-.stp__out {
-  gap: 8px;
-  font-size: 11px;
+.ab-kv dd {
+  margin: 0;
   overflow-wrap: anywhere;
+  color: var(--ink-1);
 }
-.chip {
-  display: inline-flex;
-  align-items: center;
-  height: 24px;
-  padding: 0 8px;
-  border: 0;
-  font: 500 11px / 1 var(--font-mono);
+
+.ab-grp + .ab-grp {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.ab-grp__h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 14px 16px 6px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-2);
-  background: rgba(10, 10, 11, 0.86);
-  box-shadow: inset 0 0 0 1px rgba(252, 252, 252, 0.16);
-  cursor: pointer;
-}
-.chip i {
-  width: 6px;
-  height: 6px;
-  margin-right: 7px;
-  background: var(--ink-1);
-}
-.chip--code i {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px var(--ink-1);
-}
-.chip[aria-pressed="true"] {
-  color: #0a0a0b;
-  background: var(--acc);
-  box-shadow: none;
-}
-.chip[aria-pressed="true"] i {
-  background: #0a0a0b;
-  box-shadow: none;
-}
-.chip:focus-visible {
-  outline: 1px solid var(--acc);
-  outline-offset: 2px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .chip:hover {
-    color: var(--ink-1);
-    box-shadow: inset 0 0 0 1px var(--acc);
-  }
-}
-@media (max-width: 760px) {
-  .stp {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .stp li {
-    display: grid;
-    grid-template-columns: 40px 96px minmax(0, 1fr);
-    align-items: baseline;
-    gap: 8px;
-    padding: 12px 16px;
-    box-shadow: inset 0 -1px 0 var(--line);
-  }
-  .stp li:not(:last-child)::after {
-    display: none;
-  }
-  .stp__who {
-    flex-flow: row wrap;
-  }
-}
-
-/* ---------- sinonai.eth, as the terminal reads it ---------- */
-.tm__body {
-  padding: 16px;
-  font: 400 12px / 1.7 var(--font-mono);
-  letter-spacing: 0;
-}
-.tm__cmd {
-  margin: 0 0 6px;
   color: var(--ink-1);
 }
-.tm__cmd b,
-.tm__ctx summary b {
+.ab-grp__h > span:first-child {
+  display: inline-flex;
+  align-items: center;
+}
+.ab-grp__h b {
+  margin-left: 8px;
   font-weight: 500;
-  color: var(--acc);
-}
-.tm__kv {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0 24px;
-  margin: 0 0 14px;
-  padding-left: 16px;
-}
-.tm__kv > div {
-  display: contents;
-}
-.tm__kv dt {
   color: var(--ink-3);
 }
-.tm__kv dd {
+.ab-grp__say {
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+}
+.ab-roll {
   margin: 0;
-  color: var(--ink-1);
-  overflow-wrap: anywhere;
-}
-.tm__ctx {
-  margin: 0 0 14px;
-}
-.tm__ctx summary {
-  color: var(--ink-1);
-  cursor: pointer;
+  padding: 0 0 6px;
   list-style: none;
 }
-.tm__ctx summary::-webkit-details-marker {
-  display: none;
+.ab-roll__r {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.6fr) minmax(120px, auto);
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 16px;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+  transition:
+    background-color 240ms var(--ease-out),
+    box-shadow 240ms var(--ease-out);
 }
-.tm__ctx summary::after {
-  content: " [+]";
-  color: var(--ink-3);
+.ab-roll__r:last-child {
+  box-shadow: none;
 }
-.tm__ctx[open] summary::after {
-  content: " [−]";
+.ab-roll__r.is-on {
+  background: rgba(242, 18, 11, 0.07);
+  box-shadow: inset 2px 0 0 var(--acc);
 }
-.tm__ctx summary:focus-visible {
-  outline: 1px solid var(--acc);
-  outline-offset: 2px;
+.ab-roll__n {
+  font: 400 20px / 1.05 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--ink-1);
 }
-.tm__ctx pre {
-  max-height: 280px;
-  margin: 6px 0 0;
-  padding-left: 16px;
-  overflow: auto;
-  font: inherit;
-  color: var(--ink-2);
-  white-space: pre-wrap;
+.ab-roll__n > span {
+  display: block;
+  margin-top: 4px;
+  font: 500 11px / 1.3 var(--font-mono);
+  letter-spacing: 0.02em;
+  text-transform: none;
   overflow-wrap: anywhere;
 }
-.tm__cur {
-  display: inline-block;
-  width: 8px;
-  height: 14px;
-  vertical-align: -2px;
-  background: var(--acc);
-  animation: tm-blink 1s steps(1) infinite;
+.ab-roll__ens {
+  color: var(--acc);
 }
-@keyframes tm-blink {
-  50% {
-    opacity: 0;
-  }
+.ab-roll__d {
+  font: 400 12.5px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-2);
 }
-@media (max-width: 600px) {
-  .tm__kv {
+.ab-roll__x {
+  justify-self: end;
+  text-align: right;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+@media (max-width: 1100px) {
+  .ab-b {
     grid-template-columns: minmax(0, 1fr);
   }
-  .tm__kv dd {
-    margin-bottom: 8px;
+  .ab-b__id {
+    position: static;
+  }
+  .ab-b__map {
+    max-width: 560px;
+    margin: 0 auto;
+    background: none;
+  }
+}
+@media (max-width: 640px) {
+  .ab-roll__r {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ab-roll__x {
+    justify-self: start;
+    text-align: left;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .map__e--red,
-  .tm__cur,
-  .dos__body {
+  .map__e--red {
     animation: none;
   }
-  .map__lock {
+  .map__lock,
+  .ab-roll__r {
     transition: none;
   }
 }

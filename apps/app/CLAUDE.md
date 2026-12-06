@@ -77,11 +77,13 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   `POST /v1/demo/guarded-pay` (the backend holds the buyer key): Achilles-Seller should come back
   blocked with its revert name and no tx, the verified seller paid with its tx. The page shows only
   what the backend answered; amounts are not shown because the response does not carry them.
-- `src/app/fleet/` ("About Sinon"), in the landing page's HUD voice: a count strip, the line-up
-  map (`army.ts`, same layout as the landing's army panel) with a dossier on the picked soldier,
-  the scan steps, and `sinonai.eth` as a terminal reads it. ENS descriptions and records are read
-  live; only the four internal soldiers (no ENS name) carry fixed roles. Kept off the verdict page
-  so readers never mistake Sinon's agents for what they check.
+- `src/app/fleet/` ("About Sinon"): on the left `sinonai.eth`'s records under the line-up map
+  (`graph.tsx`, `army.ts`, same layout as the landing's army panel); on the right every soldier as
+  one row, grouped by kind (lead, model, code, targets), with its ENS name, its live description and
+  the scan steps it takes; a target row links to its verdict. Picking a node on the map marks its
+  row. ENS descriptions and records are read live; only the internal soldiers (no ENS name) carry
+  fixed roles. Kept off the verdict page so readers never mistake Sinon's agents for what they
+  check.
 - Every page uses the full width beside the sidebar, so their edges line up.
 - `src/components/sidebar.tsx`: the frame. A bar across the top with the prompt and what the
   console talks to (network, backend `/health` every 30 s, the wallet from `lib/session.ts`), and a
