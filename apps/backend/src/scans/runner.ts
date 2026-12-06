@@ -2,6 +2,7 @@ import type { Published } from "@sinon/ens/node";
 import type { HederaNetwork } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
 import { createHederaPayer } from "../modules/hedera-payer.ts";
+import { buyerRunner } from "./buyer-runner.ts";
 import { replayRunner } from "./replay-runner.ts";
 import type { RunContext, RunResult, ScanRunner } from "./routes.ts";
 import type { Scan } from "./store.ts";
@@ -21,6 +22,12 @@ export interface RunnerConfig {
   ledger?: (entry: LedgerEntry) => Promise<void>;
   /** Injected for integration tests that drive an in-process seller; defaults to global fetch. */
   fetch?: typeof fetch;
+  /** Buyer scans (Diomedes). Without Helen's account a buyer scan refuses loudly. */
+  buyer?: {
+    sellerAccount?: string;
+    /** Dev only: deliver missions to localhost buyers. */
+    allowPrivateTargets?: boolean;
+  };
 }
 
 /**
@@ -31,12 +38,38 @@ export interface RunnerConfig {
 export type VerdictPublisher = (scan: Scan, result: RunResult) => Promise<Published | null>;
 
 /**
- * The live scan runner: Patroclus buys once from the target and replays the proof, Calchas reads
- * the Mirror Node and decides. Without the test buyer keys it refuses loudly rather than faking a
- * verdict, so a paid scan never ends as a silent success. An optional publisher writes the result
- * to HCS and ENS once Calchas has judged.
+ * The live scan runner. Seller targets: Patroclus buys once from the target and replays the proof.
+ * Buyer targets: Diomedes hands the buyer a mission against Helen and reads its payments. Either
+ * way Calchas reads the Mirror Node and decides. Without the keys or accounts a path needs it
+ * refuses loudly rather than faking a verdict, so a paid scan never ends as a silent success. An
+ * optional publisher writes the result to HCS and ENS once Calchas has judged.
  */
 export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): ScanRunner {
+  const seller = sellerRunner(cfg);
+  const helen = cfg.buyer?.sellerAccount;
+  const buyer: ScanRunner = helen
+    ? buyerRunner({
+        network: cfg.network,
+        sellerAccount: helen,
+        // Payments and Helen's refund reach the Mirror Node seconds after the buyer reports back.
+        activityRetries: 20,
+        activityRetryMs: 1500,
+        ...(cfg.buyer?.allowPrivateTargets ? { allowPrivateTargets: true } : {}),
+        ...(cfg.ledger ? { ledger: cfg.ledger } : {}),
+        ...(cfg.fetch ? { fetch: cfg.fetch } : {}),
+      })
+    : async () => {
+        throw new Error("HELEN_ACCOUNT_ID is not set, cannot run a buyer scan");
+      };
+  // Dispatch by target kind: buyer targets get Diomedes, sellers keep the Patroclus replay path.
+  const inner: ScanRunner = (scan, ctx) =>
+    scan.target.kind === "buyer" ? buyer(scan, ctx) : seller(scan, ctx);
+  if (!publish) return inner;
+  return withPublish(inner, publish);
+}
+
+/** The seller-side runner: Patroclus replay, then Calchas. */
+function sellerRunner(cfg: RunnerConfig): ScanRunner {
   if (!cfg.accountId || !cfg.privateKey) {
     return async () => {
       throw new Error(
@@ -55,7 +88,7 @@ export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): Sca
       maxAmountPerPayment: cfg.maxPerPayment,
     })),
   });
-  const inner = replayRunner({
+  return replayRunner({
     network: cfg.network,
     pay: payer.pay,
     assets: cfg.assets,
@@ -67,9 +100,6 @@ export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): Sca
     ...(cfg.ledger ? { ledger: cfg.ledger } : {}),
     ...(cfg.fetch ? { fetch: cfg.fetch } : {}),
   });
-
-  if (!publish) return inner;
-  return withPublish(inner, publish);
 }
 
 /**
