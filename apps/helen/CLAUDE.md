@@ -26,3 +26,7 @@ What she never does:
 - Count as revenue. Her income is ours and is never written as revenue. The `refund` ledger line
   is written by Diomedes in the backend after it reads the refund back on the Mirror Node, so the
   ledger key stays in one process.
+
+Consent token: `SINON_TOKEN` at start, and with `ADMIN_SECRET` set (32+ chars) `PUT /admin/token`
+(`Authorization: Bearer <secret>`, body `{"token": "<hex>"}`) replaces it without a restart, since
+Sinon issues a new token with every challenge. Without the secret the route does not exist.

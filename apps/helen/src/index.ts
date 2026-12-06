@@ -4,6 +4,11 @@ import { createSeller, hederaAccepts } from "@sinon/x402";
 import { createHelen } from "./app.ts";
 import { sinonScanLookup } from "./scan-lookup.ts";
 
+const adminSecret = process.env.ADMIN_SECRET;
+if (adminSecret !== undefined && adminSecret !== "" && adminSecret.length < 32) {
+  throw new Error("ADMIN_SECRET must be at least 32 characters, or unset");
+}
+
 function required(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`missing env ${name}, see apps/helen/.env.example`);
@@ -54,6 +59,7 @@ const app = createHelen({
     ? { lookupScan: sinonScanLookup(process.env.SINON_API_URL, network) }
     : {}),
   token: process.env.SINON_TOKEN,
+  ...(adminSecret ? { adminSecret } : {}),
   onRefund: (refund) => console.log("refunded", JSON.stringify(refund)),
 });
 

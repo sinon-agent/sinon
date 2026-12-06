@@ -2,6 +2,7 @@ import { assetMoves, type MirrorTransaction, toMirrorTxId } from "@sinon/hedera"
 import { decodePaymentSignatureHeader, encodePaymentRequiredHeader } from "@x402/core/http";
 import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { Hono } from "hono";
+import { consentTokenRoutes } from "./consent-token.ts";
 
 export interface SettleOutcome {
   success: boolean;
@@ -43,6 +44,8 @@ export interface HelenDeps {
   lookupScan?(scanId: string): Promise<CanaryTarget | null>;
   /** Token served at /.well-known/sinon.json. */
   token?: string;
+  /** Enables `PUT /admin/token` to replace the token without a restart. Unset: no such route. */
+  adminSecret?: string;
   onRefund?(refund: Refund): void;
   onRefundError?(err: unknown): void;
 }
@@ -143,9 +146,10 @@ export function createHelen(deps: HelenDeps) {
   }
 
   app.get("/health", (c) => c.json({ ok: true }));
-  app.get("/.well-known/sinon.json", (c) =>
-    deps.token ? c.json({ token: deps.token }) : c.json({ error: "no token" }, 404),
-  );
+  consentTokenRoutes(app, {
+    ...(deps.token ? { token: deps.token } : {}),
+    ...(deps.adminSecret ? { adminSecret: deps.adminSecret } : {}),
+  });
   app.get("/.well-known/agent-card.json", (c) =>
     c.json({
       name: "Helen",
