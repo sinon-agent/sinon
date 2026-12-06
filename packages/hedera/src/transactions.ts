@@ -1,4 +1,4 @@
-import { type HederaNetwork, mirrorNodeUrl } from "./networks.ts";
+import { type HederaNetwork, mirrorFetch, mirrorNodeUrl } from "./networks.ts";
 
 export const HBAR_ASSET = "0.0.0";
 
@@ -56,7 +56,7 @@ export function assetMoves(tx: MirrorTransaction, asset: string): Map<string, bi
 export async function readTransaction(
   network: HederaNetwork,
   txId: string,
-  doFetch: typeof fetch = fetch,
+  doFetch: typeof fetch = mirrorFetch(),
 ): Promise<MirrorTransaction | null> {
   const url = `${mirrorNodeUrl(network)}/api/v1/transactions/${toMirrorTxId(txId)}`;
   let res: Response;
@@ -81,7 +81,7 @@ export async function readAccountTransactions(
   network: HederaNetwork,
   account: string,
   since: string,
-  doFetch: typeof fetch = fetch,
+  doFetch: typeof fetch = mirrorFetch(),
   limit = 100,
 ): Promise<MirrorTransaction[] | null> {
   const seconds = Math.max(0, Math.floor(Date.parse(since) / 1000) - 2);

@@ -1,7 +1,7 @@
 import type { Client } from "@hiero-ledger/sdk";
 import { z } from "zod";
 import { submitJson, type WrittenEntry } from "./ledger.ts";
-import { type HederaNetwork, mirrorNodeUrl } from "./networks.ts";
+import { type HederaNetwork, mirrorFetch, mirrorNodeUrl } from "./networks.ts";
 
 /**
  * The accounts the team holds keys for, published on the public registry topic (the one with
@@ -42,7 +42,7 @@ export async function publishTeamAccounts(
 export async function readTeamAccounts(
   network: HederaNetwork,
   topicId: string,
-  doFetch: typeof fetch = fetch,
+  doFetch: typeof fetch = mirrorFetch(),
 ): Promise<{ accounts: string[]; sequenceNumber: number } | null> {
   const res = await doFetch(
     `${mirrorNodeUrl(network)}/api/v1/topics/${topicId}/messages?order=desc&limit=25`,

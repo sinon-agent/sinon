@@ -1,6 +1,6 @@
 import type { LedgerEntry } from "@sinon/shared";
 import { decodeEntry } from "./ledger.ts";
-import { type HederaNetwork, mirrorNodeUrl } from "./networks.ts";
+import { type HederaNetwork, mirrorFetch, mirrorNodeUrl } from "./networks.ts";
 
 export interface LedgerRecord {
   sequenceNumber: number;
@@ -32,7 +32,7 @@ export async function readLedger({
   network,
   topicId,
   limit = 500,
-  fetch: doFetch = fetch,
+  fetch: doFetch = mirrorFetch(),
 }: ReadLedgerOptions): Promise<LedgerRecord[]> {
   const base = mirrorNodeUrl(network);
   const records: LedgerRecord[] = [];
@@ -78,7 +78,7 @@ export async function readLedgerSince({
   network,
   topicId,
   afterSequence,
-  fetch: doFetch = fetch,
+  fetch: doFetch = mirrorFetch(),
 }: ReadLedgerSinceOptions): Promise<{ records: LedgerRecord[]; lastSequence: number }> {
   const base = mirrorNodeUrl(network);
   const records: LedgerRecord[] = [];
