@@ -1,4 +1,4 @@
-import type { HederaNetwork } from "@sinon/hedera";
+import { type HederaNetwork, hashscanTx } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
 import { calchas, mirrorSettlementReader, type SettlementReader } from "../modules/calchas.ts";
 import { type Attempt, type PatroclusDeps, patroclus } from "../modules/patroclus.ts";
@@ -76,7 +76,8 @@ export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
     });
 
     // Patroclus made one real purchase into the target before replaying its proof. Record it as a
-    // cost so the scan's profit can be read; the settlement tx is captured in the Calchas evidence.
+    // cost so the scan's profit can be read, carrying the purchase settlement tx so the treasury
+    // can link the cost to HashScan.
     if (deps.ledger) {
       try {
         await deps.ledger({
@@ -84,6 +85,12 @@ export function replayRunner(deps: ReplayRunnerDeps): ScanRunner {
           type: "cost",
           lane: deps.network === "hedera:mainnet" ? "mainnet" : "testnet",
           network: deps.network,
+          ...(result.purchaseTxId
+            ? {
+                txId: result.purchaseTxId,
+                explorerUrl: hashscanTx(deps.network, result.purchaseTxId),
+              }
+            : {}),
           asset: result.paid.asset,
           amount: result.paid.amount,
           purpose: "target purchase (patroclus)",

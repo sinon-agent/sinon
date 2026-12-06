@@ -1,4 +1,4 @@
-import { decodePaymentRequiredHeader } from "@x402/core/http";
+import { decodePaymentRequiredHeader, decodePaymentResponseHeader } from "@x402/core/http";
 import type { PaymentRequirements } from "@x402/core/types";
 
 /** Kinds of request Patroclus sends, all carrying the one proof it paid for. */
@@ -7,6 +7,8 @@ export type AttemptKind = "purchase" | "sequential" | "parallel" | "replay-path"
 export interface Attempt {
   kind: AttemptKind;
   status: number;
+  /** The settlement this attempt moved on-chain, when the seller reported one. */
+  txId?: string;
 }
 
 export interface PaidRequirement {
@@ -19,6 +21,11 @@ export interface PaidRequirement {
 export interface PatroclusResult {
   /** The single payment Patroclus made, and that every attempt replays. */
   paid: PaidRequirement;
+  /**
+   * The settlement that actually moved funds: the first legitimate purchase the seller settled,
+   * never a replay that reused the proof without settling. Absent if no settlement was reported.
+   */
+  purchaseTxId?: string;
   attempts: Attempt[];
   /** How many attempts answered 2xx. Patroclus counts; it never judges. */
   responses: number;
@@ -87,7 +94,17 @@ export async function patroclus(deps: PatroclusDeps): Promise<PatroclusResult> {
   const { header } = await deps.pay(accept);
   const send = async (kind: AttemptKind, url: string): Promise<Attempt> => {
     const res = await doFetch(url, { headers: { "payment-signature": header } });
-    return { kind, status: res.status };
+    let txId: string | undefined;
+    const settlement = res.headers.get("payment-response");
+    if (settlement) {
+      try {
+        const settled = decodePaymentResponseHeader(settlement);
+        if (settled.success) txId = settled.transaction;
+      } catch {
+        // A malformed settlement header is ignored; the response status still counts.
+      }
+    }
+    return { kind, status: res.status, ...(txId ? { txId } : {}) };
   };
 
   const attempts: Attempt[] = [];
@@ -101,6 +118,8 @@ export async function patroclus(deps: PatroclusDeps): Promise<PatroclusResult> {
   attempts.push(...parallel);
   attempts.push(await send("replay-path", `${deps.endpoint}-replay`));
 
+  const purchaseTxId = attempts.find((a) => a.txId !== undefined)?.txId;
+
   return {
     paid: {
       network: accept.network,
@@ -108,6 +127,7 @@ export async function patroclus(deps: PatroclusDeps): Promise<PatroclusResult> {
       amount: accept.amount,
       payTo: accept.payTo,
     },
+    ...(purchaseTxId ? { purchaseTxId } : {}),
     attempts,
     responses: attempts.filter((a) => isOk(a.status)).length,
     startedAt,

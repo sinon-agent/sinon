@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { encodePaymentResponseHeader } from "@x402/core/http";
 import type { PaymentRequirements } from "@x402/core/types";
 import { PatroclusError, patroclus } from "./patroclus.ts";
 
@@ -65,6 +66,51 @@ test("one payment buys N responses, counted and never judged", async () => {
     payTo: "0.0.11740245",
   });
   assert.ok(urls.includes("http://target.test/api/data-replay"), "replayed to the sibling path");
+});
+
+test("captures the settlement tx of the first legit purchase, not of a replay", async () => {
+  const purchaseTx = "0.0.7162784-1796527739-512436242";
+  const accepts = [hbar];
+  let settled = false;
+  // The vulnerable seller settles the first paid request, then serves replays without settling,
+  // so only the purchase carries a payment-response header.
+  const fetch = (async (_input: Request | string | URL, init?: RequestInit) => {
+    const hasProof = Boolean(
+      (init?.headers as Record<string, string> | undefined)?.["payment-signature"],
+    );
+    if (!hasProof) return new Response(JSON.stringify({ accepts }), { status: 402 });
+    if (!settled) {
+      settled = true;
+      return new Response(JSON.stringify({ dataset: "ok" }), {
+        status: 200,
+        headers: {
+          "payment-response": encodePaymentResponseHeader({
+            success: true,
+            transaction: purchaseTx,
+            network: "hedera:testnet",
+          }),
+        },
+      });
+    }
+    return new Response(JSON.stringify({ dataset: "ok" }), { status: 200 });
+  }) as unknown as typeof globalThis.fetch;
+
+  const result = await patroclus({
+    endpoint: "http://target.test/api/data",
+    assets: ["0.0.0"],
+    replays: 3,
+    fetch,
+    pay: async () => ({ header: "PROOF" }),
+  });
+
+  assert.equal(result.purchaseTxId, purchaseTx);
+  assert.equal(result.attempts[0]?.kind, "purchase");
+  assert.equal(result.attempts[0]?.txId, purchaseTx);
+  assert.equal(
+    result.attempts.filter((a) => a.txId !== undefined).length,
+    1,
+    "only the purchase settled; replays carried no settlement",
+  );
 });
 
 test("rejects a target that does not require payment", async () => {
