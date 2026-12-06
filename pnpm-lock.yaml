@@ -297,6 +297,34 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
+  apps/helen:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^1.19.19
+        version: 1.19.19(hono@4.13.23)
+      '@sinon/hedera':
+        specifier: workspace:*
+        version: link:../../packages/hedera
+      '@sinon/x402':
+        specifier: workspace:*
+        version: link:../../packages/x402
+      '@x402/core':
+        specifier: ~2.33.0
+        version: 2.33.0
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
+    devDependencies:
+      '@sinon/tsconfig':
+        specifier: workspace:*
+        version: link:../../packages/tsconfig
+      '@types/node':
+        specifier: ^22.20.7
+        version: 22.20.7
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   apps/landing:
     dependencies:
       meshoptimizer:
