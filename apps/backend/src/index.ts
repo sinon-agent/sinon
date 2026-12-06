@@ -159,7 +159,7 @@ const app = createApp({
     },
     consent: {
       accountKey: mirrorAccountKey(network),
-      wellKnown: fetchWellKnown(),
+      wellKnown: fetchWellKnown({ allowPrivateTargets: config.allowPrivateTargets }),
       now: () => new Date(),
     },
     runner,

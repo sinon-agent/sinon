@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isPublicUrl, recon } from "./recon.ts";
+import { isPublicAddress, isPublicUrl, recon, resolvesPublic } from "./recon.ts";
 
 const header = (doc: unknown) => Buffer.from(JSON.stringify(doc)).toString("base64");
 
@@ -75,4 +75,46 @@ test("private and loopback hosts are not public", () => {
     assert.equal(isPublicUrl(u), false, u);
   }
   assert.equal(isPublicUrl("https://bot.example/api"), true);
+});
+
+test("isPublicAddress rejects private, loopback, link-local and CGNAT addresses", () => {
+  for (const ip of ["127.0.0.1", "10.0.0.5", "169.254.169.254", "192.168.1.1", "100.64.0.1", "::1"])
+    assert.equal(isPublicAddress(ip), false, ip);
+  assert.equal(isPublicAddress("93.184.216.34"), true);
+  assert.equal(isPublicAddress("not-an-ip"), false);
+});
+
+test("resolvesPublic rejects a public name whose resolver returns a private address", async () => {
+  for (const address of ["127.0.0.1", "10.0.0.5", "169.254.169.254"]) {
+    assert.equal(await resolvesPublic("https://rebind.example", async () => [address]), false);
+  }
+});
+
+test("resolvesPublic accepts a name resolving only to public addresses", async () => {
+  assert.equal(await resolvesPublic("https://bot.example", async () => ["93.184.216.34"]), true);
+});
+
+test("resolvesPublic rejects when any one of several addresses is private", async () => {
+  const resolve = async () => ["93.184.216.34", "10.0.0.5"];
+  assert.equal(await resolvesPublic("https://rebind.example", resolve), false);
+});
+
+test("resolvesPublic rejects a literal private IP without resolving", async () => {
+  let called = false;
+  const resolve = async () => {
+    called = true;
+    return ["93.184.216.34"];
+  };
+  assert.equal(await resolvesPublic("http://10.0.0.5", resolve), false);
+  assert.equal(called, false);
+});
+
+test("resolvesPublic rejects when the resolver throws or returns nothing", async () => {
+  assert.equal(
+    await resolvesPublic("https://nxdomain.example", async () => {
+      throw new Error("ENOTFOUND");
+    }),
+    false,
+  );
+  assert.equal(await resolvesPublic("https://empty.example", async () => []), false);
 });
