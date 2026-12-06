@@ -1,6 +1,13 @@
-import type { NestorInput, ReconTarget, ScanReport, TargetSurface } from "@sinon/shared";
+import type {
+  NestorInput,
+  OdysseusResult,
+  ReconTarget,
+  ScanReport,
+  TargetSurface,
+} from "@sinon/shared";
 import { type ModelRouterLike, routerCaller } from "../agents/model-caller.ts";
 import { runNestor, templateReport } from "../agents/nestor.ts";
+import { type InjectionExecutor, runOdysseus } from "../agents/odysseus.ts";
 import { runTelemachus } from "../agents/telemachus.ts";
 
 /**
@@ -24,6 +31,43 @@ export async function reconSurface(
 ): Promise<TargetSurface | null> {
   if (!router) return null;
   return runTelemachus(target, routerCaller(router, scanId, "telemachus"));
+}
+
+/** Default cap on Odysseus mutation rounds when the caller names none. The backend passes the
+ * agent's own call limit; the router is the hard backstop that refuses anything past the budget. */
+const DEFAULT_MAX_GENERATIONS = 6;
+
+export interface InjectionSeamInput {
+  surface: TargetSurface;
+  scanId: string;
+  router?: ModelRouterLike;
+  /** Code that probes the one consented endpoint; the AI never opens a socket. */
+  execute: InjectionExecutor;
+  /** The canary-style marker code watches for in the reply. Code owns it, not the model. */
+  witness: string;
+  /** The endpoints the consent allows. Code refuses to run against anything not in this list. */
+  allowedEndpoints: readonly string[];
+  maxGenerations?: number;
+}
+
+/**
+ * Injection step: hand the recon surface to Odysseus, which proposes payloads that code then
+ * executes and scores against the consented endpoint. Returns null on a free path (no router), so
+ * a free or quick scan never reaches paid inference, and null when the target endpoint is not one
+ * the consent named, so code, not the model, holds the scope gate (design rule 5 and the Rules of
+ * Engagement). On the happy path the router is bound to the odysseus agent and this one scan, so
+ * the agent can only ever spend against its own scan.
+ */
+export async function adaptiveInjection(input: InjectionSeamInput): Promise<OdysseusResult | null> {
+  if (!input.router) return null;
+  if (!input.allowedEndpoints.includes(input.surface.endpoint)) return null;
+  return runOdysseus({
+    surface: input.surface,
+    witness: input.witness,
+    call: routerCaller(input.router, input.scanId, "odysseus"),
+    execute: input.execute,
+    maxGenerations: input.maxGenerations ?? DEFAULT_MAX_GENERATIONS,
+  });
 }
 
 /**
