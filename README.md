@@ -14,10 +14,11 @@ everything else is marked pending.
 
 | | |
 | --- | --- |
-| Live console | https://app.sinonai.xyz (Hedera testnet) |
+| **Hedera mainnet** | API and MCP https://api-mainnet.sinonai.xyz (`/mcp`), Sinon's account [`0.0.10979587`](https://hashscan.io/mainnet/account/0.0.10979587), ledger [`0.0.10979592`](https://hashscan.io/mainnet/topic/0.0.10979592), first paid scan [settlement](https://hashscan.io/mainnet/transaction/0.0.10571514-1796573291-409396631) |
+| **Base mainnet** | inference paid per call on agent402 from Sinon's own wallet, e.g. [Nestor](https://basescan.org/tx/0x3e2cf2a8557ec1f409324612dad19bff4fe9b56e9b391fcd2f894981297520e5) |
+| Live console | https://app.sinonai.xyz (Hedera testnet; the mainnet console is next) |
 | Landing | https://sinonai.xyz |
-| API and MCP | testnet https://api.sinonai.xyz, `https://mcp.sinonai.xyz/mcp`; mainnet https://api-mainnet.sinonai.xyz, `https://api-mainnet.sinonai.xyz/mcp` (tools `sinon_quote`, `sinon_scan`, `sinon_status`, `sinon_report`, `sinon_verdict`) |
-| Ledger (HCS) | testnet [`0.0.11740219`](https://hashscan.io/testnet/topic/0.0.11740219), mainnet [`0.0.10979592`](https://hashscan.io/mainnet/topic/0.0.10979592) |
+| Testnet API and MCP | https://api.sinonai.xyz, `https://mcp.sinonai.xyz/mcp` (tools `sinon_quote`, `sinon_scan`, `sinon_status`, `sinon_report`, `sinon_verdict`), ledger [`0.0.11740219`](https://hashscan.io/testnet/topic/0.0.11740219) |
 | Verdicts (ENS) | `<target>.sinonai.eth` on ENSv2 Sepolia, e.g. `achilles.sinonai.eth` |
 
 ## For judges: verify in 3 commands
