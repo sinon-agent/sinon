@@ -333,15 +333,22 @@ export function initMotion(cloud, scroll, { header, stage } = {}) {
     } else wake();
   });
 
-  // Start in the pose of wherever the page was loaded.
-  const t0 = scroll.at(scrollY);
-  for (const k of STORY_KEYS) {
-    s[k].t = t0[k];
-    s[k].snap();
+  // Put the scene straight into the pose of the current scroll, with no travel: on load, and
+  // when the logo sends the page back to the top under the loading screen.
+  function reset() {
+    const t0 = scroll.at(scrollY);
+    for (const k of STORY_KEYS) {
+      s[k].t = t0[k];
+      s[k].snap();
+    }
+    s.fx.snap();
+    s.fy.snap();
+    // Beats already passed are over; one the page opens on plays from its start.
+    for (const k in BEATS) clock[k] = t0.rush[k] ? BEATS[k] : 0;
+    runAmt = 0;
+    wake();
   }
-  // Beats already passed are over; one the page opens on plays from its start.
-  for (const k in BEATS) clock[k] = t0.rush[k] ? BEATS[k] : 0;
-  wake();
+  reset();
 
-  return { wake };
+  return { wake, reset };
 }

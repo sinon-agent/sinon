@@ -6,6 +6,7 @@ import { initCloud } from "./cloud.js";
 import { initGlow } from "./glow.js";
 import { initHeader, initHero } from "./header.js";
 import { initLedger } from "./ledger.js";
+import { initLoader, replayLoader } from "./loader.js";
 import { initMotion } from "./motion.js";
 import { initParallax } from "./parallax.js";
 import { initPersuade } from "./persuade.js";
@@ -25,6 +26,7 @@ export function start() {
 
   const stage = document.querySelector("[data-stage]");
   const cloud = initCloud(stage);
+  initLoader(cloud.ready);
 
   const sec = (k) => document.querySelector(`[data-screen="${k}"]`);
   const scroll = initScroll({
@@ -112,6 +114,17 @@ export function start() {
       window.__site = { cloud, header, motion };
       initArmy(document.querySelector("[data-army]"), cloud, motion.wake);
       initParallax(stage, { persuade: sec("persuade"), breach: sec("breach") });
+      // The logo shows the loading screen and opens the page at the top again, as a fresh load.
+      document.querySelector(".hd__brand")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation(); // not the in-page glide (snap.js)
+        replayLoader(() => {
+          scrollTo({ top: 0, behavior: "instant" });
+          history.replaceState(null, "", location.pathname + location.search);
+          root.classList.remove("is-hero-out");
+          motion.reset();
+        });
+      });
     })
     .catch((err) => console.error("Sinon: the bust failed to load", err));
 }

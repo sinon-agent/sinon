@@ -7,6 +7,34 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://app.sinonai.xyz";
 export default function Home() {
   return (
     <>
+      {/* The loading screen: shown while the scene's models download, then it fades away. */}
+      <div className="ld" data-loader="" role="status" aria-live="polite">
+        <div className="ld__in">
+          <p className="ld__cmd">
+            <img className="ld__mark" src="assets/sinon-mark.svg" alt="" width="20" height="20" />
+            <span className="ld__path">~/sinon</span>
+            <span className="ld__sign">$</span> load --army
+          </p>
+          <p className="ld__pct">
+            <span data-loader-pct="">000</span>
+            <span className="ld__unit">%</span>
+          </p>
+          <div className="ld__bar" aria-hidden="true">
+            <i className="ld__fill" data-loader-bar=""></i>
+          </div>
+          <ul className="ld__parts">
+            {["bust", "horse", "soldier", "hero"].map((n) => (
+              <li key={n} data-loader-part={n}>
+                <i className="ld__dot" aria-hidden="true"></i>
+                {n}
+              </li>
+            ))}
+          </ul>
+          <p className="ld__say" data-loader-say="">
+            Raising the horse
+          </p>
+        </div>
+      </div>
       <header className="hd" data-header="">
         <div className="hd__lead">
           <a className="hd__brand" href="#top" aria-label="Sinon, back to the top">
