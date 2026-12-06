@@ -501,7 +501,7 @@ function describe(e: ScanEvent): ReactNode {
     case "verdict:done":
       return (
         <>
-          {n ?? DASH} answers counted against the settlements on chain.{link}
+          {n ?? DASH} answer{n === 1 ? "" : "s"} counted against the settlements on chain.{link}
         </>
       );
     case "publish:running":
@@ -632,20 +632,70 @@ function Report({ scan, onRescan }: { scan: ScanRecord; onRescan: (id: string) =
             </div>
           </dl>
           {r.calchas.finding === "replay:critical" && (
-            <div className="rn__fix">
-              <p className="rn__fixh">Fix</p>
-              <p>
-                Settle each payment before you answer, and accept a payment proof once: keep the
-                transaction ids you have served and refuse a proof already in that list, on every
-                path. Then rescan.
-              </p>
-            </div>
+            <Fix report={r} rescan={<Rescan scan={scan} onRescan={onRescan} />} />
           )}
         </>
       )}
 
-      <Rescan scan={scan} onRescan={onRescan} />
+      {r?.calchas.finding !== "replay:critical" && <Rescan scan={scan} onRescan={onRescan} />}
     </section>
+  );
+}
+
+/**
+ * How to fix a replay finding, in two steps, each tied to what this scan saw: the answers against
+ * the settlements Calchas counted, and which replays got an answer. The rescan closes the box.
+ */
+function Fix({ report: r, rescan }: { report: ReplayReport; rescan: ReactNode }) {
+  const through = (Object.keys(ATTEMPT) as (keyof typeof ATTEMPT)[])
+    .filter((k) => k !== "purchase")
+    .map((k) => {
+      const codes = r.patroclus.attempts.filter((a) => a.kind === k).map((a) => a.status);
+      const ok = codes.filter((c) => c >= 200 && c < 300).length;
+      return { k, words: ATTEMPT[k], ok, of: codes.length };
+    })
+    .filter((x) => x.of > 0);
+  return (
+    <div className="rn__fix">
+      <p className="rn__fixh">
+        Fix <span className="rn__fixn">2 steps</span>
+      </p>
+      <ol className="fx">
+        <li>
+          <span className="fx__n">01</span>
+          <div>
+            <b>Settle before you answer</b>
+            <p>
+              Calchas counted {r.calchas.responses} answers against {r.calchas.settlements ?? DASH}{" "}
+              settlement{r.calchas.settlements === 1 ? "" : "s"} on Hedera. Answer only once the
+              payment has settled.
+            </p>
+          </div>
+        </li>
+        <li>
+          <span className="fx__n">02</span>
+          <div>
+            <b>Accept each payment proof once, on every path</b>
+            <ul className="fx__ev">
+              {through.map((x) => (
+                <li key={x.k}>
+                  <span>{x.words}</span>
+                  <b className={x.ok > 0 ? "c-fail" : "c-pass"}>
+                    {x.ok} of {x.of} answered
+                  </b>
+                </li>
+              ))}
+            </ul>
+            <p>
+              Keep the transaction ids you have served, and answer a proof already in that list with
+              402.
+            </p>
+          </div>
+        </li>
+      </ol>
+      <p className="fx__then">Then rescan: it reruns these attacks under the same consent.</p>
+      {rescan}
+    </div>
   );
 }
 
