@@ -3,6 +3,7 @@ import type { HederaNetwork } from "@sinon/hedera";
 import type { LedgerEntry } from "@sinon/shared";
 import { createHederaPayer } from "../modules/hedera-payer.ts";
 import { buyerRunner } from "./buyer-runner.ts";
+import { withAi } from "./deep-runner.ts";
 import { replayRunner } from "./replay-runner.ts";
 import type { RunContext, RunResult, ScanRunner } from "./routes.ts";
 import type { Scan } from "./store.ts";
@@ -62,8 +63,11 @@ export function createRunner(cfg: RunnerConfig, publish?: VerdictPublisher): Sca
         throw new Error("HELEN_ACCOUNT_ID is not set, cannot run a buyer scan");
       };
   // Dispatch by target kind: buyer targets get Diomedes, sellers keep the Patroclus replay path.
-  const inner: ScanRunner = (scan, ctx) =>
+  const dispatch: ScanRunner = (scan, ctx) =>
     scan.target.kind === "buyer" ? buyer(scan, ctx) : seller(scan, ctx);
+  // The Deep seam runs the AI agents through ctx.router around the code modules; it is a
+  // pass-through when no router is injected (free, quick and free-rescan scans).
+  const inner = withAi(dispatch, cfg.fetch ? { fetch: cfg.fetch } : {});
   if (!publish) return inner;
   return withPublish(inner, publish);
 }
