@@ -1,8 +1,7 @@
 # ETHGlobal Agentic Markets: submission draft
 
-A ready-to-copy draft for the submission form on the Hacker Dashboard. Fields marked
-**TODO(team)** need a person: agents do not fill in names, accounts or emails, and a person
-reviews and presses Submit.
+The text submitted to ETHGlobal Agentic Markets on 6 Dec 2026, kept in the repository with the
+rest of the planning artifacts.
 
 ## Event rules that shape this draft
 
@@ -32,16 +31,6 @@ Read from the event's details page and prizes page on 6 Dec 2026:
 | 4. Tech stack | Dropdown plus "other technologies" | Tech stack |
 | 5. Track and prizes | Track, Finalist opt-in, up to 3 partner prizes with explanation and feedback | Track and prizes, Partner prizes |
 | 6. Video and Future | Demo video, plans after the hackathon | Demo video, Future |
-
-## Fields that need a person
-
-| Field | Value |
-| --- | --- |
-| Team name | TODO(team) |
-| Members and their ETHGlobal accounts | TODO(team) |
-| Contact emails | TODO(team) |
-| Demo video URL | TODO(team): on hold |
-| Track | Building from Scratch (Classic), with Finalist judging |
 
 ## Project name
 
@@ -183,10 +172,11 @@ mainnet USDC through Blocky402, Sinon paying the target for the honest purchase,
 mainnet Mirror Node, and setup capital declared once. That scan was paid by a team account, so it
 proves the mainnet flow, not outside revenue. A public mainnet API and MCP server run at `https://api-mainnet.sinonai.xyz`; the console still runs on testnet.
 
-Feedback: TODO(team, short and honest). Draft points: Blocky402 made x402 on Hedera work with HBAR
-and USDC; the Circle faucet did not deliver USDC on Hedera testnet for most of the event; there is
-no x402 inference seller on Hedera mainnet, so inference had to be bought on Base and refilled
-through a three-hop bridge; the public testnet Mirror Node answered 503 in bursts.
+Feedback: Blocky402 made x402 on Hedera work end to end for both HBAR and USDC, and settling
+before work starts was easy to reason about. HCS is a great fit for an open ledger. Pain points:
+the Circle faucet did not deliver USDC on Hedera testnet for most of the event; the public testnet
+Mirror Node answered 503 in bursts, so we added retries; and there is no x402 inference seller on
+Hedera mainnet, so our agent buys inference on Base and needs a bridge to refill.
 
 ### ENS: Best Integration of AI Agents with ENSv2
 
@@ -206,7 +196,10 @@ Sinon uses ENS as the public face of every verdict and of its own fleet:
   in `sinonai.eth`'s `accounts[296]`, and refuses to pay otherwise.
 - Live demo: https://app.sinonai.xyz (verdict page reads ENS live).
 
-Feedback: TODO(team, short and honest).
+Feedback: Enhanced Access Control was the key feature: our judge's key can write only `sinon:*` text
+keys on one resolver. The draft agent ENSIPs (25, 26, 28, 31) gave a clear shape for identity, MCP
+endpoint, accounts and payment preference. More examples of EAC role scoping per resolver and an
+ENSIP-28 consent example for a non-EVM chain like Hedera (chain 296) would help.
 
 ## Proof
 
@@ -241,8 +234,6 @@ is now in the team account list on HCS (registry message #3), so revenue from ou
 
 ## AI usage
 
-TODO(team): review and adjust. Draft:
-
 - We built Sinon with AI coding agents (Claude Code), directed by the team. Each folder has a
   `CLAUDE.md` with the rules the agents followed (ownership, testnet first, no secrets, claims need
   a transaction); they are in the repo.
@@ -254,9 +245,8 @@ TODO(team): review and adjust. Draft:
 - Inside the product, AI is quarantined: Telemachus, Odysseus and Nestor only write text through
   the paid router, their output is validated, and only code (Calchas) decides a verdict.
 
-Decision needed: the event asks for planning artifacts in the repo, while our plan was to remove
-the internal design document (`docs/sinon-design-v4.md`, Indonesian) before submission. TODO(team):
-keep it, or replace it with an English summary.
+`docs/sinon-design-v4.md` is the team's internal design document, written in Indonesian, and is
+kept as a planning artifact as the event asks.
 
 ## Future
 
@@ -274,16 +264,14 @@ keep it, or replace it with an English summary.
 
 ## Images
 
-- Logo: TODO(team), square, from the console's mark.
-- Cover (16:9): TODO(team), the live run graph with the verdict.
-- Screenshots (3 to 6), from https://app.sinonai.xyz: live run with the graph; report with "1
-  settlement, 8 responses"; AI review; verdict page reading `achilles.sinonai.eth`; Treasury from
-  the HCS ledger; landing at https://sinonai.xyz.
+Logo: the console's mark. Cover and screenshots: the live run, the proof from the Mirror Node with
+the fix, and the AI review, from the console.
 
 ## Demo video
 
-On hold. 2:00 to 4:00, at least 720p, audio without music, no sped-up footage, uploaded to
-ETHGlobal.com.
+Uploaded to ETHGlobal: 2:10, 1080p, voiceover without music. A Google Flow hook, then real screen
+recordings: the landing, a Deep Scan ordered and paid in a terminal, the live run in the console,
+the AI review, the live ENS verdict, and the MCP run on Hedera mainnet.
 
 ## Links
 
