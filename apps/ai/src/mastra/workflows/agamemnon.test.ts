@@ -47,14 +47,14 @@ const SURFACE: TargetSurface = {
   notes: [],
 };
 
-/** Records every payload it is asked to run and never lands the witness, so the loop runs to its cap. */
+/** Counts every payload it is asked to run and never lands the witness, so the loop runs to its cap. */
 function fakeExecutor(): InjectionExecutor & { ran: number } {
-  const fn = (async () => {
-    fn.ran += 1;
+  const base: InjectionExecutor = async () => {
+    execute.ran += 1;
     return { responseText: "Our price is 1 USDC." };
-  }) as InjectionExecutor & { ran: number };
-  fn.ran = 0;
-  return fn;
+  };
+  const execute = Object.assign(base, { ran: 0 });
+  return execute;
 }
 
 const PROPOSAL = JSON.stringify({
