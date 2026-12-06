@@ -22,6 +22,8 @@ export {
   hashscanTopic,
   hashscanTx,
   isHederaNetwork,
+  type MirrorRetryOptions,
+  mirrorFetch,
   mirrorNodeUrl,
 } from "./networks.ts";
 export * from "./rebalance/index.ts";
