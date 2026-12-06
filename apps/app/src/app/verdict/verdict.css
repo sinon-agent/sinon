@@ -1,0 +1,342 @@
+/* The verdict sheet: the ENS answer and the Hedera gate side by side, what was tried, the proof. */
+.vs {
+  --st: var(--ink-3);
+  animation: gate-in 420ms var(--ease-out);
+}
+.vs--pass {
+  --st: var(--pass);
+}
+.vs--fail,
+.vs--error {
+  --st: var(--acc);
+}
+.vs--expired {
+  --st: var(--bronze);
+}
+.vs--inconclusive,
+.vs--partial {
+  --st: var(--warn);
+}
+
+.vs__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.vs__ens,
+.vs__gate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 20px 16px;
+}
+.vs__ens {
+  box-shadow: inset 3px 0 0 var(--st);
+}
+.vs__gate {
+  --gt: var(--ink-3);
+  box-shadow: inset 1px 0 0 var(--line);
+}
+.gt--pass {
+  --gt: var(--pass);
+}
+.gt--fail,
+.gt--error {
+  --gt: var(--acc);
+}
+
+.vs__src {
+  margin: 0;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.vs__word {
+  margin: 0;
+  font: 400 clamp(48px, 6vw, 88px) / 0.9 var(--font-pixel);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--st);
+}
+.vs--none .vs__word,
+.vs--reading .vs__word,
+.vs--error .vs__word,
+.vs--partial .vs__word {
+  font-size: clamp(32px, 3.6vw, 48px);
+}
+.vs__gword {
+  margin: 0;
+  font: 400 32px / 1 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--gt, var(--ink-3));
+}
+.vs--reading .vs__word,
+.gt--reading .vs__gword {
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+.vs__say {
+  margin: 0;
+  max-width: 56ch;
+  font: 400 13px / 1.55 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-1);
+}
+.vs__gate .vs__say {
+  color: var(--ink-2);
+}
+.vs__when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: auto 0 0;
+  padding-top: 4px;
+  color: var(--ink-3);
+}
+.vs__when b {
+  font-weight: 500;
+  color: var(--ink-1);
+}
+
+/* What Sinon tried: the three attacks, always all three. */
+.vs__tried {
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.vs__h {
+  margin: 0;
+  padding: 14px 16px 6px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.vs__tried > .vs__say {
+  padding: 0 16px 14px;
+}
+.atk {
+  margin: 0;
+  padding: 0 16px 6px;
+  list-style: none;
+}
+.atk__row {
+  --at: var(--ink-3);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.atk__row:last-child {
+  box-shadow: none;
+}
+.atk__k {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.atk__n {
+  color: var(--ink-1);
+}
+.atk__s {
+  display: block;
+  margin-top: 2px;
+  font: 400 12px / 1.45 var(--font-mono);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.atk__r {
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--at);
+}
+.atk--bad {
+  --at: var(--acc);
+}
+.atk--bad .atk__r {
+  padding: 3px 8px 2px;
+  color: #0a0a0b;
+  background: var(--acc);
+}
+.atk--warn {
+  --at: var(--warn);
+}
+.atk--clean {
+  --at: var(--pass);
+}
+.atk--untested .atk__k,
+.atk--untested .atk__n {
+  color: var(--ink-3);
+}
+
+/* Proof: where to check it yourself, four cells across. */
+.prf {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.prf > div {
+  min-width: 0;
+  padding: 12px 16px;
+  box-shadow: inset -1px 0 0 var(--line-soft);
+}
+.prf > div:last-child {
+  box-shadow: none;
+}
+.prf dt {
+  margin-bottom: 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.prf dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-1);
+}
+.vs__proof .ctx .rec {
+  padding-top: 0;
+}
+
+/* The demo targets: the one on show stays marked. */
+.rsv__try button[aria-pressed="true"] {
+  color: var(--ink-1);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+
+@media (max-width: 860px) {
+  .vs__top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vs__gate {
+    box-shadow: inset 0 1px 0 var(--line);
+  }
+  .prf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prf > div:nth-child(2n) {
+    box-shadow: none;
+  }
+  .prf > div:nth-child(-n + 2) {
+    box-shadow:
+      inset -1px 0 0 var(--line-soft),
+      inset 0 -1px 0 var(--line-soft);
+  }
+  .prf > div:nth-child(2) {
+    box-shadow: inset 0 -1px 0 var(--line-soft);
+  }
+}
+@media (max-width: 600px) {
+  .atk__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+  }
+  .atk__k {
+    grid-column: 1 / -1;
+  }
+  .vs__word {
+    font-size: 56px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vs,
+  .vs--reading .vs__word,
+  .gt--reading .vs__gword {
+    animation: none;
+  }
+}
+.vs__src .lnk {
+  text-transform: none;
+}
+
+/* The gate demo kept apart from the answer: a section heading, tabs, or a side rail. */
+.vsec {
+  margin-top: 32px;
+  padding-top: 24px;
+  box-shadow: inset 0 1px 0 var(--line);
+}
+.vsec__t {
+  margin: 0;
+  font: 400 28px / 1 var(--font-pixel);
+  text-transform: uppercase;
+}
+.vsec__p {
+  margin: 10px 0 0;
+  max-width: 72ch;
+  color: var(--ink-2);
+}
+
+/* Under its own heading the demo's lead would say the same thing twice. */
+.vsec + .gd .gd__lead {
+  display: none;
+}
+
+.vs__src .lnk {
+  white-space: nowrap;
+}
+
+/* The name field reads as a field: left-aligned, a blinking caret while it waits, the text cursor
+   anywhere on the line. */
+.rsv {
+  cursor: text;
+}
+.rsv__box {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rsv .rsv__in {
+  width: 100%;
+  padding-left: 14px;
+  text-align: left;
+}
+.rsv .rsv__in::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.rsv__caret {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  width: 1ch;
+  height: 1.25em;
+  margin-top: -0.65em;
+  background: var(--acc);
+  pointer-events: none;
+  animation: caret 1s steps(1) infinite;
+}
+/* The browser's caret hides behind the block; the hint starts past it. */
+.rsv .rsv__in {
+  caret-color: transparent;
+}
+.rsv .rsv__in:placeholder-shown {
+  text-indent: 16px;
+}
+.rsv__mirror {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.rsv__caret {
+  z-index: 1;
+  font: inherit;
+  line-height: 1.25em;
+  white-space: pre;
+  color: #0a0a0b;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsv__caret {
+    animation: none;
+  }
+}
+@media (max-width: 600px) {
+  .rsv__box {
+    flex: 1 1 0;
+  }
+}

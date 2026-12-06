@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Sidebar } from "@/components/sidebar";
+import { Welcome } from "@/components/welcome";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,7 +21,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="shell">
           <Sidebar />
           <div className="scroller">
-            <main className="wrap">{children}</main>
+            <main className="wrap">
+              <Welcome />
+              {children}
+            </main>
           </div>
         </div>
       </body>
