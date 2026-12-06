@@ -11,6 +11,7 @@ import { HEDERA_NET } from "@/lib/ens";
 import { useAccount } from "@/lib/session";
 
 const ITEMS = [
+  { href: "/dashboard", label: "DASHBOARD", also: [] },
   { href: "/scan", label: "SCAN", also: ["/run"] },
   { href: "/verdict", label: "VERDICT", also: [] },
   { href: "/treasury", label: "TREASURY", also: [] },

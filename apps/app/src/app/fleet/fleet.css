@@ -55,6 +55,23 @@
   color: var(--ink-3);
   box-shadow: none;
 }
+/* On a phone: the name across, the four counts two by two, the note across under them. */
+@media (max-width: 600px) {
+  .cnt {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cnt__root,
+  .cnt em {
+    grid-column: 1 / -1;
+  }
+  .cnt > :nth-child(odd):not(.cnt__root):not(em) {
+    box-shadow: inset 0 -1px 0 var(--line-soft);
+  }
+  .cnt em {
+    justify-content: flex-start;
+  }
+}
 
 /* ---------- The line-up: map and dossier ---------- */
 .army__grid {

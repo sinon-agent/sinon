@@ -1,0 +1,125 @@
+/* Dashboard: figures across, then the agents and the scans as tables. */
+.dsh__figs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.dsh__figs > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  box-shadow: inset -1px 0 0 var(--line-soft);
+}
+.dsh__figs > div:last-child {
+  box-shadow: none;
+}
+.dsh__lbl {
+  font: 400 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.dsh__val {
+  font: 400 28px / 1 var(--font-pixel);
+  text-transform: uppercase;
+  color: var(--ink-1);
+}
+.dsh__figs > .c-fail .dsh__val {
+  color: var(--acc);
+}
+.dsh__note {
+  font: 400 11px / 1.45 var(--font-mono);
+  color: var(--ink-3);
+}
+.dsh__connect {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px;
+}
+.dsh__connect p,
+.dsh__none,
+.dsh__err {
+  margin: 0;
+  font: 400 12px / 1.55 var(--font-mono);
+  color: var(--ink-2);
+}
+.dsh__none,
+.dsh__err {
+  padding: 16px;
+}
+.dsh__err {
+  padding-top: 0;
+  color: var(--acc);
+}
+.dsh__retry {
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: var(--ink-1);
+  background: none;
+  box-shadow: inset 0 -1px 0 var(--acc);
+  cursor: pointer;
+}
+.dsh__scroll {
+  overflow-x: auto;
+}
+.dsh__tb {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 12px / 1.45 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.dsh__tb th,
+.dsh__tb td {
+  padding: 8px 16px;
+  text-align: left;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--line-soft);
+}
+.dsh__tb thead th {
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+.dsh__tb tbody th {
+  font-weight: 500;
+  color: var(--ink-1);
+}
+.dsh__tb td {
+  color: var(--ink-1);
+}
+.dsh__tb tbody tr:last-child > * {
+  box-shadow: none;
+}
+.dsh__tb .is-muted {
+  color: var(--ink-3);
+}
+.dsh__v {
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.dsh__open {
+  color: var(--ink-1);
+  text-decoration: none;
+  box-shadow: inset 0 -1px 0 var(--acc);
+}
+.dsh__open:hover,
+.dsh__open:focus-visible {
+  color: var(--acc);
+}
+@media (max-width: 760px) {
+  .dsh__figs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dsh__figs > div {
+    box-shadow: inset 0 -1px 0 var(--line-soft);
+  }
+}
+.dsh__v.c-warn {
+  color: var(--warn);
+}

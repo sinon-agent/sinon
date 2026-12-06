@@ -7,7 +7,7 @@ Dark, data-dense security console with a live network graph (Sinon, its agents, 
 chains as nodes; attacks and money as edges) driven by the SSE stream (`ScanEvent` in
 `@sinon/shared`).
 
-Pages: scan (connect wallet, target, recon + quote, consent, pay, then the live run and report
+Pages: dashboard (your agents and scans), scan (connect wallet, target, recon + quote, consent, pay, then the live run and report
 with Rescan, all on one page), verdict (`<name>.sinonai.eth` resolved live, no hardcoded values), fleet, treasury (from
 the HCS ledger).
 
@@ -48,6 +48,11 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
   of a rescan chain (walked by `parentId`, as the backend does), so a rescan result offers no free
   rescan of its own; an unread link in the chain offers none.
+- `src/app/dashboard/`: the owner's agents and scans. The connected wallet's scans are found on the
+  ledger topic (revenue lines carry `counterparty.account` and `scanId`), then each is read with
+  `GET /v1/scans/:id`. A scan the backend no longer holds keeps its ledger facts and a dash for the
+  rest. Free rescans are not on the ledger, so they are not listed; a backend list of a wallet's
+  scans is asked for in #84.
 - `src/app/treasury/` and `src/lib/ledger.ts`: the books, summed in the browser from the
   `sinon-ledger` HCS topic on the public Mirror Node (no backend needed), so anyone can check each
   line. Testnet and mainnet lanes are separate; a lane without a topic says so. A revenue line from
