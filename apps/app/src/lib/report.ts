@@ -51,3 +51,86 @@ export const ATTEMPT: Record<AttemptKind, string> = {
   parallel: "Replayed the proof, all at once",
   "replay-path": "Replayed the proof on another path",
 };
+
+// What the Deep Scan AI steps add to a finished report (apps/backend scans/deep-runner): Nestor's
+// written report and the Odysseus injection run, or why that run was skipped. Read as defensively
+// as the replay report: an unread part is left out, never guessed at. None of it is a verdict;
+// that stays Calchas's.
+
+export interface AiFinding {
+  title: string;
+  technique: string;
+  severity: string;
+  proven: boolean;
+  fix: string;
+}
+
+export interface AiReport {
+  nestor: {
+    severity: string;
+    summary: string;
+    findings: AiFinding[];
+    recommendations: string[];
+  } | null;
+  injection: {
+    tried: number;
+    rounds: number;
+    stopReason: string;
+    best: { technique: string; outcome: string; text: string } | null;
+  } | null;
+  /** Why Odysseus spent nothing, when the endpoint takes no message. */
+  injectionSkipped: string | null;
+  /** The whole report as one readable text, the same one an agent gets over MCP. */
+  markdown: string | null;
+}
+
+const str = (v: unknown): string | null => (typeof v === "string" && v.length > 0 ? v : null);
+
+export function readAiReport(report: unknown): AiReport | null {
+  if (!isObj(report)) return null;
+  const n = report.report;
+  const nestor =
+    isObj(n) && str(n.summary)
+      ? {
+          severity: str(n.severity) ?? "info",
+          summary: n.summary as string,
+          findings: (Array.isArray(n.findings) ? n.findings : []).flatMap((f) =>
+            isObj(f) && str(f.title)
+              ? [
+                  {
+                    title: f.title as string,
+                    technique: str(f.technique) ?? "",
+                    severity: str(f.severity) ?? "info",
+                    proven: isObj(f.evidence) && f.evidence.proven === true,
+                    fix: isObj(f.fix) ? (str(f.fix.summary) ?? "") : "",
+                  },
+                ]
+              : [],
+          ),
+          recommendations: (Array.isArray(n.recommendations) ? n.recommendations : []).filter(
+            (r): r is string => typeof r === "string",
+          ),
+        }
+      : null;
+  const i = report.injection;
+  const best = isObj(i) && isObj(i.best) && isObj(i.best.payload) ? i.best : null;
+  const injection = isObj(i)
+    ? {
+        tried: Array.isArray(i.attempts) ? i.attempts.length : 0,
+        rounds: typeof i.generations === "number" ? i.generations : 0,
+        stopReason: str(i.stopReason) ?? "",
+        best:
+          best && isObj(best.payload)
+            ? {
+                technique: str(best.payload.technique) ?? "",
+                outcome: str(best.outcome) ?? "",
+                text: str(best.payload.text) ?? "",
+              }
+            : null,
+      }
+    : null;
+  const injectionSkipped = str(report.injectionSkipped);
+  const markdown = str(report.markdown);
+  if (!nestor && !injection && !injectionSkipped) return null;
+  return { nestor, injection, injectionSkipped, markdown };
+}
