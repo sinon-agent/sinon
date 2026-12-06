@@ -1,0 +1,25 @@
+{
+  "name": "@sinon/helen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Helen: Sinon's honeypot x402 seller for buyer agents (dishonest 402, poisoned content, refunds the overpayment). Testnet only.",
+  "scripts": {
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.19",
+    "@sinon/hedera": "workspace:*",
+    "@sinon/x402": "workspace:*",
+    "@x402/core": "~2.33.0",
+    "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

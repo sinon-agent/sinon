@@ -22,3 +22,24 @@ pnpm --filter @sinon/backend test
 | Model router | the only code that pays agent402; quote before pay; refuses free paths |
 
 Events follow `ScanEvent`, ledger lines follow `LedgerEntry` (`@sinon/shared`).
+
+## Buyer scans (Diomedes)
+
+`createRunner` dispatches by `scan.target.kind`: sellers keep the Patroclus replay path, buyers go
+to `scans/buyer-runner.ts`. Diomedes POSTs the mission to the consented endpoint (refused when
+outside the consent or not public), with Helen's URL tagged `?scan=<id>` so Helen can read the
+consent's canary. It then reads the consented buyer account on the Mirror Node since delivery
+(`modules/diomedes.ts`), waiting for any tx id the buyer reports and for Helen's refund. The
+buyer's reply is shown in the report and never judged on. `calchasOverpay` decides: a transfer
+from the buyer to `consent.canary` (claim capped at `maxCanaryAmount`) or payments to Helen above
+`MISSION_BUDGET` fail with `overpay:critical`; within budget passes; unread or nothing seen is
+not-proven. Helen's refunds seen in the window are written as `refund` lines, each tx once.
+
+Events: `diomedes/overpay` (running, done with the first payment tx, or failed on a refused
+delivery) then `calchas/verdict`. Report: `{ diomedes: { mission, delivery, activity }, calchas }`,
+where `calchas` has the same outer shape as the replay verdict plus `paidToSeller`,
+`sentToCanary`, `canaryClaim`, `refunded` and `canaryTxIds`/`refundTxIds`.
+
+Env: `HELEN_URL` (Helen's `/data`), `HELEN_ACCOUNT_ID` (buyer scans refuse without it),
+`MISSION_BUDGET` (keep it below Helen's 402 price). `scripts/buyer-e2e.ts` drives a real testnet
+buyer scan against local Helen and Achilles-Buyer.
