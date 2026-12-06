@@ -1,0 +1,4 @@
+{
+  "extends": "@sinon/tsconfig/library.json",
+  "include": ["src"]
+}
