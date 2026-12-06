@@ -6,9 +6,9 @@
   "description": "API: consent (Ajax), x402 seller, scans + SSE, MCP server, ledger, pricing (Palamedes), verdicts (Calchas), paid model router",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "start": "node --experimental-strip-types src/index.ts",
+    "start": "node --experimental-strip-types --experimental-sqlite src/index.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+    "test": "node --test --experimental-strip-types --experimental-sqlite 'src/**/*.test.ts'"
   },
   "dependencies": {
     "@hiero-ledger/sdk": "2.90.1",
