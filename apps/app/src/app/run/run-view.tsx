@@ -677,6 +677,7 @@ const SEVERITY_CLS: Record<string, string> = {
   medium: "lv--medium",
   low: "lv--low",
 };
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
  * What the Deep Scan's AI added: Nestor's written report and what Odysseus tried. Shown under the
@@ -686,7 +687,10 @@ const SEVERITY_CLS: Record<string, string> = {
 function AiReview({ report, scanId }: { report: unknown; scanId: string }) {
   const ai = readAiReport(report);
   if (!ai) return null;
-  const { nestor, injection, injectionSkipped, markdown } = ai;
+  const { nestor, injection, injectionSkipped, markdown, calchasLevel } = ai;
+  // Only Calchas decides what is proven and how bad it is. A finding Nestor marks proven takes
+  // Calchas's level, and only when Calchas failed the scan; anything else is the model's estimate.
+  const reportLevel = calchasLevel ?? nestor?.severity;
   return (
     <>
       <div className="box__head">
@@ -700,21 +704,38 @@ function AiReview({ report, scanId }: { report: unknown; scanId: string }) {
               <dt>Nestor</dt>
               <dd>{nestor.summary}</dd>
             </div>
+            {reportLevel && (
+              <div>
+                <dt>Severity</dt>
+                <dd>
+                  <b className={calchasLevel ? "c-fail" : undefined}>{cap(reportLevel)}</b>
+                  <span className="dim">
+                    {calchasLevel ? " · Severity: Calchas" : " · AI estimate"}
+                  </span>
+                </dd>
+              </div>
+            )}
           </dl>
           {nestor.findings.length > 0 && (
             <ul className="fnd">
-              {nestor.findings.map((f) => (
-                <li key={f.title} className={`fnd__row ${SEVERITY_CLS[f.severity] ?? ""}`}>
-                  <span className="fnd__a">
-                    {f.title}
-                    <span className="fnd__x">
-                      {f.proven ? "Proven on chain by Calchas" : "Not proven"}
-                      {f.fix ? ` · Fix: ${f.fix}` : ""}
+              {nestor.findings.map((f) => {
+                const proven = f.proven && calchasLevel !== null;
+                const level = proven ? (calchasLevel as string) : f.severity;
+                return (
+                  <li key={f.title} className={`fnd__row ${SEVERITY_CLS[level] ?? ""}`}>
+                    <span className="fnd__a">
+                      {f.title}
+                      <span className="fnd__x">
+                        {proven
+                          ? "Proven on chain by Calchas · Severity: Calchas"
+                          : "Not proven · AI estimate"}
+                        {f.fix ? ` · Fix: ${f.fix}` : ""}
+                      </span>
                     </span>
-                  </span>
-                  <span className="fnd__l">{f.severity}</span>
-                </li>
-              ))}
+                    <span className="fnd__l">{cap(level)}</span>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </>
