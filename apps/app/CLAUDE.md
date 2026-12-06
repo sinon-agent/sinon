@@ -38,10 +38,11 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
 - `src/lib/api.ts`: the backend's quote, consent and scan routes (`NEXT_PUBLIC_API_URL`). The 402
   is read from its body, since the browser cannot read the `PAYMENT-REQUIRED` header cross-origin.
 - `src/app/run/`: the live run (`RunPane`), shown as stage 05 of the scan page; `/run?id=` only
-  forwards to `/scan?id=`. A bento: the figures across the top (verdict, answers to one payment
-  with one mark per answer, paid, time), the radar graph (the About page's line-up) over the
-  timeline beside the report, the scan record across the bottom; side-by-side panels end on one
-  line. `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
+  forwards to `/scan?id=`. The radar graph (the About page's line-up) beside the figures (verdict,
+  answers to one payment with one mark per answer, paid, time), two by two at its height; then the
+  report, the timeline and the scan record behind tabs, so no panel is stretched to match a longer
+  neighbour (the owner's choice). A replay finding's fix is two steps tied to the scan's own
+  evidence, with the free rescan at its end. `GET /v1/scans/:id` for the record, then the SSE stream until the scan ends; the stream replays
   past events, so they are kept once each. The graph and timeline come only from events. The report
   reads the replay runner's shape (`src/lib/report.ts`) and shows anything else as unread. Rescan is
   the free one; a paid rescan is not built yet. Its once-in-30-days budget is held on the first scan
