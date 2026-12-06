@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { PrivateKey } from "@hiero-ledger/sdk";
 import {
   buildChallenge,
+  type Challenge,
   type ConsentDeps,
   consentBytes,
   endpointAllowed,
@@ -70,6 +71,40 @@ test("a signature by another key is rejected", async () => {
   const other = PrivateKey.generateECDSA();
   const sig = Buffer.from(other.sign(consentBytes(c.consent))).toString("hex");
   const result = await verifyConsent(c, sig, deps(c.token));
+  assert.deepEqual(result, { ok: false, reason: "bad-signature" });
+});
+
+test("a consent persisted and read back verifies against the stored text even if its keys reorder", async () => {
+  const c = challenge();
+  // The target signs the exact text served in the challenge.
+  const signature = sign(new TextEncoder().encode(c.consentText));
+
+  // Persist the whole challenge as JSON and read it back, the way the SQLite store does: the text
+  // survives verbatim, the consent object is whatever JSON.parse returns.
+  const persisted = JSON.parse(JSON.stringify(c)) as Challenge;
+  // Simulate a layer that hands the consent back with its keys in a different order (a Zod re-parse
+  // or a spread rebuild). The signed text does not change, so verification must still pass.
+  const reordered = Object.fromEntries(
+    Object.entries(persisted.consent).reverse(),
+  ) as typeof persisted.consent;
+  const roundTripped: Challenge = {
+    consent: reordered,
+    consentText: persisted.consentText,
+    token: persisted.token,
+  };
+  // The reordered object serializes to different bytes, so re-serializing it would break the check.
+  assert.notEqual(JSON.stringify(roundTripped.consent), roundTripped.consentText);
+
+  const result = await verifyConsent(roundTripped, signature, deps(c.token));
+  assert.deepEqual(result, { ok: true });
+});
+
+test("a signature over text other than the stored consent text is rejected", async () => {
+  const c = challenge();
+  // A genuine signature over the real served text, but the stored text was altered by one byte.
+  const signature = sign(new TextEncoder().encode(c.consentText));
+  const tampered: Challenge = { ...c, consentText: `${c.consentText} ` };
+  const result = await verifyConsent(tampered, signature, deps(c.token));
   assert.deepEqual(result, { ok: false, reason: "bad-signature" });
 });
 
