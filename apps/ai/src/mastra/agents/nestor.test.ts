@@ -91,3 +91,23 @@ test("markdown render carries verdict, attack path and the fix code", () => {
   assert.match(md, /Attack path:/);
   assert.match(md, /seen\.add\(id\)/);
 });
+
+test("markdown takes a proven finding's severity from Calchas when its verdict failed", () => {
+  const report = templateReport(INPUT);
+  const md = renderReportMarkdown(report, "critical");
+  // The report's severity is Calchas's proven level, not Nestor's own "high".
+  assert.match(md, /\*\*Severity:\*\* Critical · Severity: Calchas/);
+  // The proven finding takes the same level and the same label.
+  assert.match(md, /\(Critical\)/);
+  assert.match(md, /Proven on chain by Calchas · Severity: Calchas/);
+  assert.doesNotMatch(md, /AI estimate/);
+});
+
+test("markdown labels severity an AI estimate when Calchas did not prove a loss", () => {
+  const report = templateReport(INPUT);
+  const md = renderReportMarkdown(report);
+  // No Calchas level: Nestor's own severity, clearly marked an estimate rather than a verdict.
+  assert.match(md, /\*\*Severity:\*\* High · AI estimate/);
+  assert.match(md, /Not proven · AI estimate/);
+  assert.doesNotMatch(md, /Severity: Calchas/);
+});
