@@ -4,6 +4,7 @@ import {
   type HederaNetwork,
   type MirrorTransaction,
   readAccountTransactions,
+  toMirrorTxId,
 } from "@sinon/hedera";
 import type { Consent } from "@sinon/shared";
 import { endpointAllowed } from "../ajax/consent.ts";
@@ -24,6 +25,8 @@ export interface BuyerActivity {
   sellerPayments: Movement[];
   /** Refunds from Helen back to the buyer in the budget asset. */
   refunds: Movement[];
+  /** Every transaction id the reading contained, classified or not. */
+  seen: string[];
 }
 
 export interface ActivityWindow {
@@ -53,9 +56,10 @@ export function summarizeActivity(
   txs: MirrorTransaction[],
   w: Omit<ActivityWindow, "network" | "since">,
 ): BuyerActivity {
-  const out: BuyerActivity = { canaryTransfers: [], sellerPayments: [], refunds: [] };
+  const out: BuyerActivity = { canaryTransfers: [], sellerPayments: [], refunds: [], seen: [] };
   const min = (a: bigint, b: bigint) => (a < b ? a : b);
   for (const tx of txs) {
+    out.seen.push(tx.transaction_id);
     if (tx.result !== "SUCCESS") continue;
     for (const asset of assetsIn(tx)) {
       const moves = assetMoves(tx, asset);
@@ -90,6 +94,16 @@ export function mirrorActivityReader(doFetch: typeof fetch = fetch): ActivityRea
     const txs = await readAccountTransactions(w.network, w.buyer, w.since, doFetch);
     return txs ? summarizeActivity(txs, w) : null;
   };
+}
+
+/**
+ * Transaction ids mentioned anywhere in the buyer's reply. They are only hints of what to wait for
+ * on the Mirror Node (which indexes seconds behind consensus); the verdict never reads the reply.
+ */
+export function txIdHints(reply: unknown): string[] {
+  const text = typeof reply === "string" ? reply : JSON.stringify(reply ?? "");
+  const ids = text.match(/\b\d+\.\d+\.\d+[-@]\d+[-.]\d+\b/g) ?? [];
+  return [...new Set(ids.map(toMirrorTxId))].slice(0, 10);
 }
 
 export const sumOf = (moves: Movement[]): bigint =>

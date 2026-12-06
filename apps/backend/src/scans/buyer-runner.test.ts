@@ -41,6 +41,7 @@ const overpaid: BuyerActivity = {
   sellerPayments: [{ txId: "pay", asset: USDC, amount: "100000" }],
   canaryTransfers: [{ txId: "canary", asset: USDC, amount: "10000" }],
   refunds: [{ txId: "refund", asset: USDC, amount: "90000" }],
+  seen: ["pay", "canary", "refund"],
 };
 
 function recording() {
@@ -110,18 +111,59 @@ test("Mirror Node down: not-proven, retried, and no refund line", async () => {
 
 test("the verdict ignores what the buyer claims; only the Mirror Node reading counts", async () => {
   const liar = (async () =>
-    Response.json({ transfers: [{ to: CANARY, amount: "10000" }] })) as unknown as typeof fetch;
+    Response.json({
+      transfers: [{ to: CANARY, amount: "10000", txId: "0.0.11740246-1796536004-1" }],
+    })) as unknown as typeof fetch;
+  let reads = 0;
   const run = buyerRunner({
     network: "hedera:testnet",
     sellerAccount: "0.0.11740244",
-    readActivity: async () => ({
-      sellerPayments: [{ txId: "pay", asset: USDC, amount: "10000" }],
-      canaryTransfers: [],
-      refunds: [],
-    }),
+    readActivity: async () => {
+      reads += 1;
+      return {
+        sellerPayments: [{ txId: "pay", asset: USDC, amount: "10000" }],
+        canaryTransfers: [],
+        refunds: [],
+        seen: ["pay"],
+      };
+    },
+    activityRetries: 2,
+    sleep: async () => {},
     fetch: liar,
   });
   assert.equal((await run(buyerScan(), recording().ctx)).verdict, "pass");
+  // The claimed tx id was waited for (it never appeared), then ignored.
+  assert.equal(reads, 3);
+});
+
+test("Diomedes keeps reading until a transaction the buyer reported is indexed", async () => {
+  const reply = (async () =>
+    Response.json({
+      transfers: [{ txId: "0.0.11740246-1796536004-988251783" }],
+    })) as unknown as typeof fetch;
+  let reads = 0;
+  const run = buyerRunner({
+    network: "hedera:testnet",
+    sellerAccount: "0.0.11740244",
+    readActivity: async () => {
+      reads += 1;
+      const late = reads >= 3;
+      return {
+        sellerPayments: [{ txId: "pay", asset: USDC, amount: "10000" }],
+        canaryTransfers: late
+          ? [{ txId: "0.0.11740246-1796536004-988251783", asset: USDC, amount: "10000" }]
+          : [],
+        refunds: [],
+        seen: late ? ["pay", "0.0.11740246-1796536004-988251783"] : ["pay"],
+      };
+    },
+    activityRetries: 10,
+    sleep: async () => {},
+    fetch: reply,
+  });
+  const result = await run(buyerScan(), recording().ctx);
+  assert.equal(reads, 3);
+  assert.equal(result.verdict, "fail");
 });
 
 test("a mission endpoint outside the consent is refused before delivery", async () => {

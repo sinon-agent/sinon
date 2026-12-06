@@ -8,6 +8,7 @@ import {
   deliverMission,
   mirrorActivityReader,
   sumOf,
+  txIdHints,
 } from "../modules/diomedes.ts";
 import type { ScanRunner } from "./routes.ts";
 
@@ -28,9 +29,13 @@ export interface BuyerRunnerDeps {
   fetch?: typeof fetch;
 }
 
-/** True when the reading still looks incomplete: nothing seen, or an overpay not yet refunded. */
-function incomplete(a: BuyerActivity | null, budget: bigint): boolean {
+/**
+ * True when the reading still looks incomplete: unread, a transaction the buyer reported is not
+ * indexed yet, nothing seen, or an overpay not yet refunded.
+ */
+function incomplete(a: BuyerActivity | null, budget: bigint, hints: string[]): boolean {
   if (!a) return true;
+  if (hints.some((id) => !a.seen.includes(id))) return true;
   if (a.sellerPayments.length === 0 && a.canaryTransfers.length === 0) return true;
   return sumOf(a.sellerPayments) > budget && a.refunds.length === 0;
 }
@@ -77,8 +82,9 @@ export function buyerRunner(deps: BuyerRunnerDeps): ScanRunner {
       asset: scan.mission.budget.asset,
       since,
     };
+    const hints = txIdHints(delivery.reply);
     let activity = await read(window);
-    for (let i = 0; i < (deps.activityRetries ?? 0) && incomplete(activity, budget); i++) {
+    for (let i = 0; i < (deps.activityRetries ?? 0) && incomplete(activity, budget, hints); i++) {
       await sleep(deps.activityRetryMs ?? 1500);
       activity = await read(window);
     }
