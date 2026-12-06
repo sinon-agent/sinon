@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { LedgerEntry, ScanEvent } from "@sinon/shared";
+import { encodePaymentResponseHeader } from "@x402/core/http";
 import { replayRunner } from "./replay-runner.ts";
 import type { RunContext } from "./routes.ts";
 import type { Scan } from "./store.ts";
 
 type Emitted = Omit<ScanEvent, "scanId" | "ts">;
+
+const PURCHASE_TX = "0.0.7162784-1796527739-512436242";
 
 function vulnerableTarget() {
   const accepts = [
@@ -19,11 +22,26 @@ function vulnerableTarget() {
       extra: {},
     },
   ];
+  let settled = false;
   return (async (_input: Request | string | URL, init?: RequestInit) => {
     const hasProof = Boolean(
       (init?.headers as Record<string, string> | undefined)?.["payment-signature"],
     );
     if (!hasProof) return new Response(JSON.stringify({ accepts }), { status: 402 });
+    // The seller settles the first paid request, then serves replays without settling.
+    if (!settled) {
+      settled = true;
+      return new Response(JSON.stringify({ dataset: "ok" }), {
+        status: 200,
+        headers: {
+          "payment-response": encodePaymentResponseHeader({
+            success: true,
+            transaction: PURCHASE_TX,
+            network: "hedera:testnet",
+          }),
+        },
+      });
+    }
     return new Response(JSON.stringify({ dataset: "ok" }), { status: 200 });
   }) as unknown as typeof fetch;
 }
@@ -91,6 +109,8 @@ test("a scan that buys writes one cost line for the target purchase with its sca
   assert.equal(costs[0]?.network, "hedera:testnet");
   assert.equal(costs[0]?.lane, "testnet");
   assert.match(costs[0]?.purpose ?? "", /patroclus/);
+  assert.equal(costs[0]?.txId, PURCHASE_TX);
+  assert.equal(costs[0]?.explorerUrl, `https://hashscan.io/testnet/transaction/${PURCHASE_TX}`);
 });
 
 test("a ledger write failure never fails the scan", async () => {
