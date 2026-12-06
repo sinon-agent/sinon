@@ -1,0 +1,24 @@
+{
+  "name": "sinon-mcp",
+  "version": "0.1.0",
+  "description": "Local stdio MCP proxy that forwards to the Sinon remote MCP endpoint, with a per-agent spend cap",
+  "type": "module",
+  "bin": {
+    "sinon-mcp": "./src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --experimental-strip-types 'src/**/*.test.ts'"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@sinon/tsconfig": "workspace:*",
+    "@types/node": "^22",
+    "typescript": "^5.9.3"
+  }
+}
