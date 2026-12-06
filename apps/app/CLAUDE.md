@@ -92,6 +92,10 @@ Layout changes animate smoothly and respect `prefers-reduced-motion`.
   before paying, every figure read from the chain), a picture on the left and the words on the
   right (stacked on a phone), dots, Skip/Back/Next and Get started. Esc, Close, a backdrop click or
   finishing sets `sinon:welcomed` in `localStorage`, so it does not come back in that browser.
+- `src/app/not-found.tsx`, `error.tsx`, `global-error.tsx` with `src/components/oops.tsx`: dead ends
+  drawn as a terminal answer (the failed command, the code in large type, what happened, links to
+  Scan, Verdict and Dashboard). A 404 and a broken page keep the frame; a page error offers Try
+  again. `global-error.tsx` replaces the whole document, so it imports the styles itself.
 - Every page uses the full width beside the sidebar, so their edges line up.
 - `src/components/sidebar.tsx`: the frame. A bar across the top with the prompt and what the
   console talks to (network, backend `/health` every 30 s, the wallet from `lib/session.ts`), and a
